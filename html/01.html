@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第1部 環境構築とVisual Studioの基本 | C#学習用教材</title>
+<link rel="stylesheet" href="../html/style.css">
+</head>
+<body>
+<header class="top"><a href="../はじめに開く.html">C#学習用教材</a></header>
+<div class="layout">
+<nav class="side">
+<div class="side-title">目次</div>
+<ul class="chapters"><li><a href="00.html">第0部 はじめに</a></li><li class="current"><a href="01.html">第1部 環境構築とVisual Studioの基本</a></li><li><a href="02.html">第2部 C#の基本文法</a></li><li><a href="03.html">第3部 オブジェクト指向</a></li><li><a href="04.html">第4部 実践的なC#</a></li><li><a href="05.html">第5部 非同期処理とAPI通信</a></li><li><a href="06.html">第6部 データベースの基礎</a></li><li><a href="07.html">第7部 WPF入門</a></li><li><a href="08.html">第8部 総合演習</a></li><li><a href="08s.html">総合演習 仕様書：商品管理クライアント</a></li><li><a href="A.html">付録A .NET Framework と .NET 10 の違い</a></li><li><a href="B.html">付録B MVVM の考え方</a></li><li><a href="C.html">付録C Dapper と Entity Framework Core の紹介</a></li><li><a href="D.html">付録D SQL Server への接続</a></li><li><a href="E.html">付録E APIキー・トークンの管理</a></li><li><a href="F.html">付録F よくあるエラー集</a></li><li><a href="G.html">付録G 用語集</a></li></ul>
+<div class="side-title">この章の内容</div><ul class="toc"><li class="lv2"><a href="#この部のゴール">この部のゴール</a></li><li class="lv2"><a href="#1-1-visual-studio-community-2026をインストールする">1-1 Visual Studio Community 2026をインストールする</a></li><li class="lv2"><a href="#1-2-最初のプログラムを作る-net-10">1-2 最初のプログラムを作る（.NET 10）</a></li><li class="lv2"><a href="#1-3-net-frameworkでも作ってみる">1-3 .NET Frameworkでも作ってみる</a></li><li class="lv2"><a href="#1-4-ソリューションとプロジェクト">1-4 ソリューションとプロジェクト</a></li><li class="lv2"><a href="#1-5-デバッグの基本">1-5 デバッグの基本</a></li><li class="lv2"><a href="#演習問題">演習問題</a></li><li class="lv2"><a href="#セルフチェック">セルフチェック</a></li></ul>
+</nav>
+<main>
+<h1>第1部 環境構築とVisual Studioの基本</h1>
+<h2 id="この部のゴール">この部のゴール</h2>
+<ul><li>Visual Studio Community 2026をインストールできる</li><li>.NET 10と.NET Framework 4.8.1の両方で、プログラムを作って実行できる</li><li>ブレークポイントで処理を止めて、変数の値を確認できる</li><li>エラー一覧を見て、エラーの場所と原因を探せる</li></ul>
+<p>目安の時間：2時間（インストールの待ち時間は除く）</p>
+<div class="alert alert-tip"><div class="alert-title">ヒント</div><p>この部を最後まで進めたときの完成形は、「サンプルコード/01_環境構築」フォルダの <code>HelloWorld.slnx</code>（.NET 10）と <code>HelloWorldFramework.slnx</code>（.NET Framework 4.8.1）です。うまく動かないときは、自分のコードと見比べてみましょう。</p></div>
+<h2 id="1-1-visual-studio-community-2026をインストールする">1-1 Visual Studio Community 2026をインストールする</h2>
+<p><strong>Visual Studio</strong>は、C#でプログラムを作るための開発ツールです。コードを書く、実行する、間違いを探す（デバッグする）といった作業を、すべて一つのアプリで行えます。この教材では、無料で使える<strong>Community版</strong>を使います。</p>
+<div class="alert alert-note"><div class="alert-title">補足</div><p>Visual Studio Codeという、名前のよく似た別のアプリがあります。この教材で使うのは、紫色のアイコンの「Visual Studio」です。</p></div>
+<h3 id="インストールの前に">インストールの前に</h3>
+<ul><li>Windowsのパソコンを使います（Visual StudioはWindows用のアプリです）。</li><li>インストールには、数GB〜十数GBの空き容量と、30分〜1時間ほどの時間がかかります。時間に余裕のあるときに始めましょう。</li><li>対応しているWindowsのバージョンは、公式サイトの「システム要件」のページで確認できます。</li></ul>
+<h3 id="手順">手順</h3>
+<ol><li>ブラウザで <a href="https://visualstudio.microsoft.com/ja/downloads/" target="_blank" rel="noopener">Visual Studioのダウンロードページ</a> を開きます。</li><li>「Community」の「無料ダウンロード」をクリックし、ダウンロードされたインストーラーを実行します。</li><li>「Visual Studio Installer」が起動したら、「ワークロード」タブで <strong>「.NET デスクトップ開発」</strong> にチェックを入れます。</li><li>画面右側の「インストールの詳細」の一覧で、<strong>「.NET Framework 4.8.1 開発ツール」</strong> にもチェックを入れます。</li><li>右下の「インストール」をクリックし、完了するまで待ちます。</li><li>完了したら、Visual Studioを起動します。</li></ol>
+<div class="alert alert-caution"><div class="alert-title">つまずきポイント</div><p>手順4の「.NET Framework 4.8.1 開発ツール」は、最初はチェックが入っていない<strong>オプション扱い</strong>です。これを入れ忘れると、1-3で.NET Frameworkのプロジェクトを作るときに「4.8.1」が選べません。入れ忘れた場合は、Visual Studioのメニューの「ツール」→「ツールと機能を取得」からインストーラーを開き、あとから追加できます。</p></div>
+<div class="alert alert-tip"><div class="alert-title">ヒント</div><p>画面が英語で表示される場合は、インストーラーの「言語パック」タブで「日本語」にチェックを入れて追加できます。この教材の画面の名前は、日本語版に合わせています。</p></div>
+<h3 id="初めて起動したとき">初めて起動したとき</h3>
+<ul><li>Microsoftアカウントでのサインインを求められます。サインインは後回しにもできますが、Community版は一定期間を過ぎるとサインインが必要になります。</li><li>「開発設定」は「Visual C#」、配色テーマは好きなものを選んでかまいません。</li></ul>
+<h2 id="1-2-最初のプログラムを作る-net-10">1-2 最初のプログラムを作る（.NET 10）</h2>
+<p>画面に文字を表示するだけの、短いプログラムを作ります。プログラミングの最初の一歩として定番の「Hello World」です。</p>
+<h3 id="プロジェクトを作る">プロジェクトを作る</h3>
+<ol><li>Visual Studioのスタート画面で「新しいプロジェクトの作成」を選びます。</li><li>テンプレートの一覧から、<strong>「コンソール アプリ」</strong>（C#のアイコンが付いたもの）を選び、「次へ」を押します。</li><li>プロジェクト名に <code>HelloWorld</code> と入力し、「次へ」を押します。</li><li>フレームワークで <strong>「.NET 10.0（長期的なサポート）」</strong> を選びます。</li><li><strong>「最上位レベルのステートメントを使用しない」にチェックを入れて</strong>、「作成」を押します。</li></ol>
+<div class="alert alert-caution"><div class="alert-title">つまずきポイント</div><p>テンプレートの一覧には「コンソール アプリ」と「コンソール アプリ (.NET Framework)」の2つがあります。ここで選ぶのは、<strong>「(.NET Framework)」が付いていない方</strong>です。名前がよく似ているので注意しましょう。</p></div>
+<div class="alert alert-note"><div class="alert-title">補足</div><p>手順5の「最上位レベルのステートメント」は、短いプログラムをより短く書ける機能です。この教材では、.NET Frameworkと同じ形で学べるように、この機能を使わない書き方で進めます。</p></div>
+<h3 id="コードを書く">コードを書く</h3>
+<p>作成すると、<code>Program.cs</code> というファイルが開きます。中身を次のように書き換えましょう。</p>
+<div class="code"><div class="code-bar"><span>C#</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-csharp">namespace HelloWorld
+{
+    internal class Program
+    {
+        static void Main(string[] args)
+        {
+            Console.WriteLine(&quot;Hello, World!&quot;);
+            Console.WriteLine(&quot;C#の学習を始めます。&quot;);
+        }
+    }
+}</code></pre></div>
+<h3 id="実行する">実行する</h3>
+<p>キーボードの <strong>Ctrl + F5</strong> を押します（メニューの「デバッグ」→「デバッグなしで開始」と同じです）。黒い画面（コンソール）が開き、次のように表示されれば成功です。</p>
+<div class="code"><div class="code-bar"><span></span><button type="button" class="copy">コピー</button></div><pre><code class="lang-text">Hello, World!
+C#の学習を始めます。</code></pre></div>
+<p>確認できたら、何かキーを押して黒い画面を閉じます。</p>
+<h3 id="コードの意味">コードの意味</h3>
+<p>今の段階では、すべてを理解する必要はありません。次の2点だけ押さえておきましょう。</p>
+<ul><li>プログラムは、<code>static void Main(string[] args)</code> の <code>{</code> と <code>}</code> の間に書いた行が、<strong>上から順番に</strong>実行されます。</li><li><code>Console.WriteLine(&quot;…&quot;);</code> は、<code>&quot;</code> で囲んだ文字を画面に表示して改行する命令です。行の最後には必ず <code>;</code>（セミコロン）を付けます。</li></ul>
+<p>それ以外の <code>namespace</code> や <code>class</code> は、プログラムを整理するための「入れ物」です。第3部で詳しく学びます。</p>
+<h3 id="コメント">コメント</h3>
+<p><code>//</code> から行の終わりまでは<strong>コメント</strong>になり、プログラムとしては無視されます。コードの説明や、メモを書いておくために使います。複数の行をまとめてコメントにしたいときは、<code>/*</code> と <code>*/</code> で囲みます。</p>
+<div class="code"><div class="code-bar"><span>C#</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-csharp">static void Main(string[] args)
+{
+    // 画面にあいさつを表示する
+    Console.WriteLine(&quot;Hello, World!&quot;);
+
+    Console.WriteLine(&quot;C#の学習を始めます。&quot;); // 行の途中からでも書ける
+
+    /*
+      この書き方で囲むと、
+      複数の行をまとめてコメントにできる
+    */
+}</code></pre></div>
+<div class="alert alert-tip"><div class="alert-title">ヒント</div><p>Visual Studioでは、行を選んで <strong>Ctrl + K → Ctrl + C</strong> を押すとまとめてコメントにでき、<strong>Ctrl + K → Ctrl + U</strong> で元に戻せます。試しに動かしたくない行を、一時的にコメントにしておくときに便利です。</p></div>
+<p>コメントには「何をしているか」よりも、「<strong>なぜ</strong>そうしているのか」を書くと、後から読む人の役に立ちます。この教材のサンプルコードでも、ところどころにコメントで説明を書いています。</p>
+<h3 id="ハンズオン-名前を入力してあいさつする">ハンズオン：名前を入力してあいさつする</h3>
+<p><code>Main</code> の中を次のように書き換えて、実行してみましょう。</p>
+<div class="code"><div class="code-bar"><span>C#</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-csharp">static void Main(string[] args)
+{
+    Console.Write(&quot;名前を入力してください：&quot;);
+    string name = Console.ReadLine();
+    Console.WriteLine($&quot;こんにちは、{name}さん！&quot;);
+}</code></pre></div>
+<ul><li><code>Console.ReadLine()</code> は、キーボードから入力された1行を受け取ります。</li><li>受け取った文字は <code>name</code> という<strong>変数</strong>（値を入れておく箱）に入れています。変数は第2部で学びます。</li><li><code>$&quot;…{name}…&quot;</code> のように書くと、文字の中に変数の値を埋め込めます。</li></ul>
+<div class="alert alert-note"><div class="alert-title">補足</div><p><code>Console.ReadLine()</code> の下に緑色の波線が出ることがあります。これは「入力がない場合に何も入っていない（null）可能性がある」という注意で、エラーではありません。今は気にせず進めてかまいません。null については第3部と第4部で学びます。</p></div>
+<h2 id="1-3-net-frameworkでも作ってみる">1-3 .NET Frameworkでも作ってみる</h2>
+<p>同じプログラムを、.NET Framework 4.8.1で作ってみます。</p>
+<ol><li>メニューの「ファイル」→「新規作成」→「プロジェクト/ソリューション」を選びます。</li><li>テンプレートの一覧から、<strong>「コンソール アプリ (.NET Framework)」</strong> を選びます。</li><li>プロジェクト名に <code>HelloWorldFramework</code> と入力します。</li><li>フレームワークで <strong>「.NET Framework 4.8.1」</strong> を選び、「作成」を押します。</li></ol>
+<p>作成された <code>Program.cs</code> は、次のようになっています。</p>
+<div class="code"><div class="code-bar"><span>C#</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-csharp">using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace HelloWorldFramework
+{
+    internal class Program
+    {
+        static void Main(string[] args)
+        {
+        }
+    }
+}</code></pre></div>
+<p>1-2と同じように <code>Main</code> の中に <code>Console.WriteLine</code> を書いて、Ctrl + F5で実行してみましょう。同じように動くはずです。</p>
+<h3 id="net-10との見た目の違い">.NET 10との見た目の違い</h3>
+<div class="table-wrap"><table><thead><tr><th></th><th>.NET 10</th><th>.NET Framework 4.8.1</th></tr></thead><tbody><tr><td>先頭の <code>using</code></td><td>書かなくてよい（よく使うものは自動で読み込まれる）</td><td>自分で書く（テンプレートが自動で書いてくれる）</td></tr><tr><td>作れるアプリ</td><td>Windows、Linux、macOSで動く</td><td>Windowsだけで動く</td></tr><tr><td>使えるC#のバージョン</td><td>最新</td><td>C# 7.3まで（新しい書き方の一部が使えない）</td></tr></tbody></table></div>
+<p>このように、書き方の基本は同じです。細かい違いは、総合演習でレガシー版を作るときに確認します。</p>
+<div class="alert alert-caution"><div class="alert-title">つまずきポイント</div><p>フレームワークの一覧に「.NET Framework 4.8.1」が出てこない場合は、1-1の手順4の「.NET Framework 4.8.1 開発ツール」が入っていません。「ツール」→「ツールと機能を取得」から追加してください。</p></div>
+<h2 id="1-4-ソリューションとプロジェクト">1-4 ソリューションとプロジェクト</h2>
+<p>画面右側の<strong>ソリューションエクスプローラー</strong>には、作ったプログラムのファイルが一覧で表示されます。ここで出てくる「ソリューション」と「プロジェクト」の関係を整理しておきましょう。</p>
+<div class="table-wrap"><table><thead><tr><th>名前</th><th>何か</th><th>たとえると</th></tr></thead><tbody><tr><td>プロジェクト</td><td>1つのプログラム（アプリやライブラリ）を作るためのファイルのまとまり</td><td>1冊の本</td></tr><tr><td>ソリューション</td><td>1つ以上のプロジェクトをまとめて管理する入れ物</td><td>本棚</td></tr></tbody></table></div>
+<p>総合演習のような大きめのアプリでは、1つのソリューションの中に、画面のプロジェクトや通信処理のプロジェクトなど、複数のプロジェクトを入れて管理します。</p>
+<h3 id="主なファイルとフォルダ">主なファイルとフォルダ</h3>
+<div class="table-wrap"><table><thead><tr><th>名前</th><th>中身</th></tr></thead><tbody><tr><td><code>.sln</code> または <code>.slnx</code></td><td>ソリューションのファイル。これをダブルクリックするとVisual Studioで開ける</td></tr><tr><td><code>.csproj</code></td><td>プロジェクトの設定ファイル（どの.NETを使うか など）</td></tr><tr><td><code>.cs</code></td><td>C#のソースコード</td></tr><tr><td><code>bin</code> フォルダ</td><td>ビルドしてできた実行ファイル（<code>.exe</code>）が入る</td></tr><tr><td><code>obj</code> フォルダ</td><td>ビルドの途中でできる作業用ファイルが入る</td></tr></tbody></table></div>
+<div class="alert alert-tip"><div class="alert-title">ヒント</div><p>ソリューションエクスプローラーでプロジェクトを右クリックし、「エクスプローラーでフォルダーを開く」を選ぶと、実際のフォルダを確認できます。<code>bin\Debug</code> の中を探すと、作ったプログラムの <code>.exe</code> が見つかります。</p></div>
+<h2 id="1-5-デバッグの基本">1-5 デバッグの基本</h2>
+<div class="alert alert-note"><div class="alert-title">補足</div><p>次に移る前に.NET 10に戻りましょう。</p>
+<ol><li>メニューの「ファイル」→「開く」→「プロジェクト/ソリューション」を選びます。</li><li>選択ダイアログから、<strong>「HelloWorld.slnx」</strong> を探して選びます。</li></ol></div>
+<p>プログラムが思ったとおりに動かないとき、その原因を探して直す作業を<strong>デバッグ</strong>と呼びます。Visual Studioには、プログラムを途中で止めて中身を確認できる、強力なデバッグ機能があります。</p>
+<h3 id="練習用のコード">練習用のコード</h3>
+<p>1-2の <code>HelloWorld</code> プロジェクトの <code>Main</code> を、次のように書き換えます。1から5までの数を順番に足していくプログラムです。</p>
+<div class="code"><div class="code-bar"><span>C#</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-csharp">static void Main(string[] args)
+{
+    int total = 0;
+    for (int i = 1; i &lt;= 5; i++)
+    {
+        total = total + i;
+        Console.WriteLine($&quot;{i}を足して、合計は{total}&quot;);
+    }
+    Console.WriteLine($&quot;最終的な合計：{total}&quot;);
+}</code></pre></div>
+<p><code>for</code> は、同じ処理を繰り返すための書き方です（第2部で学びます）。ここではデバッグの練習台として使います。</p>
+<h3 id="ブレークポイントで止める">ブレークポイントで止める</h3>
+<ol><li><code>total = total + i;</code> の行をクリックし、<strong>F9</strong> を押します。行の左端に赤い丸が付きます。これが<strong>ブレークポイント</strong>（ここで止まってほしい場所）です。</li><li><strong>F5</strong> を押して、デバッグ実行を始めます。</li><li>赤い丸の行で、プログラムが一時停止します（行が黄色くなります）。</li></ol>
+<h3 id="中身を確認する">中身を確認する</h3>
+<p>止まっている間は、次の方法で変数の値を確認できます。</p>
+<ul><li>コードの <code>total</code> や <code>i</code> の上にマウスを置くと、今の値が表示されます。</li><li>画面下の「ローカル」ウィンドウに、変数の値が一覧で表示されます。</li></ul>
+<h3 id="1行ずつ進める">1行ずつ進める</h3>
+<div class="table-wrap"><table><thead><tr><th>キー</th><th>名前</th><th>動き</th></tr></thead><tbody><tr><td>F5</td><td>続行</td><td>次のブレークポイントまで進む</td></tr><tr><td>F10</td><td>ステップ オーバー</td><td>1行だけ進む</td></tr><tr><td>F11</td><td>ステップ イン</td><td>メソッドの中に入って1行ずつ進む</td></tr><tr><td>Shift + F5</td><td>デバッグの停止</td><td>実行を終了する</td></tr><tr><td>F9</td><td>ブレークポイントの設定／解除</td><td>赤い丸を付けたり外したりする</td></tr></tbody></table></div>
+<p><strong>F10</strong> を何度か押して、<code>i</code> と <code>total</code> の値が1行ごとにどう変わるかを確認してみましょう。</p>
+<div class="alert alert-important"><div class="alert-title">重要</div><p>「思ったとおりに動かない」ときは、まず<strong>ブレークポイントで止めて、変数の値を確認する</strong>のが基本です。頭の中で考えるより、実際の値を見る方がずっと早く原因が見つかります。</p></div>
+<h3 id="エラー一覧の読み方">エラー一覧の読み方</h3>
+<p>わざと間違えたコードを書いて、エラーの見方を練習しましょう。<code>total = total + i;</code> の行の最後の <code>;</code> を消してみてください。</p>
+<ul><li>間違えた場所に<strong>赤い波線</strong>が表示されます。</li><li>画面下の<strong>エラー一覧</strong>に、エラーの内容が表示されます（表示されていない場合は、メニューの「表示」→「エラー一覧」で開きます）。</li><li>エラー一覧の行をダブルクリックすると、間違えた場所にジャンプします。</li></ul>
+<p>よく出るエラーを3つ紹介します。</p>
+<div class="table-wrap"><table><thead><tr><th>エラー番号</th><th>メッセージの例</th><th>よくある原因</th></tr></thead><tbody><tr><td>CS1002</td><td>; が必要です</td><td>行の最後の <code>;</code> を忘れた</td></tr><tr><td>CS0103</td><td>現在のコンテキストに 'totl' という名前は存在しません</td><td>変数名やメソッド名の打ち間違い</td></tr><tr><td>CS0029</td><td>型 'string' を 'int' に暗黙的に変換できません</td><td>数値を入れる変数に文字を入れようとした</td></tr></tbody></table></div>
+<div class="alert alert-caution"><div class="alert-title">つまずきポイント</div><p>エラーが何十個も表示されて驚くことがありますが、<strong>最初の1つ</strong>が原因で、残りが連鎖して出ていることがよくあります。エラー一覧の<strong>一番上から1つずつ</strong>直していきましょう。</p></div>
+<p>確認できたら、<code>;</code> を元に戻しておきます。</p>
+<h2 id="演習問題">演習問題</h2>
+<h3 id="基本">基本</h3>
+<ol><li><code>HelloWorld</code> プロジェクトを書き換えて、自分の名前と所属を2行で表示するプログラムを作ってください。</li><li>1-5の練習用コードを、1から10までを足すように書き換えてください。ブレークポイントを使って、<code>i</code> が7のときの <code>total</code> の値を確認してください。</li></ol>
+<h3 id="応用">応用</h3>
+<ol><li>次のコードには、エラーが2つあります。エラー一覧を見ながら直してください。</li></ol>
+<div class="code"><div class="code-bar"><span>C#</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-csharp">static void Main(string[] args)
+{
+    int price = 1200;
+    Console.WriteLine($&quot;価格は{prise}円です&quot;)
+}</code></pre></div>
+<div class="alert alert-tip"><div class="alert-title">ヒント</div><p>解答例は「サンプルコード/01_環境構築」フォルダにあります。</p></div>
+<h2 id="セルフチェック">セルフチェック</h2>
+<ul class="tasks"><li><label class="task"><input type="checkbox"> Visual Studio Community 2026をインストールし、起動できた</label></li><li><label class="task"><input type="checkbox"> .NET 10のコンソールアプリを作成して実行できた</label></li><li><label class="task"><input type="checkbox"> .NET Framework 4.8.1のコンソールアプリを作成して実行できた</label></li><li><label class="task"><input type="checkbox"> ソリューションとプロジェクトの関係を説明できる</label></li><li><label class="task"><input type="checkbox"> ブレークポイントで処理を止め、変数の値を確認できた</label></li><li><label class="task"><input type="checkbox"> エラー一覧からエラーの場所にジャンプし、修正できた</label></li></ul>
+<div class="pager"><a class="prev" href="00.html">← 第0部 はじめに</a><a class="next" href="02.html">第2部 C#の基本文法 →</a></div>
+</main>
+</div>
+<script src="../html/script.js"></script>
+</body>
+</html>

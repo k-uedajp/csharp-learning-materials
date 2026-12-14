@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第4部 実践的なC# | C#学習用教材</title>
+<link rel="stylesheet" href="../html/style.css">
+</head>
+<body>
+<header class="top"><a href="../はじめに開く.html">C#学習用教材</a></header>
+<div class="layout">
+<nav class="side">
+<div class="side-title">目次</div>
+<ul class="chapters"><li><a href="00.html">第0部 はじめに</a></li><li><a href="01.html">第1部 環境構築とVisual Studioの基本</a></li><li><a href="02.html">第2部 C#の基本文法</a></li><li><a href="03.html">第3部 オブジェクト指向</a></li><li class="current"><a href="04.html">第4部 実践的なC#</a></li><li><a href="05.html">第5部 非同期処理とAPI通信</a></li><li><a href="06.html">第6部 データベースの基礎</a></li><li><a href="07.html">第7部 WPF入門</a></li><li><a href="08.html">第8部 総合演習</a></li><li><a href="08s.html">総合演習 仕様書：商品管理クライアント</a></li><li><a href="A.html">付録A .NET Framework と .NET 10 の違い</a></li><li><a href="B.html">付録B MVVM の考え方</a></li><li><a href="C.html">付録C Dapper と Entity Framework Core の紹介</a></li><li><a href="D.html">付録D SQL Server への接続</a></li><li><a href="E.html">付録E APIキー・トークンの管理</a></li><li><a href="F.html">付録F よくあるエラー集</a></li><li><a href="G.html">付録G 用語集</a></li></ul>
+<div class="side-title">この章の内容</div><ul class="toc"><li class="lv2"><a href="#この部のゴール">この部のゴール</a></li><li class="lv2"><a href="#4-0-この部で使う準備">4-0 この部で使う準備</a></li><li class="lv2"><a href="#4-1-dictionary">4-1 Dictionary</a></li><li class="lv2"><a href="#4-2-linq">4-2 LINQ</a></li><li class="lv2"><a href="#4-3-ファイルの入出力">4-3 ファイルの入出力</a></li><li class="lv2"><a href="#4-4-null-の警告と付き合う">4-4 null の警告と付き合う</a></li><li class="lv2"><a href="#4-5-nuget-で外部のライブラリを使う">4-5 NuGet で外部のライブラリを使う</a></li><li class="lv2"><a href="#演習問題">演習問題</a></li><li class="lv2"><a href="#セルフチェック">セルフチェック</a></li></ul>
+</nav>
+<main>
+<h1>第4部 実践的なC#</h1>
+<h2 id="この部のゴール">この部のゴール</h2>
+<ul><li><code>Dictionary</code> で、キーと値の組を扱える</li><li>LINQ で、データの絞り込み・並べ替え・集計ができる</li><li>テキストファイルやCSVファイルを読み書きでき、文字コードの違いに気をつけられる</li><li>null に関する警告の意味がわかり、正しく対処できる</li><li>NuGet で外部のライブラリを追加して使える</li></ul>
+<p>目安の時間：4時間</p>
+<div class="alert alert-tip"><div class="alert-title">ヒント</div><p>この部を最後まで進めたときの完成形は、「サンプルコード/04_実践的なC#」フォルダの <code>Chapter04.slnx</code> です。本文のサンプルを節を選んで実行できます。</p></div>
+<h2 id="4-0-この部で使う準備">4-0 この部で使う準備</h2>
+<p><code>Chapter04</code> という名前の .NET 10 のコンソールアプリを作り、この部で使う <code>Product</code> クラスを追加します。第3部で作ったものより少し簡単な、データを入れておくためのクラスです。</p>
+<div class="code"><div class="code-bar"><span>C#</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-csharp">namespace Chapter04
+{
+    /// &lt;summary&gt;商品&lt;/summary&gt;
+    internal class Product
+    {
+        public int Id { get; }
+        public string Title { get; }
+        public string Category { get; }
+        public decimal Price { get; }
+        public int Stock { get; }
+
+        public Product(int id, string title, string category, decimal price, int stock)
+        {
+            Id = id;
+            Title = title;
+            Category = category;
+            Price = price;
+            Stock = stock;
+        }
+
+        public override string ToString()
+        {
+            return $&quot;【ID:{Id}】{Title} {Price:N2}ドル（在庫 {Stock}）&quot;;
+        }
+    }
+}</code></pre></div>
+<p>サンプルで使う商品の一覧を作るメソッドを、<code>Program</code> クラスに追加しておきます。</p>
+<div class="code"><div class="code-bar"><span>C#</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-csharp">/// &lt;summary&gt;サンプル用の商品一覧を作る&lt;/summary&gt;
+static List&lt;Product&gt; CreateProducts()
+{
+    return new List&lt;Product&gt;
+    {
+        new Product(1, &quot;ゲルインクボールペン 0.5mm 黒&quot;, &quot;stationery&quot;, 1.20m, 240),
+        new Product(2, &quot;リングノート B5 罫線&quot;, &quot;stationery&quot;, 2.40m, 95),
+        new Product(3, &quot;蛍光ペン 6色セット&quot;, &quot;stationery&quot;, 5.60m, 0),
+        new Product(4, &quot;オフィスチェア メッシュ&quot;, &quot;office-furniture&quot;, 189.00m, 12),
+        new Product(5, &quot;昇降デスク 幅120cm&quot;, &quot;office-furniture&quot;, 459.00m, 5),
+        new Product(6, &quot;ワイヤレスマウス 静音&quot;, &quot;pc-accessories&quot;, 24.99m, 64),
+        new Product(7, &quot;外付けSSD 1TB&quot;, &quot;pc-accessories&quot;, 109.00m, 3),
+        new Product(8, &quot;ドリップコーヒー 50袋&quot;, &quot;drinks&quot;, 21.00m, 0),
+    };
+}</code></pre></div>
+<h2 id="4-1-dictionary">4-1 Dictionary</h2>
+<h3 id="dictionary-とは">Dictionary とは</h3>
+<p><code>Dictionary&lt;TKey, TValue&gt;</code> は、<strong>キー</strong>（見出し）と<strong>値</strong>の組をたくさん持てる入れ物です。辞書で単語（キー）を引くと意味（値）が見つかるように、キーを指定して値を取り出せます。</p>
+<p><code>List&lt;T&gt;</code> が「0番目、1番目…」という番号で値を取り出すのに対して、<code>Dictionary</code> は自分で決めたキーで取り出します。</p>
+<div class="code"><div class="code-bar"><span>C#</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-csharp">// キーが string（カテゴリのコード）、値が string（カテゴリの日本語名）の Dictionary
+Dictionary&lt;string, string&gt; categoryNames = new Dictionary&lt;string, string&gt;();
+categoryNames.Add(&quot;stationery&quot;, &quot;文房具&quot;);
+categoryNames.Add(&quot;office-furniture&quot;, &quot;オフィス家具&quot;);
+categoryNames.Add(&quot;pc-accessories&quot;, &quot;PC周辺機器&quot;);
+
+Console.WriteLine(categoryNames[&quot;stationery&quot;]); // 文房具
+Console.WriteLine(categoryNames.Count);         // 3（組の数）
+
+categoryNames[&quot;drinks&quot;] = &quot;飲料&quot;;               // [キー] = 値 で、追加もできる
+categoryNames[&quot;drinks&quot;] = &quot;飲み物&quot;;             // 同じキーに代入すると、値が上書きされる
+categoryNames.Remove(&quot;drinks&quot;);                 // キーを指定して削除</code></pre></div>
+<div class="alert alert-caution"><div class="alert-title">つまずきポイント</div><ul><li>同じキーを <code>Add</code> で2回追加しようとすると、<code>ArgumentException</code> が起きます。</li><li>存在しないキーで <code>categoryNames[&quot;food&quot;]</code> のように取り出そうとすると、<code>KeyNotFoundException</code> が起きます。</li></ul></div>
+<h3 id="キーがあるか調べてから取り出す">キーがあるか調べてから取り出す</h3>
+<p>キーがないかもしれないときは、<code>ContainsKey</code> で調べるか、<code>TryGetValue</code> を使います。<code>TryGetValue</code> は、第2部の <code>TryParse</code> と同じ考え方で、見つかったかどうかを <code>true</code>／<code>false</code> で返し、見つかった値を <code>out</code> の変数に入れてくれます。</p>
+<div class="code"><div class="code-bar"><span>C#</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-csharp">if (categoryNames.ContainsKey(&quot;food&quot;))
+{
+    Console.WriteLine(categoryNames[&quot;food&quot;]);
+}
+
+if (categoryNames.TryGetValue(&quot;pc-accessories&quot;, out string? name))
+{
+    Console.WriteLine(name);   // PC周辺機器
+}
+else
+{
+    Console.WriteLine(&quot;カテゴリが見つかりません&quot;);
+}</code></pre></div>
+<h3 id="すべての組を取り出す">すべての組を取り出す</h3>
+<p><code>foreach</code> で回すと、キーと値の組（<code>KeyValuePair</code>）が1つずつ取り出されます。<code>.Key</code> でキー、<code>.Value</code> で値を使えます。</p>
+<div class="code"><div class="code-bar"><span>C#</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-csharp">foreach (var pair in categoryNames)
+{
+    Console.WriteLine($&quot;{pair.Key}：{pair.Value}&quot;);
+}</code></pre></div>
+<h3 id="集計に使う">集計に使う</h3>
+<p><code>Dictionary</code> は、「カテゴリごとの在庫数」のような集計にも便利です。</p>
+<div class="code"><div class="code-bar"><span>C#</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-csharp">List&lt;Product&gt; products = CreateProducts();
+Dictionary&lt;string, int&gt; stockByCategory = new Dictionary&lt;string, int&gt;();
+
+foreach (Product product in products)
+{
+    if (stockByCategory.ContainsKey(product.Category))
+    {
+        stockByCategory[product.Category] += product.Stock;  // すでにあれば足す
+    }
+    else
+    {
+        stockByCategory[product.Category] = product.Stock;   // まだなければ作る
+    }
+}
+
+foreach (var pair in stockByCategory)
+{
+    Console.WriteLine($&quot;{pair.Key}：在庫 {pair.Value}個&quot;);
+}</code></pre></div>
+<h2 id="4-2-linq">4-2 LINQ</h2>
+<h3 id="linq-とは">LINQ とは</h3>
+<p><strong>LINQ</strong>（リンク）は、<code>List&lt;T&gt;</code> や配列などのデータを、絞り込んだり、並べ替えたり、集計したりするための機能です。第2部の2-5では、合計や最大を <code>foreach</code> で求めましたが、LINQを使うと短く書けます。</p>
+<div class="code"><div class="code-bar"><span>C#</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-csharp">List&lt;decimal&gt; prices = new List&lt;decimal&gt; { 1.20m, 4.50m, 3.80m };
+Console.WriteLine(prices.Sum()); // 9.50
+Console.WriteLine(prices.Max()); // 4.50</code></pre></div>
+<h3 id="ラムダ式">ラムダ式</h3>
+<p>LINQでは、条件などを<strong>ラムダ式</strong>という書き方で渡します。</p>
+<div class="code"><div class="code-bar"><span>C#</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-csharp">List&lt;Product&gt; products = CreateProducts();
+List&lt;Product&gt; inStock = products.Where(p =&gt; p.Stock &gt; 0).ToList();</code></pre></div>
+<p><code>p =&gt; p.Stock &gt; 0</code> がラムダ式です。「<code>p</code> を受け取って、<code>p.Stock &gt; 0</code> の結果を返す」という、名前のない小さなメソッドだと考えてください。</p>
+<div class="table-wrap"><table><thead><tr><th>部分</th><th>意味</th></tr></thead><tbody><tr><td><code>p</code></td><td>1つ1つの要素（ここでは商品）が入る引数。名前は自由に付けられる</td></tr><tr><td><code>=&gt;</code></td><td>「受け取って、右側を返す」という印</td></tr><tr><td><code>p.Stock &gt; 0</code></td><td>返す値（ここでは「在庫があるか」の <code>true</code>／<code>false</code>）</td></tr></tbody></table></div>
+<p><code>Where</code> は、リストの要素を1つずつラムダ式に渡し、<code>true</code> が返ってきたものだけを集めてくれます。上のコードは、次の <code>foreach</code> と同じ意味です。</p>
+<div class="code"><div class="code-bar"><span>C#</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-csharp">List&lt;Product&gt; inStock = new List&lt;Product&gt;();
+foreach (Product p in products)
+{
+    if (p.Stock &gt; 0)
+    {
+        inStock.Add(p);
+    }
+}</code></pre></div>
+<h3 id="よく使う-linq-のメソッド">よく使う LINQ のメソッド</h3>
+<div class="code"><div class="code-bar"><span>C#</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-csharp">List&lt;Product&gt; products = CreateProducts();
+
+// 絞り込み：在庫が10個以下の商品
+List&lt;Product&gt; lowStock = products.Where(p =&gt; p.Stock &lt;= 10).ToList();
+
+// 変換：商品名だけを取り出す
+List&lt;string&gt; titles = products.Select(p =&gt; p.Title).ToList();
+
+// 並べ替え：価格の安い順、高い順
+List&lt;Product&gt; cheapFirst = products.OrderBy(p =&gt; p.Price).ToList();
+List&lt;Product&gt; expensiveFirst = products.OrderByDescending(p =&gt; p.Price).ToList();
+
+// 並べ替え：カテゴリ順にして、同じカテゴリの中では価格の安い順
+List&lt;Product&gt; sorted = products.OrderBy(p =&gt; p.Category).ThenBy(p =&gt; p.Price).ToList();
+
+// 集計
+int count = products.Count(p =&gt; p.Stock == 0);       // 在庫切れの数
+decimal total = products.Sum(p =&gt; p.Price * p.Stock); // 在庫金額の合計
+decimal average = products.Average(p =&gt; p.Price);     // 平均価格
+decimal max = products.Max(p =&gt; p.Price);             // いちばん高い価格
+
+// 条件に合うものがあるか
+bool hasOutOfStock = products.Any(p =&gt; p.Stock == 0);
+
+// 条件に合う最初の1つ（なければ null）
+Product? found = products.FirstOrDefault(p =&gt; p.Id == 7);</code></pre></div>
+<div class="table-wrap"><table><thead><tr><th>メソッド</th><th>何をするか</th><th>結果</th></tr></thead><tbody><tr><td><code>Where</code></td><td>条件に合うものだけにする</td><td>要素の並び</td></tr><tr><td><code>Select</code></td><td>1つ1つを別の形に変える</td><td>要素の並び</td></tr><tr><td><code>OrderBy</code>／<code>OrderByDescending</code></td><td>小さい順／大きい順に並べる</td><td>要素の並び</td></tr><tr><td><code>ThenBy</code></td><td>並べ替えの2つ目の条件</td><td>要素の並び</td></tr><tr><td><code>Count</code>／<code>Sum</code>／<code>Average</code>／<code>Max</code>／<code>Min</code></td><td>数える、合計、平均、最大、最小</td><td>1つの値</td></tr><tr><td><code>Any</code></td><td>条件に合うものが1つでもあるか</td><td><code>true</code>／<code>false</code></td></tr><tr><td><code>FirstOrDefault</code></td><td>条件に合う最初の1つ。なければ <code>null</code></td><td>1つの要素か <code>null</code></td></tr><tr><td><code>ToList</code></td><td>結果を <code>List&lt;T&gt;</code> にする</td><td><code>List&lt;T&gt;</code></td></tr></tbody></table></div>
+<h3 id="つなげて書く">つなげて書く</h3>
+<p>LINQのメソッドは、<code>.</code> でつなげて書けます。上から順に読むと、何をしているかがわかります。</p>
+<div class="code"><div class="code-bar"><span>C#</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-csharp">List&lt;string&gt; lowStockTitles = products
+    .Where(p =&gt; p.Stock &lt;= 10)      // 在庫が10個以下のものを
+    .OrderBy(p =&gt; p.Stock)          // 在庫の少ない順に並べて
+    .Select(p =&gt; $&quot;{p.Title}（在庫 {p.Stock}）&quot;) // 「商品名（在庫n）」の文字列にして
+    .ToList();                      // List にする
+
+foreach (string text in lowStockTitles)
+{
+    Console.WriteLine(text);
+}</code></pre></div>
+<div class="alert alert-caution"><div class="alert-title">つまずきポイント</div><p><code>Where</code> や <code>Select</code> は、それだけでは処理をしていません。結果を <code>foreach</code> で使ったときや、<code>ToList()</code> を呼んだときに、初めて実行されます。元のリストを後から変更すると結果も変わってしまうので、<strong>結果をとっておきたいときは <code>ToList()</code> を付ける</strong>と覚えておきましょう。</p></div>
+<h3 id="グループに分けて集計する-groupby">グループに分けて集計する（GroupBy）</h3>
+<p><code>GroupBy</code> を使うと、「カテゴリごと」のようにグループに分けて集計できます。4-1で <code>Dictionary</code> を使って書いた集計を、もっと短く書けます。</p>
+<div class="code"><div class="code-bar"><span>C#</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-csharp">var groups = products.GroupBy(p =&gt; p.Category);
+
+foreach (var group in groups)
+{
+    // group.Key が、グループ分けに使った値（ここではカテゴリ）
+    // group そのものが、そのカテゴリの商品の並び
+    int stock = group.Sum(p =&gt; p.Stock);
+    Console.WriteLine($&quot;{group.Key}：{group.Count()}商品、在庫 {stock}個&quot;);
+}</code></pre></div>
+<div class="alert alert-tip"><div class="alert-title">ヒント</div><p><code>GroupBy</code> の結果の型は長く複雑なので、<code>var</code> を使うのが一般的です。<code>var</code> は第2部の2-1で学びました。</p></div>
+<h2 id="4-3-ファイルの入出力">4-3 ファイルの入出力</h2>
+<p>業務のプログラムでは、ファイルにデータを保存したり、他のシステムが出力したCSVファイルを読み込んだりすることがよくあります。</p>
+<h3 id="ファイルの書き込みと読み込み">ファイルの書き込みと読み込み</h3>
+<p><code>File</code> クラスの <code>static</code> メソッドを使うと、1行でファイルを読み書きできます。</p>
+<div class="code"><div class="code-bar"><span>C#</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-csharp">// 書き込み（ファイルがなければ作り、あれば上書きする）
+File.WriteAllText(&quot;memo.txt&quot;, &quot;在庫の確認をする&quot;);
+
+// 読み込み（ファイルの中身をすべて1つの文字列として読む）
+string text = File.ReadAllText(&quot;memo.txt&quot;);
+Console.WriteLine(text);
+
+// 追記（ファイルの最後に書き足す）
+File.AppendAllText(&quot;memo.txt&quot;, &quot;\n発注書を作る&quot;);
+
+// 1行ずつの読み書き
+List&lt;string&gt; lines = new List&lt;string&gt; { &quot;1行目&quot;, &quot;2行目&quot;, &quot;3行目&quot; };
+File.WriteAllLines(&quot;lines.txt&quot;, lines);
+string[] readLines = File.ReadAllLines(&quot;lines.txt&quot;); // 1行が1つの要素になった配列
+Console.WriteLine(readLines.Length); // 3</code></pre></div>
+<div class="alert alert-note"><div class="alert-title">補足</div><p><code>&quot;\n&quot;</code> は<strong>改行</strong>を表す特別な文字です。文字列の中の <code>\</code> は、次の文字と組み合わせて特別な意味を持ちます。</p></div>
+<h3 id="ファイルの場所-パス">ファイルの場所（パス）</h3>
+<p>ファイルの場所を表す文字列を<strong>パス</strong>と呼びます。</p>
+<ul><li><code>&quot;memo.txt&quot;</code> のようにファイル名だけを書くと、<strong>実行ファイルと同じフォルダ</strong>が使われます。Visual Studioから実行したときは、プロジェクトの <code>bin\Debug\net10.0</code> フォルダです。</li><li>フォルダとファイル名をつなげるときは、<code>Path.Combine</code> を使います。区切りの <code>\</code> を自分で書かなくて済みます。</li></ul>
+<div class="code"><div class="code-bar"><span>C#</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-csharp">string folder = @&quot;C:\work\reports&quot;;
+string path = Path.Combine(folder, &quot;memo.txt&quot;); // C:\work\reports\memo.txt
+
+if (File.Exists(path))
+{
+    Console.WriteLine(&quot;ファイルがあります&quot;);
+}</code></pre></div>
+<div class="alert alert-caution"><div class="alert-title">つまずきポイント</div><p>ファイルの操作は、プログラムの外の状況によって失敗することがあります。業務では <code>try-catch</code> で囲むのが基本です。</p>
+<div class="table-wrap"><table><thead><tr><th>例外</th><th>起きるとき</th></tr></thead><tbody><tr><td><code>FileNotFoundException</code></td><td>読もうとしたファイルがない</td></tr><tr><td><code>DirectoryNotFoundException</code></td><td>フォルダがない</td></tr><tr><td><code>IOException</code></td><td>ファイルを他のアプリ（Excelなど）が開いていて使えない</td></tr><tr><td><code>UnauthorizedAccessException</code></td><td>書き込む権限がない</td></tr></tbody></table></div></div>
+<div class="code"><div class="code-bar"><span>C#</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-csharp">try
+{
+    string text = File.ReadAllText(&quot;notfound.txt&quot;);
+}
+catch (FileNotFoundException ex)
+{
+    Console.WriteLine($&quot;ファイルが見つかりません：{ex.FileName}&quot;);
+}
+catch (IOException ex)
+{
+    Console.WriteLine($&quot;ファイルを読めませんでした：{ex.Message}&quot;);
+}</code></pre></div>
+<p><code>catch</code> は複数書けます。上から順に調べられ、最初に当てはまった1つだけが実行されます。</p>
+<h3 id="csvファイルを書き出す">CSVファイルを書き出す</h3>
+<p><strong>CSV</strong>は、値を <code>,</code>（カンマ）で区切って並べたテキストファイルです。Excelで開けるので、業務でのデータのやり取りによく使われます。</p>
+<div class="code"><div class="code-bar"><span>C#</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-csharp">List&lt;Product&gt; products = CreateProducts();
+List&lt;string&gt; lines = new List&lt;string&gt;();
+lines.Add(&quot;Id,Title,Category,Price,Stock&quot;);  // 1行目は見出し（ヘッダー）
+
+foreach (Product p in products)
+{
+    lines.Add(string.Join(&quot;,&quot;, p.Id, p.Title, p.Category, p.Price, p.Stock));
+}
+
+File.WriteAllLines(&quot;products.csv&quot;, lines);</code></pre></div>
+<p><code>string.Join(&quot;,&quot;, …)</code> は、渡した値を <code>,</code> でつないだ1つの文字列を作ってくれるメソッドです。</p>
+<h3 id="csvファイルを読み込む">CSVファイルを読み込む</h3>
+<p>読み込むときは、1行ずつ <code>Split(&#x27;,&#x27;)</code> で分け、<code>TryParse</code> で数値に変換します。</p>
+<div class="code"><div class="code-bar"><span>C#</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-csharp">string[] lines = File.ReadAllLines(&quot;products.csv&quot;);
+List&lt;Product&gt; products = new List&lt;Product&gt;();
+
+// 0行目は見出しなので、1行目から読む
+for (int i = 1; i &lt; lines.Length; i++)
+{
+    string[] values = lines[i].Split(&#x27;,&#x27;);
+    if (values.Length != 5)
+    {
+        Console.WriteLine($&quot;{i + 1}行目：項目の数が正しくありません&quot;);
+        continue;
+    }
+
+    if (!int.TryParse(values[0], out int id) ||
+        !decimal.TryParse(values[3], out decimal price) ||
+        !int.TryParse(values[4], out int stock))
+    {
+        Console.WriteLine($&quot;{i + 1}行目：数値に変換できません&quot;);
+        continue;
+    }
+
+    products.Add(new Product(id, values[1], values[2], price, stock));
+}
+
+Console.WriteLine($&quot;{products.Count}件読み込みました&quot;);</code></pre></div>
+<div class="alert alert-important"><div class="alert-title">重要</div><p>外から受け取ったファイルには、間違ったデータが混ざっていることがあります。1行がおかしいだけでプログラム全体が止まらないように、<strong>1行ずつチェックして、おかしな行は飛ばして記録する</strong>のが業務の基本です。</p></div>
+<div class="alert alert-caution"><div class="alert-title">つまずきポイント</div><p><code>Split(&#x27;,&#x27;)</code> で分ける方法は、<strong>値の中に <code>,</code> が含まれていると正しく分けられません</strong>（例：<code>&quot;ボールペン 3本組, 黒&quot;</code>）。本物のCSVでは、こうした値は <code>&quot;</code> で囲まれていますが、<code>Split</code> はそれを理解できません。4-5で紹介するライブラリを使うと、こうしたCSVも正しく扱えます。</p></div>
+<h3 id="文字コードに気をつける">文字コードに気をつける</h3>
+<p>ファイルの中の文字は、<strong>文字コード</strong>という決まりに従って保存されています。日本の業務でよく出てくるのは次の2つです。</p>
+<div class="table-wrap"><table><thead><tr><th>文字コード</th><th>よく使われる場面</th></tr></thead><tbody><tr><td>UTF-8</td><td>今の標準。.NETの既定はこれ</td></tr><tr><td>Shift_JIS</td><td>古いシステムや、Excelで保存したCSV</td></tr></tbody></table></div>
+<p>文字コードが合っていないと、日本語が<strong>文字化け</strong>します。文字コードは <code>Encoding</code> クラスで指定します。使うにはファイルの先頭に <code>using System.Text;</code> を書きます。</p>
+<div class="code"><div class="code-bar"><span>C#</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-csharp">using System.Text;</code></pre></div>
+<div class="alert alert-note"><div class="alert-title">補足</div><p>ファイルの先頭の <code>using 名前空間;</code> は、「この名前空間の中のクラスを、短い名前で使えるようにする」という意味です。第0部の比較表で見た、Javaの <code>import</code> にあたります。よく使う名前空間（<code>System</code> や <code>System.IO</code> など）は、.NET 10 では最初から取り込まれていますが、<code>System.Text</code> は自分で書く必要があります。</p></div>
+<p><strong>Excelで開くCSVを書き出すとき</strong>は、「BOM付きのUTF-8」にすると、Excelが文字コードを正しく判断してくれます。</p>
+<div class="code"><div class="code-bar"><span>C#</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-csharp">// new UTF8Encoding(true) が「BOM付きのUTF-8」。何も指定しないと、BOMなしのUTF-8になる
+File.WriteAllLines(&quot;products_excel.csv&quot;, lines, new UTF8Encoding(true));</code></pre></div>
+<p><strong>Shift_JISのCSVを読むとき</strong>は、最初に1回だけ、Shift_JISを使えるようにする登録が必要です。</p>
+<div class="code"><div class="code-bar"><span>C#</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-csharp">// .NET 10 では、Shift_JIS などの古い文字コードは、この登録をしないと使えない
+Encoding.RegisterProvider(CodePagesEncodingProvider.Instance);
+
+Encoding sjis = Encoding.GetEncoding(&quot;shift_jis&quot;);
+string[] lines = File.ReadAllLines(&quot;from_excel.csv&quot;, sjis);</code></pre></div>
+<div class="alert alert-warning"><div class="alert-title">【Framework不可】</div><p><code>Encoding.RegisterProvider</code> の登録は、.NET 10 などの新しい.NETでだけ必要です。.NET Framework では、登録しなくても Shift_JIS を使えます（登録のためのクラスもないので、このコードは書きません）。</p></div>
+<h3 id="用意したファイルをプログラムと一緒に使う">用意したファイルをプログラムと一緒に使う</h3>
+<p>演習などで、用意されたCSVファイルを読み込みたいときは、ファイルをプロジェクトに追加して、実行ファイルと同じフォルダにコピーされるように設定します。教材で用意したファイルは、「リソース」フォルダに、部ごとのフォルダに分けて入っています（この部のファイルは「リソース/04_実践的なC#」）。</p>
+<ol><li>ソリューションエクスプローラーでプロジェクトを右クリックし、「追加」→「既存の項目」でファイルを追加します（エクスプローラーからドラッグしてもかまいません）。</li><li>追加したファイルを選び、プロパティウィンドウの <strong>「出力ディレクトリにコピー」</strong> を <strong>「新しい場合はコピーする」</strong> にします。</li></ol>
+<p>こうしておくと、実行するたびにファイルが <code>bin\Debug\net10.0</code> にコピーされ、<code>File.ReadAllLines(&quot;products.csv&quot;)</code> のようにファイル名だけで読み込めます。</p>
+<h2 id="4-4-null-の警告と付き合う">4-4 null の警告と付き合う</h2>
+<p>第3部の3-7で、null許容参照型と、null を安全に扱う書き方を学びました。この部で使った <code>FirstOrDefault</code> や <code>TryGetValue</code> のように、「見つからないと null を返す」メソッドは、業務のコードによく出てきます。Visual Studioは、null のまま使ってしまいそうな場所を<strong>警告</strong>（緑の波線）で教えてくれます。</p>
+<div class="table-wrap"><table><thead><tr><th>警告</th><th>意味</th><th>よくある場面</th></tr></thead><tbody><tr><td>CS8600</td><td>null かもしれない値を、null にならない型の変数に入れている</td><td><code>string name = Console.ReadLine();</code></td></tr><tr><td>CS8602</td><td>null かもしれない変数の中身を使っている</td><td><code>found.Title</code>（<code>found</code> が <code>Product?</code>）</td></tr><tr><td>CS8603</td><td>null にならないはずの戻り値で、null を返している</td><td><code>return null;</code>（戻り値が <code>Product</code>）</td></tr><tr><td>CS8604</td><td>null かもしれない値を、null を受け付けない引数に渡している</td><td><code>int.Parse(input)</code>（<code>input</code> が <code>string?</code>）</td></tr></tbody></table></div>
+<div class="code"><div class="code-bar"><span>C#</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-csharp">List&lt;Product&gt; products = CreateProducts();
+Product? found = products.FirstOrDefault(p =&gt; p.Id == 99);
+
+// Console.WriteLine(found.Title);  // CS8602 の警告：found が null だとエラーで止まる
+
+if (found is null)
+{
+    Console.WriteLine(&quot;ID 99 の商品はありません&quot;);
+    return;
+}
+Console.WriteLine(found.Title);  // ここでは null でないことがわかっているので、警告は出ない</code></pre></div>
+<div class="alert alert-important"><div class="alert-title">重要</div><p>警告はエラーではないので、そのままでも実行できます。しかし、<strong>null の警告は、実行時に止まる原因の予告</strong>です。警告が出たら放置せず、3-7で学んだ <code>is null</code>、<code>?.</code>、<code>??</code> で対処しましょう。</p></div>
+<h2 id="4-5-nuget-で外部のライブラリを使う">4-5 NuGet で外部のライブラリを使う</h2>
+<h3 id="nuget-とは">NuGet とは</h3>
+<p><strong>NuGet</strong>（ヌゲット）は、世界中の開発者が作った便利な部品（<strong>ライブラリ</strong>）を、プロジェクトに追加するための仕組みです。Javaの Maven や Gradle にあたります。自分で一から作ると大変な機能も、ライブラリを使えば短時間で実現できます。</p>
+<p>ここでは、CSVを正しく読み書きできる <strong>CsvHelper</strong> というライブラリを追加してみます。</p>
+<h3 id="ライブラリを追加する">ライブラリを追加する</h3>
+<ol><li>ソリューションエクスプローラーでプロジェクトを右クリックし、「NuGet パッケージの管理」を選びます。</li><li>「参照」タブで <code>CsvHelper</code> を検索します。</li><li>一覧から CsvHelper を選び、右側の「バージョン」で <strong>34.1.0</strong> を選んでから、「インストール」を押します。</li><li>「インストール済み」タブに CsvHelper（34.1.0）が表示されれば完了です。</li></ol>
+<div class="alert alert-important"><div class="alert-title">重要</div><p>この教材は、作成した時点の安定版である <strong>CsvHelper 34.1.0</strong> で動作を確認しています。研修を受ける時点では、もっと新しいバージョンが最初から選ばれていることがありますが、使い方が変わっていて本文のとおりに動かない可能性があるので、<strong>必ず 34.1.0 を選んでください</strong>。</p></div>
+<p>追加したライブラリは、プロジェクトファイル（<code>.csproj</code>）に次のように記録されます。ソリューションエクスプローラーでプロジェクトをダブルクリックすると確認できます。</p>
+<div class="code"><div class="code-bar"><span>XAML</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-xml">&lt;ItemGroup&gt;
+  &lt;PackageReference Include=&quot;CsvHelper&quot; Version=&quot;34.1.0&quot; /&gt;
+&lt;/ItemGroup&gt;</code></pre></div>
+<div class="alert alert-important"><div class="alert-title">重要</div><p>業務でライブラリを使う前には、次の点を確認しましょう。</p>
+<ul><li><strong>ライセンス</strong>：無料で使えるか、業務で使ってよいか（NuGetのページの「License」で確認できます。CsvHelper は MS-PL と Apache-2.0 から選べるライセンスです）</li><li><strong>メンテナンス</strong>：最近も更新されているか、ダウンロード数は多いか</li><li><strong>社内のルール</strong>：使ってよいライブラリが決まっている会社もあります</li></ul></div>
+<div class="alert alert-caution"><div class="alert-title">つまずきポイント</div><p>「更新プログラム」タブに新しいバージョンが表示されても、すぐに更新するのは避けましょう。大きなバージョンアップでは、使い方が変わって動かなくなることがあります。</p></div>
+<h3 id="csvhelper-で-csv-を読み書きする">CsvHelper で CSV を読み書きする</h3>
+<p>CsvHelper は、CSVの1行を、クラスのプロパティに自動で対応づけてくれます。まず、CSVの1行を表すクラスを作ります。<strong>プロパティ名をCSVの見出しと同じにする</strong>のがポイントです。</p>
+<div class="code"><div class="code-bar"><span>C#</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-csharp">using CsvHelper;
+
+namespace Chapter04
+{
+    /// &lt;summary&gt;CSVの1行（CsvHelper で読み書きする用）&lt;/summary&gt;
+    [CsvRecord]
+    internal partial class ProductCsvRow
+    {
+        public int Id { get; set; }
+        public string Title { get; set; } = &quot;&quot;;
+        public string Category { get; set; } = &quot;&quot;;
+        public decimal Price { get; set; }
+        public int Stock { get; set; }
+    }
+}</code></pre></div>
+<p>これまでのクラスと違う点が2つあります。</p>
+<div class="table-wrap"><table><thead><tr><th>部分</th><th>意味</th></tr></thead><tbody><tr><td><code>[CsvRecord]</code></td><td><strong>属性</strong>と呼ばれる、クラスに付ける「目印」。CsvHelper に「このクラスはCSVの1行として読み書きする」と伝えている</td></tr><tr><td><code>partial</code></td><td>「このクラスの続きが、別の場所にもある」という意味。<code>[CsvRecord]</code> を付けると、CsvHelper がビルドのときに、CSVとプロパティを対応づけるコードを自動で作り、このクラスの続きとして付け足してくれる。そのために <code>partial</code> が必要になる</td></tr></tbody></table></div>
+<div class="alert alert-note"><div class="alert-title">補足</div><p><code>partial</code> は、第3部の3-5で見たWPFの画面（<code>public partial class MainWindow : Window</code>）にも付いていました。画面の場合も、画面の部品を作るコードが自動で作られ、クラスの続きとして付け足されています。</p></div>
+<p>書き出しと読み込みは、それぞれ次のように書きます。ファイルの先頭に、使う名前空間の <code>using</code> を書いておきます。</p>
+<div class="code"><div class="code-bar"><span>C#</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-csharp">using System.Text;
+using CsvHelper;</code></pre></div>
+<div class="code"><div class="code-bar"><span>C#</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-csharp">/// &lt;summary&gt;CsvHelper で CSV を書き出す&lt;/summary&gt;
+static void WriteWithCsvHelper()
+{
+    List&lt;ProductCsvRow&gt; rows = new List&lt;ProductCsvRow&gt;
+    {
+        new ProductCsvRow { Id = 1, Title = &quot;ボールペン 3本組, 黒&quot;, Category = &quot;stationery&quot;, Price = 3.20m, Stock = 50 },
+        new ProductCsvRow { Id = 2, Title = &quot;リングノート B5&quot;, Category = &quot;stationery&quot;, Price = 2.40m, Stock = 95 },
+    };
+
+    using var writer = new StreamWriter(&quot;products_helper.csv&quot;, false, new UTF8Encoding(true));
+    using var csv = CsvWriter.Create(writer);
+    csv.WriteRecords(rows);
+}
+
+/// &lt;summary&gt;CsvHelper で CSV を読み込む&lt;/summary&gt;
+static void ReadWithCsvHelper()
+{
+    using var csv = CsvReader.FromFile(&quot;products_helper.csv&quot;);
+    List&lt;ProductCsvRow&gt; rows = csv.GetRecords&lt;ProductCsvRow&gt;().ToList();
+
+    foreach (ProductCsvRow row in rows)
+    {
+        Console.WriteLine($&quot;{row.Id}：{row.Title}（{row.Price}ドル）&quot;);
+    }
+}</code></pre></div>
+<p>書き出したファイルをメモ帳で開くと、<code>,</code> を含む商品名が <code>&quot;ボールペン 3本組, 黒&quot;</code> のように <code>&quot;</code> で囲まれているのがわかります。読み込むときも、CsvHelper がこれを正しく1つの値として扱ってくれます。</p>
+<p>コードの中の新しい部分を説明します。</p>
+<div class="table-wrap"><table><thead><tr><th>部分</th><th>意味</th></tr></thead><tbody><tr><td><code>StreamWriter</code></td><td>ファイルに少しずつ書き込むためのクラス。ここでは「BOM付きのUTF-8」で書くように指定している</td></tr><tr><td><code>using var 変数 = …;</code></td><td>この変数を、メソッドの終わりで<strong>自動的に閉じる（後片付けする）</strong>という意味。ファイルを開いたままにしないために付ける</td></tr><tr><td><code>CsvWriter.Create(writer)</code></td><td><code>StreamWriter</code> に書き込む CsvWriter を作る</td></tr><tr><td><code>CsvReader.FromFile(ファイル名)</code></td><td>ファイルから読み込む CsvReader を作る</td></tr><tr><td><code>csv.WriteRecords(rows)</code></td><td>リストの中身を、見出しの行と一緒にまとめて書き出す</td></tr><tr><td><code>csv.GetRecords&lt;ProductCsvRow&gt;()</code></td><td>CSVの各行を <code>ProductCsvRow</code> に変換する</td></tr></tbody></table></div>
+<p><code>CsvWriter.Create</code> や <code>CsvReader.FromFile</code> は、<code>new</code> の代わりにインスタンスを作ってくれる <code>static</code> メソッドです。このような作り方をするライブラリもよくあります。</p>
+<div class="alert alert-note"><div class="alert-title">補足</div><p>書き出しと読み込みを別々のメソッドにしているのは、<code>using var</code> で開いたファイルが<strong>メソッドの終わりまで閉じられない</strong>からです。書き出しのメソッドが終わってファイルが閉じられてから、読み込みのメソッドで開き直しています。ファイルなどの後片付けについては、第6部のデータベースでも詳しく学びます。</p></div>
+<div class="alert alert-caution"><div class="alert-title">つまずきポイント</div><p>CsvHelper は、バージョン34で使い方が大きく変わりました。インターネットの記事の多くは、それより前の <code>new CsvReader(reader, CultureInfo.InvariantCulture)</code> という書き方で、今のバージョンでは「引数2を指定するコンストラクタがない」というエラーになります。ライブラリの使い方を調べるときは、<strong>記事が対象にしているバージョンと、自分が使っているバージョンが同じか</strong>を必ず確かめましょう。4-5の前半で「すぐに更新するのは避ける」と書いたのは、このようなことが起きるからです。</p></div>
+<div class="alert alert-warning"><div class="alert-title">【Framework不可】</div><p><code>using var 変数 = …;</code> の書き方は C# 8 で追加されました。.NET Framework では、<code>using (var writer = new StreamWriter(…)) { … }</code> のように、<code>{ }</code> で範囲を決める書き方をします。</p></div>
+<h2 id="演習問題">演習問題</h2>
+<p>解答例は「サンプルコード/04_実践的なC#」フォルダの <code>Chapter04Answers.slnx</code> です。番号を選んで実行できます。どの演習でも、4-0の <code>Product</code> クラスと <code>CreateProducts</code> メソッドを使ってかまいません。</p>
+<h3 id="基本">基本</h3>
+<h4 id="演習1-カテゴリ名を付けて表示する">演習1 カテゴリ名を付けて表示する</h4>
+<p>カテゴリのコードと日本語名の <code>Dictionary</code> を作り（stationery：文房具、office-furniture：オフィス家具、pc-accessories：PC周辺機器）、すべての商品を「【文房具】ゲルインクボールペン 0.5mm 黒」の形で表示してください。<code>Dictionary</code> にないカテゴリ（drinks）は「【その他】」と表示します。<code>TryGetValue</code> を使いましょう。</p>
+<h4 id="演習2-在庫の少ない商品">演習2 在庫の少ない商品</h4>
+<p>LINQを使って、在庫が10個以下の商品を在庫の少ない順に並べ、「商品名（在庫n）」の形で表示してください。最後に「在庫が少ない商品：n件」と件数も表示します。</p>
+<h4 id="演習3-カテゴリごとの在庫金額">演習3 カテゴリごとの在庫金額</h4>
+<p>LINQの <code>GroupBy</code> を使って、カテゴリごとに「商品数」と「在庫金額（価格 × 在庫の合計）」を求め、在庫金額の多い順に表示してください。</p>
+<div class="code"><div class="code-bar"><span></span><button type="button" class="copy">コピー</button></div><pre><code class="lang-text">office-furniture：2商品、在庫金額 4,563.00ドル
+pc-accessories：2商品、在庫金額 1,926.36ドル
+stationery：3商品、在庫金額 516.00ドル
+drinks：1商品、在庫金額 0.00ドル</code></pre></div>
+<h3 id="応用">応用</h3>
+<h4 id="演習4-csvの読み込みとエラーの記録">演習4 CSVの読み込みとエラーの記録</h4>
+<p>「リソース/04_実践的なC#」フォルダにある <code>products.csv</code> をプロジェクトに追加し、「出力ディレクトリにコピー」を設定してください。このファイルには、間違ったデータの行が2行混ざっています。CsvHelper は使わず、4-3 の方法で読み込み、次のように表示してください。</p>
+<ul><li>正しく読めた商品の件数と、その在庫金額の合計</li><li>読み込めなかった行の行番号と理由</li></ul>
+<h4 id="演習5-在庫切れ商品の一覧をexcel用に書き出す">演習5 在庫切れ商品の一覧をExcel用に書き出す</h4>
+<p><code>CreateProducts</code> の商品のうち在庫が0の商品だけを、<code>out_of_stock.csv</code> に書き出してください。見出しは「ID,商品名,カテゴリ」とし、Excelで開いても文字化けしないように、BOM付きのUTF-8で保存します。書き出した後、ファイルの中身を読み込んで画面にも表示してください。</p>
+<h2 id="セルフチェック">セルフチェック</h2>
+<ul class="tasks"><li><label class="task"><input type="checkbox"> <code>Dictionary</code> に値を追加し、キーを指定して取り出せる</label></li><li><label class="task"><input type="checkbox"> <code>TryGetValue</code> で、キーがないときにもエラーにならないように書ける</label></li><li><label class="task"><input type="checkbox"> ラムダ式 <code>p =&gt; p.Stock &gt; 0</code> の意味を説明できる</label></li><li><label class="task"><input type="checkbox"> LINQの <code>Where</code>、<code>Select</code>、<code>OrderBy</code>、<code>Sum</code>、<code>FirstOrDefault</code> を使える</label></li><li><label class="task"><input type="checkbox"> <code>GroupBy</code> で、グループごとに集計できる</label></li><li><label class="task"><input type="checkbox"> テキストファイルを読み書きし、失敗したときの例外を受け止められる</label></li><li><label class="task"><input type="checkbox"> CSVファイルを1行ずつチェックしながら読み込める</label></li><li><label class="task"><input type="checkbox"> 文字化けの原因が文字コードの違いであることと、BOM付きUTF-8・Shift_JISの使いどころを説明できる</label></li><li><label class="task"><input type="checkbox"> null の警告（CS8602 など）が出たときに、正しく対処できる</label></li><li><label class="task"><input type="checkbox"> NuGet でライブラリを追加し、使う前に確認すべきことを説明できる</label></li></ul>
+<div class="pager"><a class="prev" href="03.html">← 第3部 オブジェクト指向</a><a class="next" href="05.html">第5部 非同期処理とAPI通信 →</a></div>
+</main>
+</div>
+<script src="../html/script.js"></script>
+</body>
+</html>

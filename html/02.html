@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第2部 C#の基本文法 | C#学習用教材</title>
+<link rel="stylesheet" href="../html/style.css">
+</head>
+<body>
+<header class="top"><a href="../はじめに開く.html">C#学習用教材</a></header>
+<div class="layout">
+<nav class="side">
+<div class="side-title">目次</div>
+<ul class="chapters"><li><a href="00.html">第0部 はじめに</a></li><li><a href="01.html">第1部 環境構築とVisual Studioの基本</a></li><li class="current"><a href="02.html">第2部 C#の基本文法</a></li><li><a href="03.html">第3部 オブジェクト指向</a></li><li><a href="04.html">第4部 実践的なC#</a></li><li><a href="05.html">第5部 非同期処理とAPI通信</a></li><li><a href="06.html">第6部 データベースの基礎</a></li><li><a href="07.html">第7部 WPF入門</a></li><li><a href="08.html">第8部 総合演習</a></li><li><a href="08s.html">総合演習 仕様書：商品管理クライアント</a></li><li><a href="A.html">付録A .NET Framework と .NET 10 の違い</a></li><li><a href="B.html">付録B MVVM の考え方</a></li><li><a href="C.html">付録C Dapper と Entity Framework Core の紹介</a></li><li><a href="D.html">付録D SQL Server への接続</a></li><li><a href="E.html">付録E APIキー・トークンの管理</a></li><li><a href="F.html">付録F よくあるエラー集</a></li><li><a href="G.html">付録G 用語集</a></li></ul>
+<div class="side-title">この章の内容</div><ul class="toc"><li class="lv2"><a href="#この部のゴール">この部のゴール</a></li><li class="lv2"><a href="#2-1-変数と型">2-1 変数と型</a></li><li class="lv2"><a href="#2-2-演算子">2-2 演算子</a></li><li class="lv2"><a href="#2-3-条件分岐">2-3 条件分岐</a></li><li class="lv2"><a href="#2-4-繰り返し">2-4 繰り返し</a></li><li class="lv2"><a href="#2-5-配列と-list-t">2-5 配列と List&lt;T&gt;</a></li><li class="lv2"><a href="#2-6-メソッド">2-6 メソッド</a></li><li class="lv2"><a href="#2-7-文字列の操作">2-7 文字列の操作</a></li><li class="lv2"><a href="#2-8-日付と時刻">2-8 日付と時刻</a></li><li class="lv2"><a href="#2-9-例外処理の入門">2-9 例外処理の入門</a></li><li class="lv2"><a href="#演習問題">演習問題</a></li><li class="lv2"><a href="#セルフチェック">セルフチェック</a></li></ul>
+</nav>
+<main>
+<h1>第2部 C#の基本文法</h1>
+<h2 id="この部のゴール">この部のゴール</h2>
+<ul><li>変数と型を使って、値を入れたり計算したりできる</li><li>条件分岐と繰り返しを組み合わせた処理を書ける</li><li>配列と <code>List&lt;T&gt;</code> で、複数の値をまとめて扱える</li><li>処理をメソッドに分けて書ける</li><li>金額に <code>decimal</code> を使う理由を説明できる</li><li>日付と期間を計算でき、タイムゾーン（Kind）の違いに気をつけて扱える</li><li>入力の間違いでプログラムが止まらないように書ける</li></ul>
+<p>目安の時間：8時間</p>
+<div class="alert alert-tip"><div class="alert-title">ヒント</div><p>この部の本文のサンプルは、「サンプルコード/02_基本文法」フォルダの <code>Chapter02.slnx</code> にまとめてあります。本文では <code>Main</code> を書き換えながら進めますが、完成形ではサンプルを1つずつメソッドにしてあり、節を選んで実行できます。自分のコードと見比べたいときに使ってください。</p></div>
+<div class="alert alert-tip"><div class="alert-title">ヒント</div><p>この部のサンプルは、すべてコンソールアプリで試せます。第1部と同じ手順で、<code>Chapter02</code> という名前の .NET 10 のコンソールアプリを作り、<code>Main</code> の中を書き換えながら進めましょう。サンプルを試し終わったら、次のサンプルで上書きしてかまいません。</p></div>
+<div class="alert alert-note"><div class="alert-title">補足</div><p>この部の題材には、商品の「価格」「在庫」「為替レート」がよく出てきます。どれも業務のプログラムでよく扱う値です。</p></div>
+<h2 id="2-1-変数と型">2-1 変数と型</h2>
+<h3 id="変数とは">変数とは</h3>
+<p><strong>変数</strong>は、値を入れておく「名前の付いた箱」です。箱には、入れられる値の種類（<strong>型</strong>）が決まっています。</p>
+<div class="code"><div class="code-bar"><span>C#</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-csharp">int stock = 25;            // 整数を入れる箱「stock」に、25を入れる
+string title = &quot;ボールペン&quot;; // 文字列を入れる箱「title」に、&quot;ボールペン&quot;を入れる
+
+Console.WriteLine(title);
+Console.WriteLine(stock);</code></pre></div>
+<p><code>型 変数名 = 値;</code> の形で、箱を作ると同時に値を入れています。これを<strong>宣言</strong>と<strong>代入</strong>と呼びます。一度作った変数には、何度でも新しい値を代入できます。</p>
+<div class="code"><div class="code-bar"><span>C#</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-csharp">int stock = 25;
+stock = 20;                // 値を入れ替える（型はもう書かない）
+Console.WriteLine(stock);  // 20</code></pre></div>
+<h3 id="よく使う型">よく使う型</h3>
+<div class="table-wrap"><table><thead><tr><th>型</th><th>入れられるもの</th><th>例</th><th>主な使い道</th></tr></thead><tbody><tr><td><code>int</code></td><td>整数（約±21億まで）</td><td><code>25</code>、<code>-3</code></td><td>個数、在庫、ID</td></tr><tr><td><code>long</code></td><td>大きな整数</td><td><code>10000000000</code></td><td>件数の多いデータのID など</td></tr><tr><td><code>double</code></td><td>小数（誤差がある）</td><td><code>3.14</code></td><td>科学計算、割合</td></tr><tr><td><code>decimal</code></td><td>小数（誤差がない）</td><td><code>19.99m</code></td><td><strong>金額</strong>、為替レート</td></tr><tr><td><code>string</code></td><td>文字列</td><td><code>&quot;ボールペン&quot;</code></td><td>名前、説明</td></tr><tr><td><code>bool</code></td><td>真偽値（はい／いいえ）</td><td><code>true</code>、<code>false</code></td><td>「在庫があるか」などの判定</td></tr><tr><td><code>DateTime</code></td><td>日付と時刻</td><td><code>DateTime.Now</code></td><td>登録日時、更新日時</td></tr></tbody></table></div>
+<div class="alert alert-important"><div class="alert-title">重要</div><p><strong>金額には必ず <code>decimal</code> を使います。</strong> <code>double</code> は内部の仕組み上、<code>0.1 + 0.2</code> のような計算でごくわずかな誤差が出ます。お金の計算で1円でもずれると問題になるので、業務では <code>decimal</code> が基本です。<code>decimal</code> の値を書くときは、数字の後ろに <code>m</code> を付けます（例：<code>19.99m</code>）。</p></div>
+<p>誤差の違いを、実際に確かめてみましょう。</p>
+<div class="code"><div class="code-bar"><span>C#</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-csharp">double d = 0.1 + 0.2;
+decimal m = 0.1m + 0.2m;
+Console.WriteLine(d == 0.3);  // False（ほんのわずかにずれている）
+Console.WriteLine(m == 0.3m); // True</code></pre></div>
+<h3 id="変数名の付け方">変数名の付け方</h3>
+<ul><li>中身がわかる名前にします。<code>a</code> や <code>x</code> より、<code>price</code> や <code>stockCount</code> の方がずっと読みやすくなります。</li><li>メソッドの中の変数は、<strong>小文字で始めて、単語の区切りを大文字にする</strong>のが一般的です（例：<code>unitPrice</code>、<code>totalAmount</code>）。この書き方をcamelCase（キャメルケース）と呼びます。</li><li>日本語の変数名も書けますが、業務では英語で書くのが一般的です。</li></ul>
+<h3 id="var-で型を省略する">var で型を省略する</h3>
+<p>右側を見れば型が明らかなときは、<code>var</code> と書いて型を省略できます。</p>
+<div class="code"><div class="code-bar"><span>C#</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-csharp">var title = &quot;ボールペン&quot;; // string になる
+var stock = 25;           // int になる
+var price = 1.20m;        // decimal になる</code></pre></div>
+<p>型が変わるわけではなく、C#が右側から型を判断してくれるだけです。最初のうちは、型を自分で書いて慣れることをおすすめします。</p>
+<h3 id="const-定数">const（定数）</h3>
+<p>途中で変わらない値は、<code>const</code> を付けて<strong>定数</strong>にします。うっかり書き換えるとエラーになるので安全です。</p>
+<div class="code"><div class="code-bar"><span>C#</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-csharp">const decimal TaxRate = 0.10m; // 消費税率
+const int PageSize = 20;       // 1ページの件数</code></pre></div>
+<h3 id="型の変換">型の変換</h3>
+<p>違う型どうしでは、そのまま代入できないことがあります。</p>
+<div class="code"><div class="code-bar"><span>C#</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-csharp">int stock = 25;
+long bigStock = stock;      // OK：小さい型から大きい型へは、自動で変換される
+
+double rate = 159.74;
+int rounded = (int)rate;    // (int) を付けると、強制的に変換できる（小数点以下は切り捨て）
+Console.WriteLine(rounded); // 159</code></pre></div>
+<p>文字列から数値への変換には、<code>Parse</code> を使います。キーボードから入力された値は、すべて文字列なので、計算に使う前に変換が必要です。</p>
+<div class="code"><div class="code-bar"><span>C#</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-csharp">string input = &quot;25&quot;;
+int stock = int.Parse(input);
+decimal price = decimal.Parse(&quot;19.99&quot;);
+Console.WriteLine(stock + 1);  // 26</code></pre></div>
+<p>数値から文字列へは <code>ToString()</code> を使います。</p>
+<div class="code"><div class="code-bar"><span>C#</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-csharp">int stock = 25;
+string text = stock.ToString(); // &quot;25&quot;</code></pre></div>
+<div class="alert alert-caution"><div class="alert-title">つまずきポイント</div><p><code>int.Parse(&quot;abc&quot;)</code> のように、数値として読めない文字列を変換しようとすると、プログラムがエラーで止まります。入力された値を変換するときは、2-9で学ぶ <code>TryParse</code> を使いましょう。</p></div>
+<h2 id="2-2-演算子">2-2 演算子</h2>
+<h3 id="計算の演算子">計算の演算子</h3>
+<div class="table-wrap"><table><thead><tr><th>演算子</th><th>意味</th><th>例</th><th>結果</th></tr></thead><tbody><tr><td><code>+</code></td><td>足し算</td><td><code>10 + 3</code></td><td><code>13</code></td></tr><tr><td><code>-</code></td><td>引き算</td><td><code>10 - 3</code></td><td><code>7</code></td></tr><tr><td><code>*</code></td><td>掛け算</td><td><code>10 * 3</code></td><td><code>30</code></td></tr><tr><td><code>/</code></td><td>割り算</td><td><code>10 / 3</code></td><td><code>3</code>（整数どうしは切り捨て）</td></tr><tr><td><code>%</code></td><td>割った余り</td><td><code>10 % 3</code></td><td><code>1</code></td></tr></tbody></table></div>
+<div class="alert alert-caution"><div class="alert-title">つまずきポイント</div><p><strong>整数どうしの割り算は、小数点以下が切り捨てられます。</strong> <code>10 / 3</code> は <code>3</code> です。小数まで計算したいときは、どちらかを <code>decimal</code>（または <code>double</code>）にします。<code>10m / 3</code> なら <code>3.3333…</code> になります。平均を計算するときによく引っかかるので注意しましょう。</p></div>
+<h3 id="代入の省略形">代入の省略形</h3>
+<div class="code"><div class="code-bar"><span>C#</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-csharp">int stock = 10;
+stock = stock + 5; // 15
+stock += 5;        // 20（上と同じ意味の省略形）
+stock -= 3;        // 17
+stock++;           // 18（1増やす）
+stock--;           // 17（1減らす）</code></pre></div>
+<h3 id="比較と論理の演算子">比較と論理の演算子</h3>
+<p>条件分岐（2-3）で使う、<code>true</code> か <code>false</code> になる式です。</p>
+<div class="table-wrap"><table><thead><tr><th>演算子</th><th>意味</th><th>例</th></tr></thead><tbody><tr><td><code>==</code></td><td>等しい</td><td><code>stock == 0</code></td></tr><tr><td><code>!=</code></td><td>等しくない</td><td><code>stock != 0</code></td></tr><tr><td><code>&lt;</code>、<code>&lt;=</code></td><td>より小さい、以下</td><td><code>stock &lt;= 5</code></td></tr><tr><td><code>&gt;</code>、<code>&gt;=</code></td><td>より大きい、以上</td><td><code>price &gt; 100m</code></td></tr><tr><td><code>&amp;&amp;</code></td><td>かつ（両方とも true）</td><td><code>stock &gt; 0 &amp;&amp; price &lt; 50m</code></td></tr><tr><td><code>||</code></td><td>または（どちらかが true）</td><td><code>stock == 0 || isStopped</code></td></tr><tr><td><code>!</code></td><td>ではない（true と false を逆にする）</td><td><code>!isStopped</code></td></tr></tbody></table></div>
+<div class="alert alert-caution"><div class="alert-title">つまずきポイント</div><p>「等しい」は <code>=</code> ではなく <code>==</code> です。<code>=</code> は代入です。</p></div>
+<h3 id="文字列の連結">文字列の連結</h3>
+<p>文字列どうしを <code>+</code> でつなげられます。ただし、変数を文字列の中に埋め込むときは、2-7で学ぶ<strong>文字列補間</strong>（<code>$&quot;…{変数}…&quot;</code>）の方が読みやすく書けます。</p>
+<div class="code"><div class="code-bar"><span>C#</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-csharp">string title = &quot;ボールペン&quot;;
+Console.WriteLine(&quot;商品名：&quot; + title);  // 連結
+Console.WriteLine($&quot;商品名：{title}&quot;);  // 文字列補間（おすすめ）</code></pre></div>
+<h2 id="2-3-条件分岐">2-3 条件分岐</h2>
+<h3 id="if-文">if 文</h3>
+<p>条件によって、実行する処理を変えます。</p>
+<div class="code"><div class="code-bar"><span>C#</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-csharp">int stock = 3;
+
+if (stock == 0)
+{
+    Console.WriteLine(&quot;在庫切れ&quot;);
+}
+else if (stock &lt;= 5)
+{
+    Console.WriteLine(&quot;残りわずか&quot;);
+}
+else
+{
+    Console.WriteLine(&quot;在庫あり&quot;);
+}</code></pre></div>
+<ul><li>上から順に条件を調べ、<strong>最初に当てはまった1つ</strong>だけが実行されます。</li><li><code>else if</code> はいくつでも書けます。<code>else</code> は「どれにも当てはまらなかったとき」で、省略もできます。</li></ul>
+<div class="alert alert-tip"><div class="alert-title">ヒント</div><p><code>{ }</code> の中が1行だけのときは <code>{ }</code> を省略できますが、後から行を足したときの間違いのもとになります。<strong>常に <code>{ }</code> を書く</strong>ようにしましょう。</p></div>
+<h3 id="switch-文">switch 文</h3>
+<p>1つの値を、いくつかの決まった値と比べるときは <code>switch</code> が読みやすくなります。</p>
+<div class="code"><div class="code-bar"><span>C#</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-csharp">string category = &quot;stationery&quot;;
+
+switch (category)
+{
+    case &quot;stationery&quot;:
+        Console.WriteLine(&quot;文房具&quot;);
+        break;
+    case &quot;drinks&quot;:
+        Console.WriteLine(&quot;飲料&quot;);
+        break;
+    default:
+        Console.WriteLine(&quot;その他&quot;);
+        break;
+}</code></pre></div>
+<ul><li><code>case</code> ごとに、最後に <code>break;</code> を書きます。</li><li><code>default</code> は、どの <code>case</code> にも当てはまらなかったときに実行されます。</li></ul>
+<h3 id="switch-式">switch 式</h3>
+<p>値を1つ決めるだけなら、<strong>switch 式</strong>で短く書けます。</p>
+<div class="code"><div class="code-bar"><span>C#</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-csharp">string category = &quot;stationery&quot;;
+string label = category switch
+{
+    &quot;stationery&quot; =&gt; &quot;文房具&quot;,
+    &quot;drinks&quot; =&gt; &quot;飲料&quot;,
+    _ =&gt; &quot;その他&quot;,   // _ は「それ以外すべて」
+};
+Console.WriteLine(label);</code></pre></div>
+<div class="alert alert-warning"><div class="alert-title">【Framework不可】</div><p>switch 式は C# 8 で追加された書き方です。.NET Framework（C# 7.3）では使えないので、switch 文で書きます。</p></div>
+<h2 id="2-4-繰り返し">2-4 繰り返し</h2>
+<h3 id="for-文">for 文</h3>
+<p>決まった回数だけ繰り返すときに使います。</p>
+<div class="code"><div class="code-bar"><span>C#</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-csharp">for (int i = 1; i &lt;= 5; i++)
+{
+    Console.WriteLine($&quot;{i}回目&quot;);
+}</code></pre></div>
+<p><code>for (最初に1回だけ実行; 続ける条件; 1回ごとに実行)</code> という形です。上の例では、<code>i</code> を1から始めて、<code>i &lt;= 5</code> の間、1ずつ増やしながら繰り返します。</p>
+<h3 id="while-文">while 文</h3>
+<p>条件が成り立っている間、繰り返します。回数が決まっていないときに使います。</p>
+<div class="code"><div class="code-bar"><span>C#</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-csharp">int stock = 10;
+int days = 0;
+while (stock &gt; 0)
+{
+    stock -= 3;  // 1日に3個売れる
+    days++;
+}
+Console.WriteLine($&quot;{days}日で在庫がなくなります&quot;); // 4日</code></pre></div>
+<div class="alert alert-caution"><div class="alert-title">つまずきポイント</div><p>条件がいつまでも <code>true</code> のままだと、繰り返しが終わらなくなります（<strong>無限ループ</strong>）。プログラムが止まらなくなったら、Visual Studioで <strong>Shift + F5</strong> を押して止めましょう。</p></div>
+<h3 id="foreach-文">foreach 文</h3>
+<p>配列や <code>List&lt;T&gt;</code>（2-5）の中身を、先頭から1つずつ取り出して処理します。いちばんよく使う繰り返しです。</p>
+<div class="code"><div class="code-bar"><span>C#</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-csharp">string[] titles = { &quot;ボールペン&quot;, &quot;ノート&quot;, &quot;付箋&quot; };
+foreach (string title in titles)
+{
+    Console.WriteLine(title);
+}</code></pre></div>
+<h3 id="break-と-continue">break と continue</h3>
+<div class="code"><div class="code-bar"><span>C#</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-csharp">int[] stocks = { 12, 0, 7, 3, 0 };
+foreach (int s in stocks)
+{
+    if (s == 0)
+    {
+        continue;  // この回だけ飛ばして、次へ進む
+    }
+    if (s &lt; 5)
+    {
+        break;     // 繰り返しをすぐに終わる
+    }
+    Console.WriteLine(s);
+}
+// 表示されるのは 12 と 7</code></pre></div>
+<h2 id="2-5-配列と-list-t">2-5 配列と <code>List&lt;T&gt;</code></h2>
+<h3 id="配列">配列</h3>
+<p>同じ型の値を、まとめて並べて持てます。</p>
+<div class="code"><div class="code-bar"><span>C#</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-csharp">decimal[] prices = { 1.20m, 4.50m, 3.80m };
+
+Console.WriteLine(prices[0]);      // 1.20（先頭は 0 番目）
+Console.WriteLine(prices.Length);  // 3（要素の数）
+prices[1] = 5.00m;                 // 1番目の値を書き換える</code></pre></div>
+<div class="alert alert-caution"><div class="alert-title">つまずきポイント</div><p>番号（<strong>インデックス</strong>）は <strong>0から</strong>始まります。要素が3つなら、使える番号は 0、1、2 です。<code>prices[3]</code> のように範囲外を指定すると、<code>IndexOutOfRangeException</code> というエラーで止まります。</p></div>
+<p>配列は、<strong>作った後に要素の数を変えられません</strong>。</p>
+<h3 id="list-t"><code>List&lt;T&gt;</code></h3>
+<p><code>List&lt;T&gt;</code> は、要素を後から追加したり削除したりできる「伸び縮みする配列」です。業務のプログラムでは、配列より <code>List&lt;T&gt;</code> の方をよく使います。<code>&lt;T&gt;</code> の部分に、入れる値の型を書きます。</p>
+<div class="code"><div class="code-bar"><span>C#</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-csharp">List&lt;string&gt; titles = new List&lt;string&gt;();
+titles.Add(&quot;ボールペン&quot;);
+titles.Add(&quot;ノート&quot;);
+titles.Add(&quot;付箋&quot;);
+
+Console.WriteLine(titles.Count);           // 3（要素の数。配列の Length にあたる）
+Console.WriteLine(titles[0]);              // ボールペン
+Console.WriteLine(titles.Contains(&quot;ノート&quot;)); // True
+
+titles.Remove(&quot;ノート&quot;);                   // 値を指定して削除
+titles.Insert(0, &quot;コピー用紙&quot;);             // 0番目に割り込ませる
+
+foreach (string title in titles)
+{
+    Console.WriteLine(title);  // コピー用紙、ボールペン、付箋
+}</code></pre></div>
+<p>最初から値を入れて作ることもできます。</p>
+<div class="code"><div class="code-bar"><span>C#</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-csharp">List&lt;decimal&gt; prices = new List&lt;decimal&gt; { 1.20m, 4.50m, 3.80m };</code></pre></div>
+<h3 id="合計-最大を求める">合計・最大を求める</h3>
+<p><code>foreach</code> と組み合わせると、合計や最大値を求められます。</p>
+<div class="code"><div class="code-bar"><span>C#</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-csharp">List&lt;decimal&gt; prices = new List&lt;decimal&gt; { 1.20m, 4.50m, 3.80m };
+
+decimal total = 0m;
+decimal max = prices[0];
+foreach (decimal price in prices)
+{
+    total += price;
+    if (price &gt; max)
+    {
+        max = price;
+    }
+}
+Console.WriteLine($&quot;合計：{total}、最大：{max}&quot;); // 合計：9.50、最大：4.50</code></pre></div>
+<div class="alert alert-note"><div class="alert-title">補足</div><p>合計や最大は、第4部で学ぶ <strong>LINQ</strong> を使うと <code>prices.Sum()</code>、<code>prices.Max()</code> と1行で書けます。まずは <code>foreach</code> で仕組みを理解しておきましょう。</p></div>
+<h2 id="2-6-メソッド">2-6 メソッド</h2>
+<h3 id="メソッドとは">メソッドとは</h3>
+<p><strong>メソッド</strong>は、処理のまとまりに名前を付けたものです。同じ処理を何度も書かずに済み、プログラムが読みやすくなります。<code>Console.WriteLine</code> も、.NETが用意しているメソッドです。</p>
+<div class="code"><div class="code-bar"><span>C#</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-csharp">namespace Chapter02
+{
+    internal class Program
+    {
+        static void Main(string[] args)
+        {
+            decimal yen = ConvertToYen(19.99m, 159.74m);
+            Console.WriteLine($&quot;{yen}円&quot;);
+
+            ShowStockStatus(3);
+        }
+
+        // ドル価格と為替レートを受け取り、円の価格を返すメソッド
+        static decimal ConvertToYen(decimal priceUsd, decimal usdJpy)
+        {
+            decimal yen = priceUsd * usdJpy;
+            // 小数点以下0桁に丸める（0.5 は切り上げる、いわゆる四捨五入）
+            return Math.Round(yen, 0, MidpointRounding.AwayFromZero);
+        }
+
+        // 在庫の状態を表示するメソッド（値は返さない）
+        static void ShowStockStatus(int stock)
+        {
+            if (stock == 0)
+            {
+                Console.WriteLine(&quot;在庫切れ&quot;);
+                return;  // ここでメソッドを終わる
+            }
+            Console.WriteLine($&quot;在庫：{stock}個&quot;);
+        }
+    }
+}</code></pre></div>
+<div class="alert alert-note"><div class="alert-title">補足</div><p><code>Math.Round(値, 桁数, MidpointRounding.AwayFromZero)</code> は、指定した桁数に<strong>四捨五入</strong>するメソッドです。<code>MidpointRounding.AwayFromZero</code> を付けないと、0.5 のときに「偶数になる方に丸める」という、四捨五入とは少し違う動きになるので、金額の計算では付けておきましょう。</p></div>
+<h3 id="メソッドの形">メソッドの形</h3>
+<div class="code"><div class="code-bar"><span></span><button type="button" class="copy">コピー</button></div><pre><code class="lang-text">static 戻り値の型 メソッド名(引数の型 引数名, 引数の型 引数名)
+{
+    処理
+    return 戻り値;
+}</code></pre></div>
+<div class="table-wrap"><table><thead><tr><th>部分</th><th>意味</th></tr></thead><tbody><tr><td>戻り値の型</td><td>メソッドが返す値の型。何も返さないときは <code>void</code></td></tr><tr><td>メソッド名</td><td>動詞で始めて、<strong>大文字で始める</strong>のが一般的（例：<code>ConvertToYen</code>、<code>ShowStockStatus</code>）</td></tr><tr><td>引数</td><td>メソッドに渡す値。いくつでも、または0個でもよい</td></tr><tr><td><code>return</code></td><td>値を返して、メソッドを終わる</td></tr></tbody></table></div>
+<div class="alert alert-note"><div class="alert-title">補足</div><p><code>static</code> は、今は「<code>Main</code> から直接呼び出すメソッドには付ける」と覚えておけば大丈夫です。意味は第3部で学びます。</p></div>
+<h3 id="xmlコメント">XMLコメント</h3>
+<p>メソッドの上に <code>///</code>（スラッシュ3つ）で始まるコメントを書くと、<strong>XMLコメント</strong>になります。メソッドの説明を決まった形で書いておくためのコメントです。</p>
+<div class="code"><div class="code-bar"><span>C#</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-csharp">/// &lt;summary&gt;
+/// ドルの価格を円に換算する
+/// &lt;/summary&gt;
+/// &lt;param name=&quot;priceUsd&quot;&gt;ドルの価格&lt;/param&gt;
+/// &lt;param name=&quot;usdJpy&quot;&gt;1ドルが何円か（為替レート）&lt;/param&gt;
+/// &lt;returns&gt;円の価格（1円未満は四捨五入）&lt;/returns&gt;
+static decimal ConvertToYen(decimal priceUsd, decimal usdJpy)
+{
+    return Math.Round(priceUsd * usdJpy, 0, MidpointRounding.AwayFromZero);
+}</code></pre></div>
+<div class="table-wrap"><table><thead><tr><th>タグ</th><th>書く内容</th></tr></thead><tbody><tr><td><code>&lt;summary&gt;</code></td><td>メソッドが何をするか</td></tr><tr><td><code>&lt;param name=&quot;引数名&quot;&gt;</code></td><td>引数の説明</td></tr><tr><td><code>&lt;returns&gt;</code></td><td>戻り値の説明</td></tr></tbody></table></div>
+<p>XMLコメントを書いておくと、そのメソッドを<strong>呼び出す側</strong>でマウスを重ねたときや、入力の途中で、Visual Studioがこの説明を表示してくれます。普通の <code>//</code> コメントにはない便利な点です。</p>
+<div class="alert alert-tip"><div class="alert-title">ヒント</div><p>メソッドのすぐ上の行で <code>///</code> と入力すると、Visual Studioが <code>&lt;summary&gt;</code> や <code>&lt;param&gt;</code> の枠を自動で作ってくれます。あとは中身を書くだけです。</p></div>
+<div class="alert alert-note"><div class="alert-title">補足</div><p>説明が1行で済むときは、<code>/// &lt;summary&gt;ドルの価格を円に換算する&lt;/summary&gt;</code> のように1行で書くこともできます。第3部以降のサンプルでは、主にこの短い形で書いています。</p></div>
+<h3 id="処理をメソッドに分けるコツ">処理をメソッドに分けるコツ</h3>
+<ul><li><strong>1つのメソッドには1つの仕事</strong>をさせます。「計算する」と「表示する」は分けると、計算だけを別の場所で使い回せます。</li><li>メソッド名だけで何をするかがわかるようにします。</li><li><code>Main</code> には「何をどの順番で行うか」だけを書き、細かい処理はメソッドに任せると読みやすくなります。</li></ul>
+<p>悪い例</p>
+<div class="code"><div class="code-bar"><span>C#</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-csharp">namespace Chapter02
+{
+    internal class Program
+    {
+        static void Main(string[] args)
+        {
+            MethodA(10, 20);
+        }
+
+        // メソッド名だけで何をするか分からない、引数2つを足し算しコンソール表示するメソッド
+        static void MethodA(int numA, int numB)
+        {
+            int add = numA + numB;
+            Console.WriteLine($&quot;合計：{add}&quot;);
+        }
+    }
+}</code></pre></div>
+<p>良い例</p>
+<div class="code"><div class="code-bar"><span>C#</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-csharp">namespace Chapter02
+{
+    internal class Program
+    {
+        static void Main(string[] args)
+        {
+            int total = Add(10, 20);
+            DisplayTotal(total);
+        }
+
+        // 引数2つを足し算した結果を返却するメソッド
+        static int Add(int numA, int numB)
+        {
+            return numA + numB;
+        }
+
+        // 合計：xx　の形でコンソール表示するメソッド
+        static void DisplayTotal (int total)
+        {
+            Console.WriteLine($&quot;合計：{total}&quot;);
+        }
+    }
+}</code></pre></div>
+<div class="alert alert-tip"><div class="alert-title">ヒント</div><p>C#のコーディングにおいて、各メソッドの処理内容が小さく、役割が適切に分担されている状態が良いとされます。 これを単一責任の原則（Single Responsibility Principle: SRP）といい、第3部で少し紹介します。</p></div>
+<h2 id="2-7-文字列の操作">2-7 文字列の操作</h2>
+<h3 id="文字列補間と書式">文字列補間と書式</h3>
+<p>文字列の前に <code>$</code> を付けると、<code>{ }</code> の中に変数や計算式を埋め込めます。<code>:</code> の後ろに<strong>書式</strong>を書くと、見た目を整えられます。</p>
+<div class="code"><div class="code-bar"><span>C#</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-csharp">decimal price = 1234.5m;
+int stock = 1500;
+decimal rate = 0.1234m;
+
+Console.WriteLine($&quot;{price:N2}&quot;);  // 1,234.50（3桁区切り、小数2桁）
+Console.WriteLine($&quot;{price:N0}&quot;);  // 1,235（3桁区切り、小数なし。四捨五入される）
+Console.WriteLine($&quot;{stock:N0}個&quot;); // 1,500個
+Console.WriteLine($&quot;{rate:P1}&quot;);   // 12.3%（パーセント表示）</code></pre></div>
+<div class="table-wrap"><table><thead><tr><th>書式</th><th>意味</th><th>例</th></tr></thead><tbody><tr><td><code>N0</code>、<code>N2</code></td><td>3桁区切り（数字は小数の桁数）</td><td><code>1,235</code>、<code>1,234.50</code></td></tr><tr><td><code>P1</code></td><td>パーセント（数字は小数の桁数）</td><td><code>12.3%</code></td></tr><tr><td><code>D3</code></td><td>指定した桁数になるまで0で埋める（整数）</td><td><code>007</code></td></tr></tbody></table></div>
+<h3 id="よく使う文字列の操作">よく使う文字列の操作</h3>
+<div class="code"><div class="code-bar"><span>C#</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-csharp">string title = &quot;  ゲルインクボールペン 0.5mm  &quot;;
+
+string trimmed = title.Trim();              // 前後の空白を取る
+Console.WriteLine(trimmed.Length);          // 文字数
+Console.WriteLine(trimmed.Contains(&quot;ペン&quot;)); // True（含まれているか）
+Console.WriteLine(trimmed.StartsWith(&quot;ゲル&quot;)); // True（～で始まるか）
+Console.WriteLine(trimmed.Replace(&quot;0.5mm&quot;, &quot;0.7mm&quot;)); // 置き換え
+Console.WriteLine(trimmed.Substring(0, 5)); // 0文字目から5文字（ゲルインク）
+
+string csv = &quot;ボールペン,ノート,付箋&quot;;
+string[] items = csv.Split(&#x27;,&#x27;);            // 区切り文字で分割
+Console.WriteLine(items.Length);            // 3
+
+string input = &quot;   &quot;;
+Console.WriteLine(string.IsNullOrWhiteSpace(input)); // True（空、または空白だけか）</code></pre></div>
+<div class="alert alert-tip"><div class="alert-title">ヒント</div><p>入力欄が空でないかを調べるときは、<code>string.IsNullOrWhiteSpace</code> が便利です。空白だけが入力された場合も「空」とみなしてくれます。</p></div>
+<h2 id="2-8-日付と時刻">2-8 日付と時刻</h2>
+<p>日付と時刻は <code>DateTime</code> 型で扱います。</p>
+<div class="code"><div class="code-bar"><span>C#</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-csharp">DateTime now = DateTime.Now;     // 今の日時
+DateTime today = DateTime.Today; // 今日の0時0分
+
+Console.WriteLine(now.ToString(&quot;yyyy/MM/dd HH:mm:ss&quot;)); // 2026/12/02 10:30:15
+Console.WriteLine(today.ToString(&quot;yyyy年M月d日&quot;));       // 2026年12月2日
+Console.WriteLine(now.Year);     // 年だけ取り出す
+
+DateTime deliveryDate = today.AddDays(7); // 7日後
+Console.WriteLine(deliveryDate.ToString(&quot;M/d（ddd）&quot;)); // 12/9（水）</code></pre></div>
+<div class="table-wrap"><table><thead><tr><th>書式の文字</th><th>意味</th></tr></thead><tbody><tr><td><code>yyyy</code></td><td>年（4桁）</td></tr><tr><td><code>MM</code>、<code>M</code></td><td>月（2桁、ゼロ埋めなし）</td></tr><tr><td><code>dd</code>、<code>d</code></td><td>日（2桁、ゼロ埋めなし）</td></tr><tr><td><code>HH</code></td><td>時（24時間表記）</td></tr><tr><td><code>mm</code></td><td>分</td></tr><tr><td><code>ss</code></td><td>秒</td></tr><tr><td><code>ddd</code></td><td>曜日（日本語環境では「水」など）</td></tr></tbody></table></div>
+<div class="alert alert-caution"><div class="alert-title">つまずきポイント</div><p>月は大文字の <code>MM</code>、分は小文字の <code>mm</code> です。逆にすると、まったく違う値が表示されます。</p></div>
+<h3 id="timespan-期間を表す型">TimeSpan：期間を表す型</h3>
+<p><code>TimeSpan</code> は「3日間」「90分」のような<strong>期間</strong>を表す型です。日付どうしを引き算すると <code>TimeSpan</code> になり、日付に <code>TimeSpan</code> を足すと、その分だけ先の日時になります。</p>
+<div class="code"><div class="code-bar"><span>C#</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-csharp">DateTime orderDate = new DateTime(2026, 12, 1, 9, 0, 0);    // 2026/12/01 9:00
+DateTime arrivalDate = new DateTime(2026, 12, 8, 15, 30, 0); // 2026/12/08 15:30
+
+TimeSpan span = arrivalDate - orderDate;  // 日付 - 日付 = 期間
+Console.WriteLine(span.Days);        // 7（「日」の部分だけ）
+Console.WriteLine(span.Hours);       // 6（「時間」の部分だけ）
+Console.WriteLine(span.TotalHours);  // 174.5（期間全体を時間で表した値）
+
+TimeSpan leadTime = TimeSpan.FromDays(3);   // 3日間
+TimeSpan meeting = TimeSpan.FromMinutes(90); // 90分
+DateTime deadline = orderDate + leadTime;     // 日付 + 期間 = 日付
+Console.WriteLine(deadline.ToString(&quot;yyyy/MM/dd HH:mm&quot;)); // 2026/12/04 09:00
+Console.WriteLine(meeting.ToString(@&quot;hh\:mm&quot;));           // 01:30</code></pre></div>
+<div class="alert alert-note"><div class="alert-title">補足</div><p><code>TimeSpan</code> の書式では、区切りの <code>:</code> の前に <code>\</code> を付ける決まりがあります。文字列の前に <code>@</code> を付けると、<code>\</code> を特別な意味の記号ではなく、ただの文字として扱ってくれるので、<code>@&quot;hh\:mm&quot;</code> と書いています。</p></div>
+<div class="alert alert-caution"><div class="alert-title">つまずきポイント</div><p><code>Days</code>、<code>Hours</code>、<code>Minutes</code> は<strong>それぞれの部分だけ</strong>を返します。上の例の <code>span.Hours</code> は、174.5時間のうちの「6時間」の部分です。期間全体を1つの単位で知りたいときは、<code>TotalDays</code>、<code>TotalHours</code>、<code>TotalMinutes</code> を使います。取り違えやすいので注意しましょう。</p></div>
+<p><code>TimeSpan</code> どうしは、大小を比べることもできます。業務では「期限を過ぎたか」「前回から一定時間たったか」の判定によく使います。</p>
+<div class="code"><div class="code-bar"><span>C#</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-csharp">// 例1：為替レートを取得してから24時間たったら、取り直す
+DateTime fetchedAt = new DateTime(2026, 12, 1, 9, 0, 0);
+TimeSpan elapsed = DateTime.Now - fetchedAt;
+if (elapsed &gt; TimeSpan.FromHours(24))
+{
+    Console.WriteLine(&quot;レートが古いので、取り直します&quot;);
+}
+
+// 例2：ログインのトークンの有効期限（60分）が切れるまでの残り時間
+DateTime loginAt = DateTime.UtcNow;
+DateTime expiresAt = loginAt.AddMinutes(60);
+TimeSpan remaining = expiresAt - DateTime.UtcNow;
+Console.WriteLine($&quot;残り {remaining.TotalMinutes:N0} 分&quot;);</code></pre></div>
+<h3 id="datetime-の-kind-その時刻は-どこの-時刻か">DateTime の Kind：その時刻は「どこの」時刻か</h3>
+<p>業務のプログラムでよく問題になるのが、<strong>時刻がどのタイムゾーンのものか</strong>です。日本時間の「9:00」と、世界標準時（UTC）の「9:00」は、9時間ずれた別の時刻です。</p>
+<p><code>DateTime</code> は、その値がどちらの時刻なのかを <code>Kind</code> というプロパティで覚えています。</p>
+<div class="table-wrap"><table><thead><tr><th>Kind</th><th>意味</th><th>この Kind になる例</th></tr></thead><tbody><tr><td><code>Local</code></td><td>このパソコンのタイムゾーン（日本なら日本時間）</td><td><code>DateTime.Now</code>、<code>DateTime.Today</code></td></tr><tr><td><code>Utc</code></td><td>世界標準時（UTC）</td><td><code>DateTime.UtcNow</code></td></tr><tr><td><code>Unspecified</code></td><td>どちらか分からない</td><td><code>new DateTime(2026, 12, 1)</code>、タイムゾーンが書かれていない文字列を <code>Parse</code> したもの</td></tr></tbody></table></div>
+<div class="code"><div class="code-bar"><span>C#</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-csharp">DateTime local = DateTime.Now;
+DateTime utc = DateTime.UtcNow;
+Console.WriteLine($&quot;{local:HH:mm} {local.Kind}&quot;); // 例：18:30 Local
+Console.WriteLine($&quot;{utc:HH:mm} {utc.Kind}&quot;);     // 例：09:30 Utc（日本時間より9時間前）
+
+// 相互に変換できる
+DateTime toUtc = local.ToUniversalTime();  // 日本時間 → UTC
+DateTime toLocal = utc.ToLocalTime();      // UTC → 日本時間</code></pre></div>
+<h4 id="なぜ業務で-kind-を気にするのか">なぜ業務で Kind を気にするのか</h4>
+<p>Web APIやクラウドのサービスは、時刻を<strong>UTC</strong>でやり取りするのが一般的です。たとえば、商品データを返すあるWeb APIでは、更新日時が <code>&quot;updatedAt&quot;: &quot;2026-05-23T11:27:41.868Z&quot;</code> のような形で入っています。最後の <code>Z</code> は「UTCの時刻」という意味です。これを日本時間のつもりで扱うと、表示や計算が9時間ずれてしまいます。</p>
+<div class="code"><div class="code-bar"><span>C#</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-csharp">string fromApi = &quot;2026-05-23T11:27:41.868Z&quot;;
+
+DateTime parsed = DateTime.Parse(fromApi);
+Console.WriteLine($&quot;{parsed:yyyy/MM/dd HH:mm} {parsed.Kind}&quot;);
+// 2026/05/23 20:27 Local（UTCとして読み取り、日本時間に直してくれる）
+
+DateTime parsedUtc = DateTime.Parse(fromApi, null, System.Globalization.DateTimeStyles.RoundtripKind);
+Console.WriteLine($&quot;{parsedUtc:yyyy/MM/dd HH:mm} {parsedUtc.Kind}&quot;);
+// 2026/05/23 11:27 Utc（UTCのまま受け取る）</code></pre></div>
+<div class="alert alert-caution"><div class="alert-title">つまずきポイント</div><p><strong>Kind が違う <code>DateTime</code> どうしを、そのまま引き算したり比べたりしてはいけません。</strong> C#は Kind を見ずに、数字だけで計算します。たとえば <code>DateTime.Now - DateTime.UtcNow</code> は0ではなく、約9時間になってしまいます。計算や比較をするときは、どちらかに変換してそろえてから行いましょう。</p></div>
+<div class="alert alert-caution"><div class="alert-title">つまずきポイント</div><p><code>Unspecified</code> の値を <code>ToUniversalTime()</code> すると「日本時間だった」とみなされ、<code>ToLocalTime()</code> すると「UTCだった」とみなされます。どちらの時刻かが曖昧なまま変換すると、9時間ずれる原因になります。外から受け取った日時は、<strong>どのタイムゾーンの値なのかを最初に確認する</strong>のが鉄則です。</p></div>
+<h4 id="業務での基本ルール">業務での基本ルール</h4>
+<ul><li><strong>保存や通信はUTC、画面に出すときだけ日本時間</strong>にする、というルールにしておくと、ずれが起きにくくなります。</li><li>データベースやファイルに日時を保存するときは、<code>ToString(&quot;O&quot;)</code> の形式（例：<code>2026-12-02T09:30:00.0000000+09:00</code>）にすると、タイムゾーンの情報も一緒に残せます。</li><li>時刻とタイムゾーンをセットで持てる <code>DateTimeOffset</code> という型もあります。「いつの時点か」をあいまいさなく扱いたいときは、<code>DateTimeOffset</code> を使うのがおすすめです。</li></ul>
+<div class="code"><div class="code-bar"><span>C#</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-csharp">DateTimeOffset nowWithOffset = DateTimeOffset.Now;
+Console.WriteLine(nowWithOffset); // 例：2026/12/02 18:30:00 +09:00（日本時間であることが分かる）</code></pre></div>
+<h2 id="2-9-例外処理の入門">2-9 例外処理の入門</h2>
+<h3 id="例外とは">例外とは</h3>
+<p>プログラムの実行中に起きた、想定外の問題を<strong>例外</strong>と呼びます。例外が起きると、その場でプログラムが止まってしまいます。</p>
+<div class="code"><div class="code-bar"><span>C#</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-csharp">Console.Write(&quot;在庫数を入力：&quot;);
+string input = Console.ReadLine() ?? &quot;&quot;;
+int stock = int.Parse(input);  // 「abc」と入力すると、ここで FormatException が起きて止まる
+Console.WriteLine($&quot;在庫は{stock}個です&quot;);</code></pre></div>
+<div class="alert alert-note"><div class="alert-title">補足</div><p><code>Console.ReadLine() ?? &quot;&quot;</code> の <code>??</code> は、「左側が null（何もない）なら、右側の値を使う」という意味です。入力が読み取れなかったときに、空の文字列にしておくために書いています。null は第3部で詳しく学びます。</p></div>
+<h3 id="try-catch-で例外を受け止める">try-catch で例外を受け止める</h3>
+<p><code>try</code> の中で例外が起きると、<code>catch</code> の中の処理に移ります。プログラムは止まりません。</p>
+<div class="code"><div class="code-bar"><span>C#</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-csharp">Console.Write(&quot;在庫数を入力：&quot;);
+string input = Console.ReadLine() ?? &quot;&quot;;
+try
+{
+    int stock = int.Parse(input);
+    Console.WriteLine($&quot;在庫は{stock}個です&quot;);
+}
+catch (FormatException)
+{
+    Console.WriteLine(&quot;数値を入力してください。&quot;);
+}</code></pre></div>
+<p><code>catch (例外の種類)</code> で、どの例外を受け止めるかを指定します。よく出会う例外は次のとおりです。</p>
+<div class="table-wrap"><table><thead><tr><th>例外</th><th>起きるとき</th></tr></thead><tbody><tr><td><code>FormatException</code></td><td>数値として読めない文字列を <code>Parse</code> した</td></tr><tr><td><code>OverflowException</code></td><td>型に入りきらない大きな数を変換した</td></tr><tr><td><code>IndexOutOfRangeException</code></td><td>配列の範囲外の番号を使った</td></tr><tr><td><code>DivideByZeroException</code></td><td>整数を0で割った</td></tr></tbody></table></div>
+<p><code>finally</code> を書くと、例外が起きても起きなくても、最後に必ず実行されます。後片付けの処理に使います（第6部のデータベースで使います）。</p>
+<h3 id="入力のチェックには-tryparse-を使う">入力のチェックには TryParse を使う</h3>
+<p>入力された値の変換には、<code>TryParse</code> を使う方がすっきり書けます。変換できたかどうかを <code>true</code>／<code>false</code> で返してくれるので、例外が起きません。</p>
+<div class="code"><div class="code-bar"><span>C#</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-csharp">Console.Write(&quot;在庫数を入力：&quot;);
+string input = Console.ReadLine() ?? &quot;&quot;;
+
+if (int.TryParse(input, out int stock))
+{
+    Console.WriteLine($&quot;在庫は{stock}個です&quot;);
+}
+else
+{
+    Console.WriteLine(&quot;数値を入力してください。&quot;);
+}</code></pre></div>
+<p><code>out int stock</code> と書くと、変換できたときの値が <code>stock</code> に入ります。</p>
+<div class="alert alert-important"><div class="alert-title">重要</div><p>「入力ミスのように<strong>起きることが予想できる</strong>もの」は <code>TryParse</code> や <code>if</code> でチェックし、「通信の失敗のように<strong>防ぎきれない</strong>もの」は <code>try-catch</code> で受け止める、と使い分けます。また、<code>catch</code> の中を空にして例外を握りつぶすのは厳禁です。問題が起きたことに誰も気づけなくなります。</p></div>
+<h2 id="演習問題">演習問題</h2>
+<p>解答例は「サンプルコード/02_基本文法」フォルダにあります。<code>Chapter02Answers.slnx</code> を開いて実行すると、演習の番号を選んで解答例を動かせます。</p>
+<h3 id="基本">基本</h3>
+<h4 id="演習1-小計と税込金額">演習1 小計と税込金額</h4>
+<p>商品名、単価（円）、数量を変数に入れ、小計と税込金額（税率10%、1円未満は切り捨て）を表示してください。切り捨てには <code>Math.Floor</code> を使います。</p>
+<div class="code"><div class="code-bar"><span></span><button type="button" class="copy">コピー</button></div><pre><code class="lang-text">商品名：A4 コピー用紙 500枚
+小計：2,400円
+税込：2,640円</code></pre></div>
+<h4 id="演習2-在庫の状態">演習2 在庫の状態</h4>
+<p>在庫数をキーボードから入力し、0なら「在庫切れ」、1〜5なら「残りわずか」、6以上なら「在庫あり」と表示してください。数値以外が入力されたときは「数値を入力してください。」と表示します。</p>
+<h4 id="演習3-価格の集計">演習3 価格の集計</h4>
+<p><code>List&lt;decimal&gt;</code> に5つの価格を入れ、合計・平均・最大・最小を表示してください（LINQは使わず、<code>foreach</code> で求めます）。平均は小数2桁で表示します。</p>
+<h3 id="応用">応用</h3>
+<h4 id="演習4-円換算メソッド">演習4 円換算メソッド</h4>
+<p>ドルの価格と為替レートを入力すると、円の価格（1円未満は四捨五入）を表示するプログラムを作ってください。円に換算する処理は <code>ConvertToYen</code> というメソッドにします。どちらかの入力が数値でない、または0以下のときは、メッセージを表示して終わります。</p>
+<h4 id="演習5-納期の案内">演習5 納期の案内</h4>
+<p>今日から何日後に届くかを入力すると、到着予定日を「12/9（水）にお届け予定です」の形で表示してください。さらに、到着予定日が土曜日か日曜日のときは「※週末のため、受け取りに注意してください」と表示します。曜日は <code>DayOfWeek</code> プロパティで調べられます（例：<code>date.DayOfWeek == DayOfWeek.Saturday</code>）。</p>
+<h2 id="セルフチェック">セルフチェック</h2>
+<ul class="tasks"><li><label class="task"><input type="checkbox"> <code>int</code>、<code>decimal</code>、<code>string</code>、<code>bool</code> を使い分けられる</label></li><li><label class="task"><input type="checkbox"> 金額に <code>decimal</code> を使う理由を説明できる</label></li><li><label class="task"><input type="checkbox"> 整数どうしの割り算で、小数点以下が切り捨てられることを説明できる</label></li><li><label class="task"><input type="checkbox"> if 文と switch 文で、条件によって処理を分けられる</label></li><li><label class="task"><input type="checkbox"> for、while、foreach を使い分けられる</label></li><li><label class="task"><input type="checkbox"> <code>List&lt;T&gt;</code> に値を追加し、foreach で1つずつ処理できる</label></li><li><label class="task"><input type="checkbox"> 引数と戻り値を持つメソッドを作って呼び出せる</label></li><li><label class="task"><input type="checkbox"> 文字列補間と書式（<code>N0</code>、<code>N2</code>）で、数値を見やすく表示できる</label></li><li><label class="task"><input type="checkbox"> <code>DateTime</code> で日付を計算し、好きな形式で表示できる</label></li><li><label class="task"><input type="checkbox"> <code>TimeSpan</code> で期間を計算し、期限を過ぎたかどうかを判定できる</label></li><li><label class="task"><input type="checkbox"> <code>DateTime</code> の <code>Kind</code>（Local／Utc／Unspecified）の違いと、APIの日時がUTCであることが多い理由を説明できる</label></li><li><label class="task"><input type="checkbox"> <code>TryParse</code> で、入力の間違いがあってもプログラムが止まらないように書ける</label></li></ul>
+<div class="pager"><a class="prev" href="01.html">← 第1部 環境構築とVisual Studioの基本</a><a class="next" href="03.html">第3部 オブジェクト指向 →</a></div>
+</main>
+</div>
+<script src="../html/script.js"></script>
+</body>
+</html>

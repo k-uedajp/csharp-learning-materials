@@ -1,0 +1,817 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第7部 WPF入門 | C#学習用教材</title>
+<link rel="stylesheet" href="../html/style.css">
+</head>
+<body>
+<header class="top"><a href="../はじめに開く.html">C#学習用教材</a></header>
+<div class="layout">
+<nav class="side">
+<div class="side-title">目次</div>
+<ul class="chapters"><li><a href="00.html">第0部 はじめに</a></li><li><a href="01.html">第1部 環境構築とVisual Studioの基本</a></li><li><a href="02.html">第2部 C#の基本文法</a></li><li><a href="03.html">第3部 オブジェクト指向</a></li><li><a href="04.html">第4部 実践的なC#</a></li><li><a href="05.html">第5部 非同期処理とAPI通信</a></li><li><a href="06.html">第6部 データベースの基礎</a></li><li class="current"><a href="07.html">第7部 WPF入門</a></li><li><a href="08.html">第8部 総合演習</a></li><li><a href="08s.html">総合演習 仕様書：商品管理クライアント</a></li><li><a href="A.html">付録A .NET Framework と .NET 10 の違い</a></li><li><a href="B.html">付録B MVVM の考え方</a></li><li><a href="C.html">付録C Dapper と Entity Framework Core の紹介</a></li><li><a href="D.html">付録D SQL Server への接続</a></li><li><a href="E.html">付録E APIキー・トークンの管理</a></li><li><a href="F.html">付録F よくあるエラー集</a></li><li><a href="G.html">付録G 用語集</a></li></ul>
+<div class="side-title">この章の内容</div><ul class="toc"><li class="lv2"><a href="#この部のゴール">この部のゴール</a></li><li class="lv2"><a href="#7-0-この部で使う準備">7-0 この部で使う準備</a></li><li class="lv2"><a href="#7-1-xamlの基本とレイアウト">7-1 XAMLの基本とレイアウト</a></li><li class="lv2"><a href="#7-2-よく使う部品-コントロール">7-2 よく使う部品（コントロール）</a></li><li class="lv2"><a href="#7-3-イベント処理">7-3 イベント処理</a></li><li class="lv2"><a href="#7-4-データバインディング">7-4 データバインディング</a></li><li class="lv2"><a href="#7-5-inotifypropertychanged-と-observablecollection">7-5 INotifyPropertyChanged と ObservableCollection</a></li><li class="lv2"><a href="#7-6-詳細画面を作る">7-6 詳細画面を作る</a></li><li class="lv2"><a href="#7-7-非同期処理と画面">7-7 非同期処理と画面</a></li><li class="lv2"><a href="#演習問題">演習問題</a></li><li class="lv2"><a href="#セルフチェック">セルフチェック</a></li></ul>
+</nav>
+<main>
+<h1>第7部 WPF入門</h1>
+<h2 id="この部のゴール">この部のゴール</h2>
+<ul><li>XAMLで画面を作り、Grid・StackPanel・DockPanel で部品を並べられる</li><li>TextBox・Button・ComboBox・DataGrid などのよく使う部品を使える</li><li>ボタンのクリックなどのイベントを処理できる</li><li>データバインディングで、画面とデータをつなげられる</li><li><code>INotifyPropertyChanged</code> と <code>ObservableCollection</code> を使って、データの変化を画面に反映できる</li><li>一覧画面から詳細画面を開き、編集した結果を受け取れる</li><li>通信中も画面が固まらないアプリを作れる</li></ul>
+<p>目安の時間：7時間</p>
+<div class="alert alert-tip"><div class="alert-title">ヒント</div><p>この部を最後まで進めたときの完成形は、「サンプルコード/07_WPF入門」フォルダの <code>Chapter07.slnx</code> です。この部では、本文に沿って1つのアプリ「商品ビューア」を少しずつ作っていきます。</p></div>
+<h2 id="7-0-この部で使う準備">7-0 この部で使う準備</h2>
+<h3 id="wpf-とは">WPF とは</h3>
+<p><strong>WPF</strong>（Windows Presentation Foundation）は、Windowsのデスクトップアプリの画面を作るための仕組みです。ここまでのコンソールアプリは文字だけでやり取りしましたが、WPFでは、ボタンや入力欄、一覧表のある画面を作れます。</p>
+<p>WPFは、.NET 10 でも .NET Framework でも使えます。業務で長く使われているアプリの多くも、WPFや、その前の世代の Windows Forms で作られています。</p>
+<h3 id="プロジェクトを作る">プロジェクトを作る</h3>
+<ol><li>Visual Studio で「新しいプロジェクトの作成」を選びます。</li><li>テンプレートの一覧から <strong>「WPF アプリケーション」</strong>（C#）を選びます。</li><li>プロジェクト名を <code>Chapter07</code> にして、フレームワークで <strong>.NET 10.0</strong> を選んで作成します。</li></ol>
+<div class="alert alert-caution"><div class="alert-title">つまずきポイント</div><p>よく似た名前の「WPF アプリ (.NET Framework)」は、.NET Framework 用のテンプレートです。この部では .NET 10 を使うので、「(.NET Framework)」が付いていない方を選びます。</p></div>
+<p>作成すると、次のファイルができます。</p>
+<div class="table-wrap"><table><thead><tr><th>ファイル</th><th>役割</th></tr></thead><tbody><tr><td><code>App.xaml</code>、<code>App.xaml.cs</code></td><td>アプリ全体の設定。どの画面から始めるかや、アプリ全体で使う見た目の設定を書く</td></tr><tr><td><code>MainWindow.xaml</code></td><td>メイン画面の<strong>見た目</strong>を書くファイル（XAML）</td></tr><tr><td><code>MainWindow.xaml.cs</code></td><td>メイン画面の<strong>動き</strong>を書くファイル（C#）。<strong>コードビハインド</strong>と呼ぶ</td></tr></tbody></table></div>
+<p><code>F5</code> キーで実行すると、何もない画面（ウィンドウ）が表示されます。右上の「×」で閉じると、プログラムが終わります。</p>
+<div class="alert alert-note"><div class="alert-title">補足</div><p>テンプレートによっては、<code>.cs</code> ファイルの名前空間が <code>namespace Chapter07;</code> のように、<code>{ }</code> を使わない形で作られることがあります。これは<strong>ファイルスコープ名前空間</strong>という書き方で、「このファイルのすべてのクラスが Chapter07 名前空間に入る」という意味です。この教材の <code>namespace Chapter07 { … }</code> と同じ意味なので、どちらの形でもかまいません。</p></div>
+<div class="alert alert-warning"><div class="alert-title">【Framework不可】</div><p>ファイルスコープ名前空間（<code>namespace Chapter07;</code>）は C# 10 で追加されました。.NET Framework では、<code>namespace Chapter07 { … }</code> の形で書きます。</p></div>
+<h3 id="この部で作るアプリ">この部で作るアプリ</h3>
+<p>この部では、商品の一覧を表示し、検索・編集・削除ができる「商品ビューア」を作ります。</p>
+<ul><li>キーワードとカテゴリで商品を検索する</li><li>一覧で商品を選び、詳細画面で編集する</li><li>商品を削除する（確認のメッセージを出す）</li><li>Web API（DummyJSON）から商品を読み込む。読み込み中は「読み込み中…」を表示する</li></ul>
+<h2 id="7-1-xamlの基本とレイアウト">7-1 XAMLの基本とレイアウト</h2>
+<h3 id="xaml-とは">XAML とは</h3>
+<p>WPFでは、画面の見た目を <strong>XAML</strong>（ザムル）という言葉で書きます。XAMLは、HTMLのように <code>&lt; &gt;</code> で囲んだ<strong>タグ</strong>で、画面の部品を書きます。</p>
+<div class="code"><div class="code-bar"><span>XAML</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-xml">&lt;Button Content=&quot;検索&quot; Width=&quot;80&quot; Click=&quot;SearchButton_Click&quot; /&gt;</code></pre></div>
+<div class="table-wrap"><table><thead><tr><th>用語</th><th>意味</th><th>上の例では</th></tr></thead><tbody><tr><td>要素</td><td>画面の部品。タグの最初に書く名前</td><td><code>Button</code>（ボタン）</td></tr><tr><td>属性</td><td>部品の設定。<code>名前=&quot;値&quot;</code> の形で書く</td><td><code>Content</code>（表示する文字）、<code>Width</code>（幅）</td></tr><tr><td>イベント</td><td>操作されたときに呼ぶメソッドの名前（7-3）</td><td><code>Click</code></td></tr></tbody></table></div>
+<p><code>&lt;Button … /&gt;</code> のように最後が <code>/&gt;</code> のタグは、中身のない部品です。中に別の部品を入れるときは、<code>&lt;Grid&gt;</code> と <code>&lt;/Grid&gt;</code> のように、開始と終了のタグで挟みます。</p>
+<p>WPFの画面は、このように<strong>部品の中に部品を入れて</strong>作ります。<code>MainWindow.xaml</code> を開くと、<code>&lt;Window&gt;</code> の中に <code>&lt;Grid&gt;</code> が1つ入っています。</p>
+<div class="alert alert-note"><div class="alert-title">補足</div><p>Visual Studio の XAML の画面では、上半分に<strong>デザイナー</strong>（見た目のプレビュー）、下半分に XAML が表示されます。ツールボックスから部品をドラッグして置くこともできますが、細かい位置がずれやすいので、この教材では XAML を直接書きます。</p></div>
+<h3 id="レイアウトの部品">レイアウトの部品</h3>
+<p>画面の部品をどう並べるかは、<strong>レイアウト</strong>の部品で決めます。よく使うのは次の3つです。</p>
+<div class="table-wrap"><table><thead><tr><th>部品</th><th>並べ方</th></tr></thead><tbody><tr><td><code>StackPanel</code></td><td>中の部品を、縦（または横）に1列に積み重ねる</td></tr><tr><td><code>Grid</code></td><td>行と列に区切った表のマス目に、部品を置く</td></tr><tr><td><code>DockPanel</code></td><td>中の部品を、上下左右の端に寄せて置き、最後の部品で残りを埋める</td></tr></tbody></table></div>
+<h3 id="stackpanel-1列に並べる">StackPanel：1列に並べる</h3>
+<div class="code"><div class="code-bar"><span>XAML</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-xml">&lt;StackPanel Orientation=&quot;Horizontal&quot;&gt;
+    &lt;TextBlock Text=&quot;キーワード&quot; /&gt;
+    &lt;TextBox Width=&quot;160&quot; /&gt;
+    &lt;Button Content=&quot;検索&quot; /&gt;
+&lt;/StackPanel&gt;</code></pre></div>
+<p><code>Orientation=&quot;Horizontal&quot;</code> で横に並べます。書かないときは縦に並びます。</p>
+<h3 id="grid-行と列で区切る">Grid：行と列で区切る</h3>
+<div class="code"><div class="code-bar"><span>XAML</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-xml">&lt;Grid&gt;
+    &lt;Grid.RowDefinitions&gt;
+        &lt;RowDefinition Height=&quot;Auto&quot; /&gt;
+        &lt;RowDefinition Height=&quot;*&quot; /&gt;
+        &lt;RowDefinition Height=&quot;Auto&quot; /&gt;
+    &lt;/Grid.RowDefinitions&gt;
+
+    &lt;TextBlock Grid.Row=&quot;0&quot; Text=&quot;1行目（中身に合わせた高さ）&quot; /&gt;
+    &lt;TextBlock Grid.Row=&quot;1&quot; Text=&quot;2行目（残りの高さをすべて使う）&quot; /&gt;
+    &lt;TextBlock Grid.Row=&quot;2&quot; Text=&quot;3行目（中身に合わせた高さ）&quot; /&gt;
+&lt;/Grid&gt;</code></pre></div>
+<div class="table-wrap"><table><thead><tr><th>書き方</th><th>意味</th></tr></thead><tbody><tr><td><code>&lt;Grid.RowDefinitions&gt;</code></td><td>行の区切り方を決める。列は <code>&lt;Grid.ColumnDefinitions&gt;</code> と <code>&lt;ColumnDefinition Width=&quot;…&quot; /&gt;</code> で決める</td></tr><tr><td><code>Height=&quot;Auto&quot;</code></td><td>中の部品に合わせた高さ</td></tr><tr><td><code>Height=&quot;*&quot;</code></td><td>残りの高さをすべて使う。ウィンドウの大きさを変えると、この行が伸び縮みする</td></tr><tr><td><code>Height=&quot;100&quot;</code></td><td>100の高さに固定する</td></tr><tr><td><code>Grid.Row=&quot;1&quot;</code></td><td>この部品を、1行目（0から数える）に置く。列は <code>Grid.Column</code></td></tr><tr><td><code>Grid.ColumnSpan=&quot;2&quot;</code></td><td>2列分にまたがって置く</td></tr></tbody></table></div>
+<p>業務アプリの画面は、「上に検索条件、真ん中に一覧（伸び縮みする）、下にボタン」という形が多く、<code>Grid</code> の <code>Auto</code> と <code>*</code> でこの形を作れます。</p>
+<h3 id="dockpanel-端に寄せる">DockPanel：端に寄せる</h3>
+<div class="code"><div class="code-bar"><span>XAML</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-xml">&lt;DockPanel&gt;
+    &lt;Button DockPanel.Dock=&quot;Right&quot; Content=&quot;削除&quot; /&gt;
+    &lt;Button Content=&quot;読み込む&quot; HorizontalAlignment=&quot;Left&quot; /&gt;
+&lt;/DockPanel&gt;</code></pre></div>
+<p><code>DockPanel.Dock=&quot;Right&quot;</code> を付けた部品は右端に寄ります。最後の部品は、残りの場所を埋めます。「左にボタン、右端にもボタン」のような配置に便利です。</p>
+<h3 id="余白と位置">余白と位置</h3>
+<div class="table-wrap"><table><thead><tr><th>属性</th><th>意味</th></tr></thead><tbody><tr><td><code>Margin=&quot;12&quot;</code></td><td>部品の<strong>外側</strong>の余白。<code>Margin=&quot;左,上,右,下&quot;</code> のように4つ書くと、それぞれ別に決められる</td></tr><tr><td><code>Padding=&quot;4,2&quot;</code></td><td>部品の<strong>内側</strong>の余白（左右, 上下）。文字と枠の間が空く</td></tr><tr><td><code>HorizontalAlignment</code></td><td>横の位置（<code>Left</code>、<code>Center</code>、<code>Right</code>、<code>Stretch</code>＝いっぱいに広げる）</td></tr><tr><td><code>VerticalAlignment</code></td><td>縦の位置（<code>Top</code>、<code>Center</code>、<code>Bottom</code>、<code>Stretch</code>）</td></tr></tbody></table></div>
+<h3 id="メイン画面の形を作る">メイン画面の形を作る</h3>
+<p>ここまでの部品を使って、<code>MainWindow.xaml</code> を次のように書き換えます。この時点では、ボタンを押しても何も起きません（<code>Click</code> は 7-3 で追加します）。</p>
+<div class="code"><div class="code-bar"><span>XAML</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-xml">&lt;Window x:Class=&quot;Chapter07.MainWindow&quot;
+        xmlns=&quot;http://schemas.microsoft.com/winfx/2006/xaml/presentation&quot;
+        xmlns:x=&quot;http://schemas.microsoft.com/winfx/2006/xaml&quot;
+        Title=&quot;商品ビューア&quot; Width=&quot;820&quot; Height=&quot;560&quot;
+        WindowStartupLocation=&quot;CenterScreen&quot;&gt;
+    &lt;Grid Margin=&quot;12&quot;&gt;
+        &lt;Grid.RowDefinitions&gt;
+            &lt;RowDefinition Height=&quot;Auto&quot; /&gt;
+            &lt;RowDefinition Height=&quot;*&quot; /&gt;
+            &lt;RowDefinition Height=&quot;Auto&quot; /&gt;
+            &lt;RowDefinition Height=&quot;Auto&quot; /&gt;
+        &lt;/Grid.RowDefinitions&gt;
+
+        &lt;!-- 1行目：検索条件 --&gt;
+        &lt;StackPanel Grid.Row=&quot;0&quot; Orientation=&quot;Horizontal&quot; Margin=&quot;0,0,0,8&quot;&gt;
+            &lt;TextBlock Text=&quot;キーワード&quot; VerticalAlignment=&quot;Center&quot; Margin=&quot;0,0,6,0&quot; /&gt;
+            &lt;TextBox x:Name=&quot;KeywordBox&quot; Width=&quot;160&quot; Height=&quot;28&quot; /&gt;
+            &lt;TextBlock Text=&quot;カテゴリ&quot; VerticalAlignment=&quot;Center&quot; Margin=&quot;16,0,6,0&quot; /&gt;
+            &lt;ComboBox x:Name=&quot;CategoryBox&quot; Width=&quot;160&quot; Height=&quot;28&quot; VerticalContentAlignment=&quot;Center&quot; /&gt;
+            &lt;Button Content=&quot;検索&quot; Margin=&quot;12,0,4,0&quot; IsDefault=&quot;True&quot; /&gt;
+            &lt;Button Content=&quot;条件クリア&quot; /&gt;
+        &lt;/StackPanel&gt;
+
+        &lt;!-- 2行目：商品の一覧（7-2 で中身を作る） --&gt;
+        &lt;DataGrid x:Name=&quot;ProductGrid&quot; Grid.Row=&quot;1&quot; /&gt;
+
+        &lt;!-- 3行目：操作ボタン --&gt;
+        &lt;DockPanel Grid.Row=&quot;2&quot; Margin=&quot;0,8,0,0&quot;&gt;
+            &lt;StackPanel DockPanel.Dock=&quot;Right&quot; Orientation=&quot;Horizontal&quot;&gt;
+                &lt;Button Content=&quot;詳細・編集&quot; /&gt;
+                &lt;Button Content=&quot;削除&quot; /&gt;
+            &lt;/StackPanel&gt;
+            &lt;StackPanel Orientation=&quot;Horizontal&quot;&gt;
+                &lt;Button Content=&quot;APIから読み込む&quot; Margin=&quot;0,0,4,0&quot; /&gt;
+                &lt;Button Content=&quot;5-9のおさらい&quot; /&gt;
+            &lt;/StackPanel&gt;
+        &lt;/DockPanel&gt;
+
+        &lt;!-- 4行目：メッセージ（7-4 で表示する） --&gt;
+        &lt;TextBlock Grid.Row=&quot;3&quot; Margin=&quot;0,8,0,0&quot; TextWrapping=&quot;Wrap&quot; /&gt;
+    &lt;/Grid&gt;
+&lt;/Window&gt;</code></pre></div>
+<p><code>&lt;!-- … --&gt;</code> は、XAMLのコメントです。<code>&lt;Window&gt;</code> の <code>xmlns</code> で始まる行は、XAMLで使う部品の名前の決まりを読み込むための、決まった書き方です（テンプレートが作ったものをそのまま使います）。</p>
+<p>実行して、ウィンドウの大きさを変えてみましょう。一覧（<code>DataGrid</code>）の行だけが伸び縮みすることが確かめられます。</p>
+<h2 id="7-2-よく使う部品-コントロール">7-2 よく使う部品（コントロール）</h2>
+<h3 id="文字の表示と入力">文字の表示と入力</h3>
+<div class="table-wrap"><table><thead><tr><th>部品</th><th>役割</th><th>よく使う属性</th></tr></thead><tbody><tr><td><code>TextBlock</code></td><td>文字を表示する（入力はできない）</td><td><code>Text</code>、<code>TextWrapping=&quot;Wrap&quot;</code>（折り返す）、<code>Foreground</code>（文字の色）</td></tr><tr><td><code>TextBox</code></td><td>1行の文字を入力する</td><td><code>Text</code>（入力された文字）</td></tr><tr><td><code>Button</code></td><td>ボタン</td><td><code>Content</code>（表示する文字）、<code>Click</code>、<code>IsDefault</code>、<code>IsCancel</code></td></tr><tr><td><code>ComboBox</code></td><td>選択肢から1つを選ぶ</td><td><code>ItemsSource</code>（選択肢）、<code>SelectedIndex</code>、<code>SelectedItem</code></td></tr><tr><td><code>CheckBox</code></td><td>オン・オフを選ぶ</td><td><code>Content</code>、<code>IsChecked</code></td></tr><tr><td><code>DataGrid</code></td><td>表の形で一覧を表示する</td><td><code>ItemsSource</code>（表示するデータ）、<code>SelectedItem</code>（選んでいる行）</td></tr></tbody></table></div>
+<p><code>IsDefault=&quot;True&quot;</code> のボタンは、画面で <strong>Enter キー</strong>を押したときにも押されます。<code>IsCancel=&quot;True&quot;</code> のボタンは、<strong>Esc キー</strong>で押されます（7-6で使います）。</p>
+<h3 id="x-name-c-から部品を使う">x:Name：C# から部品を使う</h3>
+<p><code>&lt;TextBox x:Name=&quot;KeywordBox&quot; … /&gt;</code> のように <code>x:Name</code> を付けると、コードビハインド（C#）から <code>KeywordBox.Text</code> のように、その名前で部品を使えます。C#から読み書きする部品にだけ、名前を付けます。</p>
+<h3 id="datagrid-の列を決める">DataGrid の列を決める</h3>
+<p><code>DataGrid</code> は、表示するデータの各プロパティを、自動で列にすることもできます。しかし、列の見出しや順番、書式を決めたいことがほとんどなので、<code>AutoGenerateColumns=&quot;False&quot;</code> にして、列を自分で書きます。<code>MainWindow.xaml</code> の <code>DataGrid</code> を、次のように書き換えます。</p>
+<div class="code"><div class="code-bar"><span>XAML</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-xml">&lt;DataGrid x:Name=&quot;ProductGrid&quot; Grid.Row=&quot;1&quot;
+          AutoGenerateColumns=&quot;False&quot; IsReadOnly=&quot;True&quot;
+          SelectionMode=&quot;Single&quot; HeadersVisibility=&quot;Column&quot;&gt;
+    &lt;DataGrid.Columns&gt;
+        &lt;DataGridTextColumn Header=&quot;ID&quot; Binding=&quot;{Binding Id}&quot; Width=&quot;50&quot; /&gt;
+        &lt;DataGridTextColumn Header=&quot;商品名&quot; Binding=&quot;{Binding Title}&quot; Width=&quot;*&quot; /&gt;
+        &lt;DataGridTextColumn Header=&quot;カテゴリ&quot; Binding=&quot;{Binding Category}&quot; Width=&quot;140&quot; /&gt;
+        &lt;DataGridTextColumn Header=&quot;価格（ドル）&quot; Binding=&quot;{Binding Price, StringFormat={}{0:N2}}&quot; Width=&quot;100&quot; /&gt;
+        &lt;DataGridTextColumn Header=&quot;在庫&quot; Binding=&quot;{Binding Stock}&quot; Width=&quot;60&quot; /&gt;
+    &lt;/DataGrid.Columns&gt;
+&lt;/DataGrid&gt;</code></pre></div>
+<div class="table-wrap"><table><thead><tr><th>部分</th><th>意味</th></tr></thead><tbody><tr><td><code>IsReadOnly=&quot;True&quot;</code></td><td>一覧の上で直接編集できないようにする（編集は詳細画面で行う）</td></tr><tr><td><code>SelectionMode=&quot;Single&quot;</code></td><td>1行だけ選べるようにする</td></tr><tr><td><code>HeadersVisibility=&quot;Column&quot;</code></td><td>列の見出しだけを表示する（行の見出しは表示しない）</td></tr><tr><td><code>Header=&quot;商品名&quot;</code></td><td>列の見出し</td></tr><tr><td><code>Binding=&quot;{Binding Title}&quot;</code></td><td>この列に、各行のデータの <code>Title</code> プロパティを表示する（7-4で詳しく説明します）</td></tr><tr><td><code>StringFormat={}{0:N2}</code></td><td>表示の書式。<code>{0:N2}</code> は、第2部で学んだ <code>$&quot;{price:N2}&quot;</code> と同じで、3桁区切り・小数点以下2桁</td></tr><tr><td><code>Width=&quot;*&quot;</code></td><td>この列で、残りの幅をすべて使う</td></tr></tbody></table></div>
+<div class="alert alert-note"><div class="alert-title">補足</div><p><code>StringFormat={}{0:N2}</code> の先頭の <code>{}</code> は、「この後の <code>{0:N2}</code> は特別な書き方ではなく、ただの文字だ」とXAMLに知らせる、決まった書き方です。</p></div>
+<h3 id="商品のレコード型を作る">商品のレコード型を作る</h3>
+<p>一覧に表示する商品のレコード型を作ります。プロジェクトに <code>Models.cs</code> を追加し、次のように書きます。</p>
+<div class="code"><div class="code-bar"><span>C#</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-csharp">namespace Chapter07
+{
+    /// &lt;summary&gt;商品（画面とつなぐので public にする）&lt;/summary&gt;
+    public record Product(int Id, string Title, string Category, decimal Price, int Stock);
+}</code></pre></div>
+<p>これまでは <code>internal</code> を付けていましたが、<strong>画面に表示するクラスやレコード型は <code>public</code> にします</strong>。WPFが、表示するためにプロパティを読み取れるようにするためです。</p>
+<h3 id="見た目をそろえる-スタイル">見た目をそろえる（スタイル）</h3>
+<p>ボタンの余白や最小の幅を、1つずつ書くのは大変です。<code>App.xaml</code> の <code>&lt;Application.Resources&gt;</code> に<strong>スタイル</strong>を書くと、アプリ全体の同じ種類の部品の見た目を、まとめて決められます。<code>App.xaml</code> を次のように書き換えます。</p>
+<div class="code"><div class="code-bar"><span>XAML</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-xml">&lt;Application x:Class=&quot;Chapter07.App&quot;
+             xmlns=&quot;http://schemas.microsoft.com/winfx/2006/xaml/presentation&quot;
+             xmlns:x=&quot;http://schemas.microsoft.com/winfx/2006/xaml&quot;
+             StartupUri=&quot;MainWindow.xaml&quot;&gt;
+    &lt;Application.Resources&gt;
+        &lt;!-- アプリ全体のボタンとテキストボックスの見た目をそろえる --&gt;
+        &lt;Style TargetType=&quot;Button&quot;&gt;
+            &lt;Setter Property=&quot;Padding&quot; Value=&quot;12,4&quot; /&gt;
+            &lt;Setter Property=&quot;Margin&quot; Value=&quot;4,0&quot; /&gt;
+            &lt;Setter Property=&quot;MinWidth&quot; Value=&quot;80&quot; /&gt;
+        &lt;/Style&gt;
+        &lt;Style TargetType=&quot;TextBox&quot;&gt;
+            &lt;Setter Property=&quot;Padding&quot; Value=&quot;4,2&quot; /&gt;
+            &lt;Setter Property=&quot;VerticalContentAlignment&quot; Value=&quot;Center&quot; /&gt;
+        &lt;/Style&gt;
+    &lt;/Application.Resources&gt;
+&lt;/Application&gt;</code></pre></div>
+<p><code>TargetType=&quot;Button&quot;</code> のスタイルは、すべての <code>Button</code> に使われます。部品に直接 <code>Margin</code> などを書くと、そちらが優先されます。<code>StartupUri=&quot;MainWindow.xaml&quot;</code> は、「アプリを起動したら MainWindow を開く」という意味です。</p>
+<h2 id="7-3-イベント処理">7-3 イベント処理</h2>
+<h3 id="イベントとイベントハンドラー">イベントとイベントハンドラー</h3>
+<p>ボタンが押された、一覧がダブルクリックされた、のような「画面で起きたこと」を<strong>イベント</strong>と呼びます。イベントが起きたときに呼ばれるメソッドを、<strong>イベントハンドラー</strong>と呼びます。</p>
+<p>XAMLの <code>Button</code> に <code>Click=&quot;SearchButton_Click&quot;</code> と書き、コードビハインドに <code>SearchButton_Click</code> メソッドを書くと、ボタンが押されたときにそのメソッドが呼ばれます。</p>
+<div class="alert alert-tip"><div class="alert-title">ヒント</div><p>XAMLで <code>Click=&quot;</code> まで入力すると「新しいイベント ハンドラー」という候補が出ます。これを選ぶと、コードビハインドに空のイベントハンドラーが自動で作られます。名前を自分で決めたいときは、先に <code>Click=&quot;SearchButton_Click&quot;</code> と書いてから、名前の上で右クリックし「定義へ移動」（<code>F12</code>）を選んでも作られます。</p></div>
+<p>検索と条件クリアのボタンに、<code>Click</code> を追加します。</p>
+<div class="code"><div class="code-bar"><span>XAML</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-xml">&lt;Button Content=&quot;検索&quot; Margin=&quot;12,0,4,0&quot; IsDefault=&quot;True&quot; Click=&quot;SearchButton_Click&quot; /&gt;
+&lt;Button Content=&quot;条件クリア&quot; Click=&quot;ClearButton_Click&quot; /&gt;</code></pre></div>
+<h3 id="コードビハインドを書く">コードビハインドを書く</h3>
+<p><code>MainWindow.xaml.cs</code> を、次のように書き換えます。</p>
+<div class="code"><div class="code-bar"><span>C#</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-csharp">using System.Windows;
+
+namespace Chapter07
+{
+    /// &lt;summary&gt;商品ビューアのメイン画面&lt;/summary&gt;
+    public partial class MainWindow : Window
+    {
+        // すべての商品（検索の元になるデータ）
+        private List&lt;Product&gt; _allProducts = CreateSampleProducts();
+
+        public MainWindow()
+        {
+            InitializeComponent();
+
+            UpdateCategories();
+            ShowProducts();
+        }
+
+        /// &lt;summary&gt;最初に表示するサンプルの商品&lt;/summary&gt;
+        private static List&lt;Product&gt; CreateSampleProducts()
+        {
+            return new List&lt;Product&gt;
+            {
+                new Product(1, &quot;ゲルインクボールペン 0.5mm 黒&quot;, &quot;stationery&quot;, 1.20m, 240),
+                new Product(2, &quot;リングノート B5 罫線&quot;, &quot;stationery&quot;, 2.40m, 95),
+                new Product(3, &quot;蛍光ペン 6色セット&quot;, &quot;stationery&quot;, 5.60m, 0),
+                new Product(4, &quot;オフィスチェア メッシュ&quot;, &quot;office-furniture&quot;, 189.00m, 12),
+                new Product(5, &quot;昇降デスク 幅120cm&quot;, &quot;office-furniture&quot;, 459.00m, 5),
+                new Product(6, &quot;ワイヤレスマウス 静音&quot;, &quot;pc-accessories&quot;, 24.99m, 64),
+                new Product(7, &quot;外付けSSD 1TB&quot;, &quot;pc-accessories&quot;, 109.00m, 3),
+                new Product(8, &quot;ドリップコーヒー 50袋&quot;, &quot;drinks&quot;, 21.00m, 0),
+            };
+        }
+
+        private void SearchButton_Click(object sender, RoutedEventArgs e)
+        {
+            ShowProducts();
+        }
+
+        private void ClearButton_Click(object sender, RoutedEventArgs e)
+        {
+            KeywordBox.Text = &quot;&quot;;
+            CategoryBox.SelectedIndex = 0;
+            ShowProducts();
+        }
+
+        /// &lt;summary&gt;カテゴリの選択肢を、今の商品から作り直す&lt;/summary&gt;
+        private void UpdateCategories()
+        {
+            // Distinct() は、重複を取り除くLINQのメソッド
+            List&lt;string&gt; categories = _allProducts.Select(p =&gt; p.Category).Distinct().OrderBy(c =&gt; c).ToList();
+            categories.Insert(0, &quot;すべて&quot;);
+
+            CategoryBox.ItemsSource = categories;
+            CategoryBox.SelectedIndex = 0;
+        }
+
+        /// &lt;summary&gt;検索条件に合う商品を、一覧に表示する&lt;/summary&gt;
+        private void ShowProducts()
+        {
+            string keyword = KeywordBox.Text.Trim();
+            List&lt;Product&gt; result = _allProducts;
+
+            if (keyword != &quot;&quot;)
+            {
+                result = result.Where(p =&gt; p.Title.Contains(keyword)).ToList();
+            }
+
+            // 0番目は「すべて」なので、1番目以降が選ばれているときだけ絞り込む
+            if (CategoryBox.SelectedIndex &gt; 0)
+            {
+                string category = (string)CategoryBox.SelectedItem;
+                result = result.Where(p =&gt; p.Category == category).ToList();
+            }
+
+            ProductGrid.ItemsSource = result;
+        }
+    }
+}</code></pre></div>
+<div class="table-wrap"><table><thead><tr><th>部分</th><th>意味</th></tr></thead><tbody><tr><td><code>public partial class MainWindow : Window</code></td><td><code>Window</code>（ウィンドウ）を継承した、メイン画面のクラス。<code>partial</code> は「このクラスの残りの部分が別のファイルにある」という意味で、XAMLから自動で作られる部分（<code>x:Name</code> の部品など）と合わせて1つのクラスになる</td></tr><tr><td><code>InitializeComponent();</code></td><td>XAMLに書いた部品を作る。コンストラクタの最初に必ず呼ぶ（これより前は、<code>KeywordBox</code> などの部品がまだない）</td></tr><tr><td><code>(object sender, RoutedEventArgs e)</code></td><td>イベントハンドラーの決まった引数。<code>sender</code> はイベントを起こした部品（押されたボタン）、<code>e</code> はイベントの詳しい情報</td></tr><tr><td><code>CategoryBox.ItemsSource = categories;</code></td><td>コンボボックスの選択肢に、リストの中身を使う</td></tr><tr><td><code>CategoryBox.SelectedIndex = 0;</code></td><td>0番目（「すべて」）を選んだ状態にする</td></tr><tr><td><code>(string)CategoryBox.SelectedItem</code></td><td>選ばれている項目。<code>object</code> 型なので、第2部で学んだキャストで <code>string</code> にする</td></tr><tr><td><code>ProductGrid.ItemsSource = result;</code></td><td>一覧に、リストの中身を表示する</td></tr></tbody></table></div>
+<p>実行して、キーワードやカテゴリで検索できることを確かめましょう。キーワードを入れて Enter キーを押しても検索されます（<code>IsDefault=&quot;True&quot;</code> のため）。</p>
+<div class="alert alert-note"><div class="alert-title">補足</div><p>コンボボックスの選択肢に、文字列ではなくクラスやレコード型を使うときは、<code>DisplayMemberPath=&quot;Name&quot;</code> のように、表示に使うプロパティの名前を指定します。指定しないと、<code>ToString()</code> の結果が表示されます。</p></div>
+<h3 id="メッセージボックス">メッセージボックス</h3>
+<p>ちょっとしたお知らせや確認には、<strong>メッセージボックス</strong>を使います。</p>
+<div class="code"><div class="code-bar"><span>C#</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-csharp">// お知らせ（OK ボタンだけ）
+MessageBox.Show(&quot;商品を一覧から選んでください。&quot;, &quot;商品ビューア&quot;);
+
+// 確認（はい・いいえ）
+MessageBoxResult answer = MessageBox.Show(
+    &quot;削除しますか？&quot;,
+    &quot;確認&quot;,
+    MessageBoxButton.YesNo,
+    MessageBoxImage.Question);
+if (answer == MessageBoxResult.Yes)
+{
+    // 「はい」が押されたときの処理
+}</code></pre></div>
+<p>1つ目の引数がメッセージ、2つ目がタイトルです。3つ目でボタンの種類、4つ目でアイコンを選べます。戻り値で、どのボタンが押されたかが分かります。7-6で、削除の確認に使います。</p>
+<div class="alert alert-important"><div class="alert-title">重要</div><p>メッセージボックスは、利用者の操作を止めてしまいます。何度も出ると煩わしいので、「本当に止めて確認したいこと」（削除の確認など）だけに使い、それ以外のお知らせは、画面の中のメッセージ欄に表示するのがおすすめです。次の7-4で、メッセージ欄を作ります。</p></div>
+<h2 id="7-4-データバインディング">7-4 データバインディング</h2>
+<h3 id="バインディングとは">バインディングとは</h3>
+<p><strong>データバインディング</strong>（バインディング）は、画面の部品と、C#のデータを<strong>つないでおく</strong>仕組みです。つないでおくと、C#のコードで部品に値を入れなくても、データの値が画面に表示されます。</p>
+<p>7-2で <code>DataGrid</code> の列に書いた <code>Binding=&quot;{Binding Title}&quot;</code> も、バインディングです。「この列には、各行のデータの <code>Title</code> を表示する」と、データとつないでいます。</p>
+<h3 id="datacontext-どのデータとつなぐか">DataContext：どのデータとつなぐか</h3>
+<p>部品の属性に <code>{Binding プロパティ名}</code> と書くと、その部品の <strong><code>DataContext</code></strong>（データコンテキスト）に入っているインスタンスの、そのプロパティが表示されます。<code>DataContext</code> は、部品の中に入っている部品にも引き継がれるので、ウィンドウの <code>DataContext</code> に入れておけば、画面のすべての部品からバインディングできます。</p>
+<p>メッセージ欄に、バインディングで文字を表示してみましょう。まず、画面に表示する内容をまとめるクラスを作ります。プロジェクトに <code>MainState.cs</code> を追加し、次のように書きます。</p>
+<div class="code"><div class="code-bar"><span>C#</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-csharp">namespace Chapter07
+{
+    /// &lt;summary&gt;メイン画面に表示する内容（7-5 で書き換えます）&lt;/summary&gt;
+    public class MainState
+    {
+        /// &lt;summary&gt;画面の下に表示するメッセージ&lt;/summary&gt;
+        public string StatusMessage { get; set; } = &quot;&quot;;
+    }
+}</code></pre></div>
+<p><code>MainWindow.xaml</code> のメッセージ欄（4行目の <code>TextBlock</code>）に、バインディングを追加します。</p>
+<div class="code"><div class="code-bar"><span>XAML</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-xml">&lt;TextBlock Grid.Row=&quot;3&quot; Margin=&quot;0,8,0,0&quot; Text=&quot;{Binding StatusMessage}&quot; TextWrapping=&quot;Wrap&quot; /&gt;</code></pre></div>
+<p><code>MainWindow.xaml.cs</code> に、<code>MainState</code> のフィールドを追加し、コンストラクタの最後でウィンドウの <code>DataContext</code> に入れます。<code>ShowProducts</code> の最後に、メッセージを入れる1行を追加します。</p>
+<div class="code"><div class="code-bar"><span>C#</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-csharp">// 画面に表示する内容。画面の {Binding …} は、ここのプロパティを見る
+private readonly MainState _state = new MainState();
+
+public MainWindow()
+{
+    InitializeComponent();
+
+    UpdateCategories();
+    ShowProducts();
+
+    // ウィンドウ（と、中のすべての部品）のバインディングが、_state のプロパティを見るようにする
+    DataContext = _state;
+}</code></pre></div>
+<div class="code"><div class="code-bar"><span>C#</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-csharp">// ShowProducts の最後に追加する
+_state.StatusMessage = $&quot;{result.Count}件の商品を表示しています。&quot;;</code></pre></div>
+<p>実行すると、最初に「8件の商品を表示しています。」と表示されます。</p>
+<p>ところが、検索ボタンを押して件数が変わっても、<strong>メッセージは「8件」のまま変わりません</strong>。<code>_state.StatusMessage</code> の値は変わっているのに、画面がそのことを知らないためです。次の7-5で、この問題を解決します。</p>
+<div class="alert alert-note"><div class="alert-title">補足</div><p>最初の「8件」が表示できたのは、<code>DataContext</code> を設定したときに、バインディングがプロパティの値を1回読み取ったからです。値が後から変わったときに読み直してもらうには、「変わった」と知らせる仕組みが必要です。</p></div>
+<div class="alert alert-note"><div class="alert-title">補足</div><p><code>TextBox</code> の <code>Text</code> にバインディングすると、画面で入力した文字が、データのプロパティにも自動で入ります（<strong>双方向のバインディング</strong>）。この部では、入力欄の値は <code>x:Name</code> を付けてC#から読み取る方法を使います。</p></div>
+<h2 id="7-5-inotifypropertychanged-と-observablecollection">7-5 INotifyPropertyChanged と ObservableCollection</h2>
+<h3 id="値が変わったことを画面に知らせる">値が変わったことを画面に知らせる</h3>
+<p>画面に「プロパティの値が変わった」と知らせるには、データのクラスに <strong><code>INotifyPropertyChanged</code></strong> というインターフェースを実装します。WPFは、このインターフェースを実装したクラスとバインディングすると、「変わった」という知らせを待つようになり、知らせが来たら画面を表示し直します。</p>
+<p><code>MainState.cs</code> を、次のように書き換えます。</p>
+<div class="code"><div class="code-bar"><span>C#</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-csharp">using System.ComponentModel;
+
+namespace Chapter07
+{
+    /// &lt;summary&gt;
+    /// メイン画面に表示する内容。
+    /// プロパティの値が変わったら、PropertyChanged イベントで画面に知らせる。
+    /// &lt;/summary&gt;
+    public class MainState : INotifyPropertyChanged
+    {
+        /// &lt;summary&gt;プロパティの値が変わったことを知らせるイベント（画面がこれを受け取る）&lt;/summary&gt;
+        public event PropertyChangedEventHandler? PropertyChanged;
+
+        /// &lt;summary&gt;「この名前のプロパティが変わった」と画面に知らせる&lt;/summary&gt;
+        private void OnPropertyChanged(string propertyName)
+        {
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+        }
+
+        private string _statusMessage = &quot;&quot;;
+
+        /// &lt;summary&gt;画面の下に表示するメッセージ&lt;/summary&gt;
+        public string StatusMessage
+        {
+            get { return _statusMessage; }
+            set
+            {
+                _statusMessage = value;
+                OnPropertyChanged(nameof(StatusMessage));
+            }
+        }
+    }
+}</code></pre></div>
+<div class="table-wrap"><table><thead><tr><th>部分</th><th>意味</th></tr></thead><tbody><tr><td><code>: INotifyPropertyChanged</code></td><td>「値が変わったことを知らせられる」というインターフェースを実装する（第3部の3-6）</td></tr><tr><td><code>public event PropertyChangedEventHandler? PropertyChanged;</code></td><td><strong>イベント</strong>の宣言。インターフェースで決められている。バインディングすると、WPFがこのイベントに「知らせが来たら呼んでほしいメソッド」を登録する</td></tr><tr><td><code>PropertyChanged?.Invoke(this, …)</code></td><td>イベントを起こす（登録されたメソッドを呼ぶ）。誰も登録していないときは null なので、<code>?.</code> で null のときは何もしないようにしている</td></tr><tr><td><code>new PropertyChangedEventArgs(propertyName)</code></td><td>「どのプロパティが変わったか」を伝える</td></tr><tr><td><code>set { _statusMessage = value; OnPropertyChanged(…); }</code></td><td>値を入れたら、必ず知らせる。そのため、第3部の3-2で学んだ「フィールドを持つプロパティ」の形で書く</td></tr></tbody></table></div>
+<p><strong>イベント</strong>は、「何かが起きたときに、登録しておいたメソッドを呼んでもらう」仕組みです。ボタンの <code>Click</code> も同じ仕組みで、XAMLに <code>Click=&quot;SearchButton_Click&quot;</code> と書くと、ボタンの <code>Click</code> イベントに <code>SearchButton_Click</code> が登録されます。</p>
+<p>実行して、検索するたびにメッセージの件数が変わることを確かめましょう。</p>
+<div class="alert alert-caution"><div class="alert-title">つまずきポイント</div><p><code>OnPropertyChanged</code> に渡す名前を間違えると、エラーにはならず、ただ画面が変わらないだけになります。名前は文字列で書かずに、第3部で学んだ <code>nameof(StatusMessage)</code> で書くと、打ち間違いをコンパイラーが見つけてくれます。</p></div>
+<h3 id="一覧の中身の変化を画面に知らせる">一覧の中身の変化を画面に知らせる</h3>
+<p><code>ShowProducts</code> では、検索のたびに <code>ProductGrid.ItemsSource</code> に新しいリストを入れていました。一方、削除のように「表示しているリストから1件だけ取り除く」ときは、<code>List&lt;Product&gt;</code> から取り除いても、一覧の表示は変わりません。<code>List&lt;T&gt;</code> は、中身が変わったことを知らせないからです。</p>
+<p>そこで、<strong><code>ObservableCollection&lt;T&gt;</code></strong> を使います。使い方は <code>List&lt;T&gt;</code> とほとんど同じですが、<code>Add</code>・<code>Remove</code>・<code>Clear</code> などで中身が変わると、そのことを画面に知らせます。画面は、知らせを受けて一覧を表示し直します。</p>
+<p><code>MainWindow.xaml.cs</code> の先頭に <code>using System.Collections.ObjectModel;</code> を追加し、表示している商品を入れるフィールドを追加します。コンストラクタで、一覧の <code>ItemsSource</code> にこのフィールドを入れます。<code>MainState</code> が変化を知らせるようになったので、<code>DataContext</code> の設定は、ほかの部品の設定と一緒にコンストラクタの最初の方に移します。</p>
+<div class="code"><div class="code-bar"><span>C#</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-csharp">// 一覧に表示している商品。中身が変わると、一覧も自動で変わる
+private readonly ObservableCollection&lt;Product&gt; _shownProducts = new ObservableCollection&lt;Product&gt;();
+
+public MainWindow()
+{
+    InitializeComponent();
+
+    DataContext = _state;
+    ProductGrid.ItemsSource = _shownProducts;
+
+    UpdateCategories();
+    ShowProducts();
+}</code></pre></div>
+<p><code>ShowProducts</code> の最後の部分を、<code>ItemsSource</code> に入れる代わりに、<code>_shownProducts</code> の中身を入れ替えるように書き換えます。</p>
+<div class="code"><div class="code-bar"><span>C#</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-csharp">// ObservableCollection の中身を入れ替えると、一覧の表示も変わる
+_shownProducts.Clear();
+foreach (Product product in result)
+{
+    _shownProducts.Add(product);
+}
+
+_state.StatusMessage = $&quot;{_shownProducts.Count}件の商品を表示しています。&quot;;</code></pre></div>
+<p><code>Clear()</code> は、中身をすべて取り除くメソッドです。</p>
+<div class="table-wrap"><table><thead><tr><th>使うもの</th><th>画面に知らせること</th></tr></thead><tbody><tr><td><code>INotifyPropertyChanged</code></td><td>プロパティの<strong>値</strong>が変わったこと</td></tr><tr><td><code>ObservableCollection&lt;T&gt;</code></td><td>一覧の<strong>件数や並び</strong>が変わったこと（追加・削除・入れ替え）</td></tr></tbody></table></div>
+<p>この2つを使うと、C#のコードでは<strong>データを変えるだけ</strong>で、画面の表示はWPFが自動で合わせてくれます。</p>
+<h2 id="7-6-詳細画面を作る">7-6 詳細画面を作る</h2>
+<h3 id="画面を追加する">画面を追加する</h3>
+<p>一覧で選んだ商品を編集するための、詳細画面を作ります。</p>
+<ol><li>ソリューションエクスプローラーでプロジェクトを右クリックし、「追加」→「ウィンドウ (WPF)」を選びます。</li><li>名前を <code>ProductEditWindow.xaml</code> にして追加します。</li></ol>
+<p><code>ProductEditWindow.xaml</code> を、次のように書き換えます。項目名と入力欄を、2列の <code>Grid</code> で並べています。</p>
+<div class="code"><div class="code-bar"><span>XAML</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-xml">&lt;Window x:Class=&quot;Chapter07.ProductEditWindow&quot;
+        xmlns=&quot;http://schemas.microsoft.com/winfx/2006/xaml/presentation&quot;
+        xmlns:x=&quot;http://schemas.microsoft.com/winfx/2006/xaml&quot;
+        Title=&quot;商品の詳細・編集&quot; Width=&quot;440&quot; SizeToContent=&quot;Height&quot;
+        WindowStartupLocation=&quot;CenterOwner&quot; ResizeMode=&quot;NoResize&quot;&gt;
+    &lt;Grid Margin=&quot;16&quot;&gt;
+        &lt;Grid.ColumnDefinitions&gt;
+            &lt;ColumnDefinition Width=&quot;100&quot; /&gt;
+            &lt;ColumnDefinition Width=&quot;*&quot; /&gt;
+        &lt;/Grid.ColumnDefinitions&gt;
+        &lt;Grid.RowDefinitions&gt;
+            &lt;RowDefinition Height=&quot;Auto&quot; /&gt;
+            &lt;RowDefinition Height=&quot;Auto&quot; /&gt;
+            &lt;RowDefinition Height=&quot;Auto&quot; /&gt;
+            &lt;RowDefinition Height=&quot;Auto&quot; /&gt;
+            &lt;RowDefinition Height=&quot;Auto&quot; /&gt;
+            &lt;RowDefinition Height=&quot;Auto&quot; /&gt;
+            &lt;RowDefinition Height=&quot;Auto&quot; /&gt;
+        &lt;/Grid.RowDefinitions&gt;
+
+        &lt;TextBlock Grid.Row=&quot;0&quot; Grid.Column=&quot;0&quot; Text=&quot;ID&quot; Margin=&quot;0,4&quot; /&gt;
+        &lt;TextBlock Grid.Row=&quot;0&quot; Grid.Column=&quot;1&quot; x:Name=&quot;IdText&quot; Margin=&quot;0,4&quot; /&gt;
+
+        &lt;TextBlock Grid.Row=&quot;1&quot; Grid.Column=&quot;0&quot; Text=&quot;商品名&quot; VerticalAlignment=&quot;Center&quot; /&gt;
+        &lt;TextBox Grid.Row=&quot;1&quot; Grid.Column=&quot;1&quot; x:Name=&quot;TitleBox&quot; Height=&quot;28&quot; Margin=&quot;0,4&quot; /&gt;
+
+        &lt;TextBlock Grid.Row=&quot;2&quot; Grid.Column=&quot;0&quot; Text=&quot;カテゴリ&quot; VerticalAlignment=&quot;Center&quot; /&gt;
+        &lt;TextBox Grid.Row=&quot;2&quot; Grid.Column=&quot;1&quot; x:Name=&quot;CategoryBox&quot; Height=&quot;28&quot; Margin=&quot;0,4&quot; /&gt;
+
+        &lt;TextBlock Grid.Row=&quot;3&quot; Grid.Column=&quot;0&quot; Text=&quot;価格（ドル）&quot; VerticalAlignment=&quot;Center&quot; /&gt;
+        &lt;TextBox Grid.Row=&quot;3&quot; Grid.Column=&quot;1&quot; x:Name=&quot;PriceBox&quot; Height=&quot;28&quot; Margin=&quot;0,4&quot; /&gt;
+
+        &lt;TextBlock Grid.Row=&quot;4&quot; Grid.Column=&quot;0&quot; Text=&quot;在庫&quot; VerticalAlignment=&quot;Center&quot; /&gt;
+        &lt;TextBox Grid.Row=&quot;4&quot; Grid.Column=&quot;1&quot; x:Name=&quot;StockBox&quot; Height=&quot;28&quot; Margin=&quot;0,4&quot; /&gt;
+
+        &lt;!-- 入力の誤りを表示する --&gt;
+        &lt;TextBlock Grid.Row=&quot;5&quot; Grid.Column=&quot;0&quot; Grid.ColumnSpan=&quot;2&quot; x:Name=&quot;ErrorText&quot;
+                   Foreground=&quot;Firebrick&quot; TextWrapping=&quot;Wrap&quot; Margin=&quot;0,8,0,0&quot; /&gt;
+
+        &lt;StackPanel Grid.Row=&quot;6&quot; Grid.Column=&quot;0&quot; Grid.ColumnSpan=&quot;2&quot;
+                    Orientation=&quot;Horizontal&quot; HorizontalAlignment=&quot;Right&quot; Margin=&quot;0,12,0,0&quot;&gt;
+            &lt;Button Content=&quot;保存&quot; IsDefault=&quot;True&quot; Click=&quot;SaveButton_Click&quot; /&gt;
+            &lt;!-- IsCancel=&quot;True&quot; のボタンは、押すと DialogResult = false で画面を閉じる（Esc キーでも押される） --&gt;
+            &lt;Button Content=&quot;キャンセル&quot; IsCancel=&quot;True&quot; /&gt;
+        &lt;/StackPanel&gt;
+    &lt;/Grid&gt;
+&lt;/Window&gt;</code></pre></div>
+<div class="table-wrap"><table><thead><tr><th>属性</th><th>意味</th></tr></thead><tbody><tr><td><code>SizeToContent=&quot;Height&quot;</code></td><td>中身に合わせて、ウィンドウの高さを自動で決める</td></tr><tr><td><code>WindowStartupLocation=&quot;CenterOwner&quot;</code></td><td>開いた元の画面（オーナー）の真ん中に表示する</td></tr><tr><td><code>ResizeMode=&quot;NoResize&quot;</code></td><td>大きさを変えられないようにする</td></tr></tbody></table></div>
+<h3 id="詳細画面のコードビハインド">詳細画面のコードビハインド</h3>
+<p><code>ProductEditWindow.xaml.cs</code> を、次のように書き換えます。</p>
+<div class="code"><div class="code-bar"><span>C#</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-csharp">using System.Windows;
+
+namespace Chapter07
+{
+    /// &lt;summary&gt;商品の詳細・編集画面&lt;/summary&gt;
+    public partial class ProductEditWindow : Window
+    {
+        private readonly Product _original;
+
+        /// &lt;summary&gt;保存した後の商品（保存しなかったときは、元の商品のまま）&lt;/summary&gt;
+        public Product Result { get; private set; }
+
+        /// &lt;summary&gt;編集する商品を受け取って、画面を作る&lt;/summary&gt;
+        public ProductEditWindow(Product product)
+        {
+            InitializeComponent();
+
+            _original = product;
+            Result = product;
+
+            // 受け取った商品の内容を、画面の部品に入れる
+            IdText.Text = product.Id.ToString();
+            TitleBox.Text = product.Title;
+            CategoryBox.Text = product.Category;
+            PriceBox.Text = product.Price.ToString();
+            StockBox.Text = product.Stock.ToString();
+        }
+
+        private void SaveButton_Click(object sender, RoutedEventArgs e)
+        {
+            string title = TitleBox.Text.Trim();
+            string category = CategoryBox.Text.Trim();
+
+            // 入力をチェックし、誤りがあれば画面に表示して、閉じずに戻る
+            if (title == &quot;&quot; || category == &quot;&quot;)
+            {
+                ErrorText.Text = &quot;商品名とカテゴリを入力してください。&quot;;
+                return;
+            }
+            if (!decimal.TryParse(PriceBox.Text, out decimal price) || price &lt; 0)
+            {
+                ErrorText.Text = &quot;価格は0以上の数値で入力してください。&quot;;
+                return;
+            }
+            if (!int.TryParse(StockBox.Text, out int stock) || stock &lt; 0)
+            {
+                ErrorText.Text = &quot;在庫は0以上の整数で入力してください。&quot;;
+                return;
+            }
+
+            // レコード型は中身を変えられないので、新しい Product を作る
+            Result = new Product(_original.Id, title, category, price, stock);
+
+            // DialogResult に true を入れると画面が閉じ、ShowDialog() が true を返す
+            DialogResult = true;
+        }
+    }
+}</code></pre></div>
+<div class="table-wrap"><table><thead><tr><th>部分</th><th>意味</th></tr></thead><tbody><tr><td><code>public ProductEditWindow(Product product)</code></td><td>画面もクラスなので、コンストラクタで引数を受け取れる。編集する商品を受け取っている</td></tr><tr><td><code>public Product Result { get; private set; }</code></td><td>編集した結果を、開いた側に渡すためのプロパティ。<code>private set</code> なので、外からは読み取りだけできる</td></tr><tr><td><code>DialogResult = true;</code></td><td>画面を閉じ、開いた側に「保存した」ことを伝える</td></tr></tbody></table></div>
+<h3 id="一覧から詳細画面を開く">一覧から詳細画面を開く</h3>
+<p><code>MainWindow.xaml</code> の「詳細・編集」ボタンと「削除」ボタンに <code>Click</code> を追加し、一覧（<code>DataGrid</code>）にダブルクリックのイベントを追加します。</p>
+<div class="code"><div class="code-bar"><span>XAML</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-xml">&lt;Button Content=&quot;詳細・編集&quot; Click=&quot;EditButton_Click&quot; /&gt;
+&lt;Button Content=&quot;削除&quot; Click=&quot;DeleteButton_Click&quot; /&gt;</code></pre></div>
+<div class="code"><div class="code-bar"><span>XAML</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-xml">&lt;DataGrid x:Name=&quot;ProductGrid&quot; Grid.Row=&quot;1&quot;
+          AutoGenerateColumns=&quot;False&quot; IsReadOnly=&quot;True&quot;
+          SelectionMode=&quot;Single&quot; HeadersVisibility=&quot;Column&quot;
+          MouseDoubleClick=&quot;ProductGrid_MouseDoubleClick&quot;&gt;</code></pre></div>
+<p><code>MainWindow.xaml.cs</code> の先頭に <code>using System.Windows.Input;</code> を追加し（ダブルクリックのイベントの引数 <code>MouseButtonEventArgs</code> のため）、次のメソッドを追加します。</p>
+<div class="code"><div class="code-bar"><span>C#</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-csharp">private void EditButton_Click(object sender, RoutedEventArgs e)
+{
+    OpenEditWindow();
+}
+
+private void ProductGrid_MouseDoubleClick(object sender, MouseButtonEventArgs e)
+{
+    OpenEditWindow();
+}
+
+/// &lt;summary&gt;選んでいる商品の詳細画面を開き、保存されたら一覧に反映する&lt;/summary&gt;
+private void OpenEditWindow()
+{
+    // SelectedItem は object 型なので、Product として取り出せるか調べる
+    if (ProductGrid.SelectedItem is Product selected)
+    {
+        ProductEditWindow window = new ProductEditWindow(selected) { Owner = this };
+
+        // ShowDialog() は、詳細画面が閉じるまでここで待つ。「保存」で閉じたときは true
+        if (window.ShowDialog() == true)
+        {
+            ReplaceProduct(selected, window.Result);
+            _state.StatusMessage = $&quot;「{window.Result.Title}」を保存しました。&quot;;
+        }
+    }
+    else
+    {
+        MessageBox.Show(&quot;商品を一覧から選んでください。&quot;, &quot;商品ビューア&quot;);
+    }
+}
+
+/// &lt;summary&gt;商品を、新しい内容に入れ替える&lt;/summary&gt;
+private void ReplaceProduct(Product oldProduct, Product newProduct)
+{
+    // IndexOf は、リストの何番目にあるかを返す（見つからなければ -1）
+    int index = _allProducts.IndexOf(oldProduct);
+    if (index &gt;= 0)
+    {
+        _allProducts[index] = newProduct;
+    }
+
+    int shownIndex = _shownProducts.IndexOf(oldProduct);
+    if (shownIndex &gt;= 0)
+    {
+        _shownProducts[shownIndex] = newProduct;
+    }
+}</code></pre></div>
+<div class="table-wrap"><table><thead><tr><th>部分</th><th>意味</th></tr></thead><tbody><tr><td><code>ProductGrid.SelectedItem is Product selected</code></td><td><code>SelectedItem</code>（<code>object</code> 型）の中身が <code>Product</code> なら <code>true</code> になり、<code>Product</code> 型の変数 <code>selected</code> に入れる。何も選ばれていない（null の）ときは <code>false</code></td></tr><tr><td><code>new ProductEditWindow(selected) { Owner = this }</code></td><td>詳細画面を作り、オブジェクト初期化子（3-2）で <code>Owner</code>（この画面を開いた元の画面）を設定する</td></tr><tr><td><code>window.ShowDialog()</code></td><td>画面を開き、<strong>閉じるまで待つ</strong>。閉じるまで、元の画面は操作できない</td></tr><tr><td><code>== true</code></td><td><code>ShowDialog()</code> の戻り値は <code>bool?</code>（<code>true</code>・<code>false</code>・<code>null</code> のどれか）なので、<code>true</code> と比べる</td></tr><tr><td><code>_shownProducts[shownIndex] = newProduct;</code></td><td>一覧の1行を入れ替える。<code>ObservableCollection</code> なので、一覧の表示も変わる</td></tr></tbody></table></div>
+<p><code>is 型名 変数名</code> は、「中身がその型か調べて、そうなら変数に入れる」という書き方です。キャスト（<code>(Product)ProductGrid.SelectedItem</code>）は、中身が違う型や null のときに例外になりますが、<code>is</code> を使うと安全に調べられます。</p>
+<div class="alert alert-note"><div class="alert-title">補足</div><p><code>ShowDialog()</code> で開く画面は、閉じるまで元の画面を操作できません（<strong>モーダル</strong>と呼びます）。元の画面も操作できるまま開きたいときは、<code>Show()</code> を使います（<strong>モードレス</strong>と呼びます）。7-7の「5-9のおさらい」の画面は、<code>Show()</code> で開いています。</p></div>
+<h3 id="削除する">削除する</h3>
+<p>削除ボタンのイベントハンドラーです。7-3で学んだメッセージボックスで、本当に削除してよいかを確認します。</p>
+<div class="code"><div class="code-bar"><span>C#</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-csharp">private void DeleteButton_Click(object sender, RoutedEventArgs e)
+{
+    if (ProductGrid.SelectedItem is Product selected)
+    {
+        MessageBoxResult answer = MessageBox.Show(
+            $&quot;「{selected.Title}」を削除しますか？&quot;,
+            &quot;確認&quot;,
+            MessageBoxButton.YesNo,
+            MessageBoxImage.Question);
+
+        if (answer == MessageBoxResult.Yes)
+        {
+            _allProducts.Remove(selected);
+            _shownProducts.Remove(selected);
+            _state.StatusMessage = $&quot;「{selected.Title}」を削除しました。&quot;;
+        }
+    }
+    else
+    {
+        MessageBox.Show(&quot;商品を一覧から選んでください。&quot;, &quot;商品ビューア&quot;);
+    }
+}</code></pre></div>
+<p>実行して、編集・削除が一覧にすぐ反映されることを確かめましょう。キャンセルボタンや Esc キーで詳細画面を閉じたときは、何も変わりません。</p>
+<h2 id="7-7-非同期処理と画面">7-7 非同期処理と画面</h2>
+<h3 id="web-api-から商品を読み込む">Web API から商品を読み込む</h3>
+<p>「APIから読み込む」ボタンで、第5部で使ったDummyJSONから商品を読み込みます。読み込みには時間がかかるので、その間は「読み込み中…」を表示し、操作できないようにします。</p>
+<p>まず、<code>Models.cs</code> に、商品一覧の1ページ分を受け取るレコード型を追加します（第5部の5-5と同じ形です）。</p>
+<div class="code"><div class="code-bar"><span>C#</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-csharp">/// &lt;summary&gt;DummyJSON の商品一覧の1ページ分&lt;/summary&gt;
+public record ProductPage(List&lt;Product&gt; Products, int Total, int Skip, int Limit);</code></pre></div>
+<p><code>MainState.cs</code> に、通信中かどうかを表すプロパティを2つ追加します。</p>
+<div class="code"><div class="code-bar"><span>C#</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-csharp">private bool _isBusy;
+
+/// &lt;summary&gt;通信中かどうか。true の間は「読み込み中」を表示する。&lt;/summary&gt;
+public bool IsBusy
+{
+    get { return _isBusy; }
+    set
+    {
+        _isBusy = value;
+        OnPropertyChanged(nameof(IsBusy));
+        // IsNotBusy は IsBusy から計算しているので、一緒に知らせる
+        OnPropertyChanged(nameof(IsNotBusy));
+    }
+}
+
+/// &lt;summary&gt;通信中でないかどうか。true の間だけ操作できるようにする。&lt;/summary&gt;
+public bool IsNotBusy
+{
+    get { return !_isBusy; }
+}</code></pre></div>
+<h3 id="読み込み中-を表示する">「読み込み中」を表示する</h3>
+<p><code>App.xaml</code> の <code>&lt;Application.Resources&gt;</code> の先頭に、次の1行を追加します。</p>
+<div class="code"><div class="code-bar"><span>XAML</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-xml">&lt;!-- true/false を「表示する/隠す」に変換する部品（WPFに標準で入っている） --&gt;
+&lt;BooleanToVisibilityConverter x:Key=&quot;BoolToVisibility&quot; /&gt;</code></pre></div>
+<p>部品を表示するか隠すかは、<code>Visibility</code> 属性（<code>Visible</code>＝表示、<code>Collapsed</code>＝隠す）で決めます。<code>IsBusy</code> は <code>true</code>／<code>false</code> なので、そのままでは <code>Visibility</code> にバインディングできません。<strong>コンバーター</strong>は、バインディングの値を変換する部品です。<code>BooleanToVisibilityConverter</code> は、<code>true</code> を <code>Visible</code>、<code>false</code> を <code>Collapsed</code> に変換します。<code>x:Key</code> は、この部品を後で使うための名前です。</p>
+<p><code>MainWindow.xaml</code> の <code>&lt;Window&gt;</code> の中身を、次のように書き換えます。これまでの <code>Grid</code> を、もう1つの <code>Grid</code> で囲み、その中に「読み込み中」を重ねて置きます。</p>
+<div class="code"><div class="code-bar"><span>XAML</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-xml">&lt;Grid&gt;
+    &lt;!-- 画面の本体。通信中（IsNotBusy が false）の間は操作できない --&gt;
+    &lt;Grid Margin=&quot;12&quot; IsEnabled=&quot;{Binding IsNotBusy}&quot;&gt;
+        &lt;!-- （ここに、これまでの Grid の中身がそのまま入る） --&gt;
+    &lt;/Grid&gt;
+
+    &lt;!-- 通信中に、画面の上に重ねて表示する「読み込み中」 --&gt;
+    &lt;Border Background=&quot;#99FFFFFF&quot;
+            Visibility=&quot;{Binding IsBusy, Converter={StaticResource BoolToVisibility}}&quot;&gt;
+        &lt;TextBlock Text=&quot;読み込み中…&quot; FontSize=&quot;18&quot;
+                   HorizontalAlignment=&quot;Center&quot; VerticalAlignment=&quot;Center&quot; /&gt;
+    &lt;/Border&gt;
+&lt;/Grid&gt;</code></pre></div>
+<div class="table-wrap"><table><thead><tr><th>部分</th><th>意味</th></tr></thead><tbody><tr><td><code>IsEnabled=&quot;{Binding IsNotBusy}&quot;</code></td><td><code>IsNotBusy</code> が <code>false</code>（通信中）の間は、この <code>Grid</code> の中の部品をすべて操作できなくする</td></tr><tr><td>行や列を指定しない2つの部品</td><td><code>Grid</code> の同じマス（0行0列）に置かれ、後に書いた部品が上に重なる</td></tr><tr><td><code>Background=&quot;#99FFFFFF&quot;</code></td><td>半透明の白。先頭の <code>99</code> が透明度、<code>FFFFFF</code> が白</td></tr><tr><td><code>Converter={StaticResource BoolToVisibility}</code></td><td><code>App.xaml</code> に <code>x:Key=&quot;BoolToVisibility&quot;</code> で置いたコンバーターを使う</td></tr></tbody></table></div>
+<p>「APIから読み込む」ボタンにも <code>Click=&quot;LoadApiButton_Click&quot;</code> を追加します。</p>
+<div class="code"><div class="code-bar"><span>XAML</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-xml">&lt;Button Content=&quot;APIから読み込む&quot; Margin=&quot;0,0,4,0&quot; Click=&quot;LoadApiButton_Click&quot; /&gt;</code></pre></div>
+<h3 id="async-void-のイベントハンドラー">async void のイベントハンドラー</h3>
+<p><code>MainWindow.xaml.cs</code> の先頭に、次の <code>using</code> を追加します。</p>
+<div class="code"><div class="code-bar"><span>C#</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-csharp">using System.Net.Http;
+using System.Net.Http.Json;
+using System.Text.Json;</code></pre></div>
+<div class="alert alert-caution"><div class="alert-title">つまずきポイント</div><p>コンソールアプリでは <code>using System.Net.Http;</code> を書かなくても <code>HttpClient</code> を使えましたが、WPFのプロジェクトでは、自動で読み込まれる名前空間に <code>System.Net.Http</code> が含まれていません。書き忘れると「HttpClient が見つかりません」というエラーになります（<code>System.IO</code> も同じです）。</p></div>
+<p><code>MainWindow</code> クラスに、<code>HttpClient</code> と JSON の設定のフィールドを追加します（第5部と同じです）。</p>
+<div class="code"><div class="code-bar"><span>C#</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-csharp">// HttpClient はアプリ全体で1つを作って使い回す（5-3）
+private static readonly HttpClient Http = new HttpClient();
+private static readonly JsonSerializerOptions JsonOptions = new JsonSerializerOptions(JsonSerializerDefaults.Web);</code></pre></div>
+<p>読み込みのボタンのイベントハンドラーを追加します。</p>
+<div class="code"><div class="code-bar"><span>C#</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-csharp">private async void LoadApiButton_Click(object sender, RoutedEventArgs e)
+{
+    // 「読み込み中」を表示して、操作できないようにする
+    _state.IsBusy = true;
+    try
+    {
+        // delay=2000 で、わざと2秒かかるようにしている（読み込み中の表示を確かめるため）
+        ProductPage? page = await Http.GetFromJsonAsync&lt;ProductPage&gt;(
+            &quot;https://dummyjson.com/products?limit=30&amp;delay=2000&quot;, JsonOptions);
+
+        if (page is null)
+        {
+            _state.StatusMessage = &quot;商品を読み込めませんでした。&quot;;
+            return;
+        }
+
+        _allProducts = page.Products;
+        KeywordBox.Text = &quot;&quot;;
+        UpdateCategories();
+        ShowProducts();
+        _state.StatusMessage = $&quot;DummyJSONから{page.Products.Count}件の商品を読み込みました。&quot;;
+    }
+    catch (HttpRequestException ex)
+    {
+        _state.StatusMessage = $&quot;通信エラーが発生しました。インターネットの接続を確認してください。（{ex.Message}）&quot;;
+    }
+    catch (TaskCanceledException)
+    {
+        _state.StatusMessage = &quot;通信がタイムアウトしました。時間をおいて、もう一度お試しください。&quot;;
+    }
+    catch (Exception ex)
+    {
+        // async void のメソッドで例外が外に出ると、アプリが終了してしまうので、最後に受け止める（5-8）
+        _state.StatusMessage = $&quot;想定外のエラーが発生しました。（{ex.Message}）&quot;;
+    }
+    finally
+    {
+        // 成功しても失敗しても、必ず「読み込み中」を消す
+        _state.IsBusy = false;
+    }
+}</code></pre></div>
+<div class="table-wrap"><table><thead><tr><th>部分</th><th>意味</th></tr></thead><tbody><tr><td><code>private async void LoadApiButton_Click(…)</code></td><td>イベントハンドラーを <code>async</code> にする。イベントハンドラーの戻り値は <code>void</code> と決まっているので、<code>async Task</code> ではなく <code>async void</code> にする</td></tr><tr><td><code>_state.IsBusy = true;</code></td><td>バインディングで、「読み込み中」が表示され、画面が操作できなくなる</td></tr><tr><td><code>await Http.GetFromJsonAsync…</code></td><td>通信が終わるまで待つ。<strong>待っている間も、画面は固まらない</strong></td></tr><tr><td><code>finally { _state.IsBusy = false; }</code></td><td>成功しても、エラーでも、途中の <code>return</code> でも、必ず「読み込み中」を消す（第2部の2-9）</td></tr></tbody></table></div>
+<div class="alert alert-important"><div class="alert-title">重要</div><p>第5部の5-2で、<code>async</code> のメソッドの戻り値は <code>Task</code> にすると学びました。<strong><code>async void</code> を使ってよいのは、イベントハンドラーだけ</strong>です。<code>async void</code> のメソッドは、呼んだ側が <code>await</code> で待てず、中で起きた例外を呼んだ側で受け止められません。そのため、<code>async void</code> のイベントハンドラーの中では、<code>catch (Exception ex)</code> まで書いて、例外を必ず受け止めましょう。</p></div>
+<p>実行して「APIから読み込む」を押すと、約2秒間「読み込み中…」が表示され、その後に30件の商品が表示されます。カテゴリの選択肢も、読み込んだ商品のカテゴリに変わります。</p>
+<div class="alert alert-tip"><div class="alert-title">ヒント</div><p>読み込み中に、ウィンドウを動かしたり、大きさを変えたりしてみましょう。<code>await</code> で待っている間も、画面はなめらかに動きます。インターネットを切って試すと、エラーのメッセージが表示されることも確かめられます。</p></div>
+<h3 id="5-9のおさらい-画面のアプリで-その場で待つ-とどうなるか">5-9のおさらい：画面のアプリで「その場で待つ」とどうなるか</h3>
+<p>第5部の5-9では、<code>GetAwaiter().GetResult()</code> で非同期の処理を「その場で止まって待つ」と、画面のアプリでは<strong>固まる</strong>、または<strong>デッドロックする</strong>と学びました。コンソールアプリでは確かめられなかったので、ここで実際に試してみましょう。</p>
+<p>プロジェクトに「ウィンドウ (WPF)」を追加し、名前を <code>AsyncReviewWindow.xaml</code> にします。</p>
+<div class="code"><div class="code-bar"><span>XAML</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-xml">&lt;Window x:Class=&quot;Chapter07.AsyncReviewWindow&quot;
+        xmlns=&quot;http://schemas.microsoft.com/winfx/2006/xaml/presentation&quot;
+        xmlns:x=&quot;http://schemas.microsoft.com/winfx/2006/xaml&quot;
+        Title=&quot;5-9のおさらい：画面のアプリで待つ&quot; Width=&quot;560&quot; SizeToContent=&quot;Height&quot;
+        WindowStartupLocation=&quot;CenterOwner&quot;&gt;
+    &lt;StackPanel Margin=&quot;16&quot;&gt;
+        &lt;TextBlock TextWrapping=&quot;Wrap&quot; Margin=&quot;0,0,0,12&quot;
+                   Text=&quot;どのボタンも、3秒かかる非同期の処理（GetMessageAsync）の終わりを待ちます。待っている間に「押した回数を数える」を押したり、この画面を動かしたりして、違いを確かめましょう。&quot; /&gt;
+
+        &lt;Button Content=&quot;① 正しい書き方（await で待つ）&quot; HorizontalAlignment=&quot;Left&quot; Margin=&quot;0,4&quot; Click=&quot;AwaitButton_Click&quot; /&gt;
+        &lt;Button Content=&quot;② 固まる例（Task.Run で包んで GetAwaiter().GetResult()）&quot; HorizontalAlignment=&quot;Left&quot; Margin=&quot;0,4&quot; Click=&quot;TaskRunButton_Click&quot; /&gt;
+        &lt;Button Content=&quot;③ デッドロックする例（GetAwaiter().GetResult()）&quot; HorizontalAlignment=&quot;Left&quot; Margin=&quot;0,4&quot; Click=&quot;DeadlockButton_Click&quot; /&gt;
+
+        &lt;StackPanel Orientation=&quot;Horizontal&quot; Margin=&quot;0,16,0,0&quot;&gt;
+            &lt;Button Content=&quot;押した回数を数える&quot; Margin=&quot;0,0,8,0&quot; Click=&quot;CountButton_Click&quot; /&gt;
+            &lt;TextBlock x:Name=&quot;CountText&quot; Text=&quot;0回&quot; VerticalAlignment=&quot;Center&quot; /&gt;
+        &lt;/StackPanel&gt;
+
+        &lt;TextBlock x:Name=&quot;ResultText&quot; Margin=&quot;0,16,0,0&quot; TextWrapping=&quot;Wrap&quot; /&gt;
+    &lt;/StackPanel&gt;
+&lt;/Window&gt;</code></pre></div>
+<p><code>AsyncReviewWindow.xaml.cs</code> を、次のように書き換えます。</p>
+<div class="code"><div class="code-bar"><span>C#</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-csharp">using System.Windows;
+
+namespace Chapter07
+{
+    /// &lt;summary&gt;5-9「同期と非同期の境界」を、画面のアプリで確かめる&lt;/summary&gt;
+    public partial class AsyncReviewWindow : Window
+    {
+        private int _count;
+
+        public AsyncReviewWindow()
+        {
+            InitializeComponent();
+        }
+
+        /// &lt;summary&gt;3秒かかる非同期の処理（通信の代わり）&lt;/summary&gt;
+        private async Task&lt;string&gt; GetMessageAsync()
+        {
+            await Task.Delay(3000);
+            return $&quot;3秒かかる処理が終わりました（{DateTime.Now:HH:mm:ss}）&quot;;
+        }
+
+        // ① 正しい書き方：イベント処理を async にして await で待つ。待っている間も画面は動く
+        private async void AwaitButton_Click(object sender, RoutedEventArgs e)
+        {
+            ResultText.Text = &quot;① 待っています…（「押した回数を数える」を押してみましょう）&quot;;
+            string message = await GetMessageAsync();
+            ResultText.Text = &quot;① &quot; + message;
+        }
+
+        // ② 固まる例：デッドロックはしないが、待っている3秒間は画面が固まる
+        private void TaskRunButton_Click(object sender, RoutedEventArgs e)
+        {
+            ResultText.Text = &quot;② 待っています…&quot;;   // 画面が固まるので、この表示は見えない
+            string message = Task.Run(() =&gt; GetMessageAsync()).GetAwaiter().GetResult();
+            ResultText.Text = &quot;② &quot; + message;
+        }
+
+        // ③ デッドロックする例：二度と動かなくなる。Visual Studio の「デバッグの停止」で止める
+        private void DeadlockButton_Click(object sender, RoutedEventArgs e)
+        {
+            MessageBoxResult answer = MessageBox.Show(
+                &quot;アプリが固まって二度と動かなくなります。Visual Studio の「デバッグの停止」（Shift + F5）で止めてください。実行しますか？&quot;,
+                &quot;確認&quot;,
+                MessageBoxButton.YesNo,
+                MessageBoxImage.Warning);
+            if (answer != MessageBoxResult.Yes)
+            {
+                return;
+            }
+
+            string message = GetMessageAsync().GetAwaiter().GetResult();
+            ResultText.Text = &quot;③ &quot; + message;   // ここには決して来ない
+        }
+
+        private void CountButton_Click(object sender, RoutedEventArgs e)
+        {
+            _count++;
+            CountText.Text = $&quot;{_count}回&quot;;
+        }
+    }
+}</code></pre></div>
+<p>メイン画面の「5-9のおさらい」ボタンに <code>Click=&quot;AsyncReviewButton_Click&quot;</code> を追加し、<code>MainWindow.xaml.cs</code> に、この画面を開くイベントハンドラーを追加します。</p>
+<div class="code"><div class="code-bar"><span>C#</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-csharp">private void AsyncReviewButton_Click(object sender, RoutedEventArgs e)
+{
+    AsyncReviewWindow window = new AsyncReviewWindow { Owner = this };
+    window.Show();
+}</code></pre></div>
+<p>実行して、①→②→③の順に試してみましょう。</p>
+<div class="table-wrap"><table><thead><tr><th>ボタン</th><th>起きること</th><th>5-9との対応</th></tr></thead><tbody><tr><td>① await で待つ</td><td>待っている間も「押した回数を数える」を押せる。3秒後に結果が出る</td><td>正しい書き方（最後まで async）</td></tr><tr><td>② Task.Run で包んで待つ</td><td>3秒間、画面が固まる（ボタンを押しても反応せず、「待っています…」も表示されない）。3秒後に動き出す</td><td>最終手段。デッドロックはしないが、固まる</td></tr><tr><td>③ その場で待つ</td><td>二度と動かなくなる</td><td>デッドロック。画面の担当者が待ち続け、<code>await</code> の続きも担当者が空くのを待ち続ける</td></tr></tbody></table></div>
+<p>③を試した後は、Visual Studio の「デバッグの停止」（<code>Shift</code> + <code>F5</code>）でアプリを止めます。</p>
+<div class="alert alert-important"><div class="alert-title">重要</div><p>画面のアプリで非同期のメソッドを呼ぶときは、<strong>イベントハンドラーを <code>async void</code> にして、<code>await</code> で待つ</strong>のが正しい書き方です。①のように、待っている間も画面は動き続けます。</p></div>
+<h2 id="演習問題">演習問題</h2>
+<p>解答例は「サンプルコード/07_WPF入門」フォルダの <code>Chapter07Answers.slnx</code> です。本文の商品ビューアに、演習1〜5をすべて加えた形になっています。本文の <code>Chapter07</code> をコピーするか、自分で作ったプロジェクトに続けて書いて、取り組みましょう。</p>
+<h3 id="基本">基本</h3>
+<h4 id="演習1-件数と在庫の合計を表示する">演習1 件数と在庫の合計を表示する</h4>
+<p>一覧の上（または下）に、「表示中：8件　在庫の合計：419個」のように、表示している商品の件数と在庫の合計を表示してください。検索・編集・削除・APIからの読み込みのたびに、表示が更新されるようにします。</p>
+<div class="alert alert-tip"><div class="alert-title">ヒント</div><p><code>MainState</code> にプロパティを追加し、バインディングで表示します。値を入れるメソッドを1つ作り、一覧が変わる場所で呼びましょう。</p></div>
+<h4 id="演習2-在庫切れだけを表示する">演習2 在庫切れだけを表示する</h4>
+<p>検索条件の横に「在庫切れのみ」という <code>CheckBox</code> を置き、チェックすると在庫が0の商品だけを表示するようにしてください。チェックを付けたとき・外したときに、すぐに一覧が変わるようにします。</p>
+<div class="alert alert-tip"><div class="alert-title">ヒント</div><p><code>CheckBox</code> には、チェックが付いたときの <code>Checked</code> イベントと、外れたときの <code>Unchecked</code> イベントがあります。チェックが付いているかは <code>IsChecked == true</code> で調べます（<code>IsChecked</code> は <code>bool?</code> 型です）。</p></div>
+<h4 id="演習3-商品を追加する">演習3 商品を追加する</h4>
+<p>「追加」ボタンを置き、<code>ProductEditWindow</code> で新しい商品を入力して追加できるようにしてください。</p>
+<ul><li>詳細画面に、新しい商品用のコンストラクタを追加する（画面のタイトルは「商品の追加」、入力欄は空にする）</li><li>新しい ID は、今ある商品の ID の最大値に 1 を足した数にする（商品が1件もないときは 1）</li><li>追加したら、カテゴリの選択肢と一覧を更新する</li></ul>
+<h3 id="応用">応用</h3>
+<h4 id="演習4-住所検索の画面を作る">演習4 住所検索の画面を作る</h4>
+<p>「住所検索」ボタンで、郵便番号から住所を検索する画面を開くようにしてください。第5部で使った zipcloud を使います（インターネットが必要です）。</p>
+<ul><li>郵便番号は、ハイフンなしの7桁の数字だけを受け付ける。違うときは、通信せずにメッセージを表示する</li><li>検索中は「検索中…」と表示し、検索ボタンを押せないようにする</li><li>見つかったら住所を、見つからないときや通信エラーのときはメッセージを表示する</li></ul>
+<h4 id="演習5-apiの商品をページ送りで表示する">演習5 APIの商品をページ送りで表示する</h4>
+<p>「APIから読み込む」を、1ページ10件ずつのページ送りに変えてください。</p>
+<ul><li>「← 前へ」「次へ →」ボタンで、前後のページを読み込む</li><li>「11～20件目 ／ 全194件」のように、今どこを表示しているかを表示する</li><li>最初のページでは「前へ」を、最後のページでは「次へ」を押せないようにする</li></ul>
+<div class="alert alert-tip"><div class="alert-title">ヒント</div><p>第5部の5-5で学んだ <code>limit</code> と <code>skip</code> を使います。ボタンを押せるかどうかは、<code>IsEnabled</code> で決められます。</p></div>
+<div class="alert alert-note"><div class="alert-title">補足</div><p>この演習では、APIから読み込んだ後の検索・編集・追加・削除は、<strong>表示中のページの10件の中だけ</strong>で動けば十分です。ページを移ると、編集・追加・削除した内容は元に戻り、検索で絞り込んでも「～件目 ／ 全～件」の表示はそのまま残ります。DummyJSONは変更を保存しないため、こうしたずれをなくすには「データをどこで持ち、どこで検索するか」という設計から考え直す必要があり、この部の範囲を超えます。ここでは、ページ送りと「読み込み中」の表示、ボタンを押せるかどうかの切り替えに集中しましょう。</p></div>
+<h2 id="セルフチェック">セルフチェック</h2>
+<ul class="tasks"><li><label class="task"><input type="checkbox"> XAMLの要素・属性の意味を説明できる</label></li><li><label class="task"><input type="checkbox"> <code>Grid</code>（<code>Auto</code> と <code>*</code>）・<code>StackPanel</code>・<code>DockPanel</code> を使い分けて、部品を並べられる</label></li><li><label class="task"><input type="checkbox"> <code>x:Name</code> を付けた部品を、コードビハインドから使える</label></li><li><label class="task"><input type="checkbox"> <code>Click</code> などのイベントハンドラーを作れる</label></li><li><label class="task"><input type="checkbox"> <code>DataGrid</code> の列を自分で決めて、一覧を表示できる</label></li><li><label class="task"><input type="checkbox"> <code>DataContext</code> と <code>{Binding}</code> で、画面とデータをつなげられる</label></li><li><label class="task"><input type="checkbox"> <code>INotifyPropertyChanged</code> と <code>ObservableCollection</code> が、それぞれ何を画面に知らせるか説明できる</label></li><li><label class="task"><input type="checkbox"> 別の画面を <code>ShowDialog()</code> で開き、<code>DialogResult</code> と結果のプロパティで値を受け取れる</label></li><li><label class="task"><input type="checkbox"> <code>async void</code> を使ってよい場面と、そのときの注意点を説明できる</label></li><li><label class="task"><input type="checkbox"> 通信中に「読み込み中」を表示し、画面を固めずに待てる</label></li><li><label class="task"><input type="checkbox"> 画面のアプリで <code>GetAwaiter().GetResult()</code> を使うと何が起きるか、実際の動きで説明できる</label></li></ul>
+<div class="pager"><a class="prev" href="06.html">← 第6部 データベースの基礎</a><a class="next" href="08.html">第8部 総合演習 →</a></div>
+</main>
+</div>
+<script src="../html/script.js"></script>
+</body>
+</html>

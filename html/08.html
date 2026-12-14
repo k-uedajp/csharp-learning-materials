@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第8部 総合演習 | C#学習用教材</title>
+<link rel="stylesheet" href="../html/style.css">
+</head>
+<body>
+<header class="top"><a href="../はじめに開く.html">C#学習用教材</a></header>
+<div class="layout">
+<nav class="side">
+<div class="side-title">目次</div>
+<ul class="chapters"><li><a href="00.html">第0部 はじめに</a></li><li><a href="01.html">第1部 環境構築とVisual Studioの基本</a></li><li><a href="02.html">第2部 C#の基本文法</a></li><li><a href="03.html">第3部 オブジェクト指向</a></li><li><a href="04.html">第4部 実践的なC#</a></li><li><a href="05.html">第5部 非同期処理とAPI通信</a></li><li><a href="06.html">第6部 データベースの基礎</a></li><li><a href="07.html">第7部 WPF入門</a></li><li class="current"><a href="08.html">第8部 総合演習</a></li><li><a href="08s.html">総合演習 仕様書：商品管理クライアント</a></li><li><a href="A.html">付録A .NET Framework と .NET 10 の違い</a></li><li><a href="B.html">付録B MVVM の考え方</a></li><li><a href="C.html">付録C Dapper と Entity Framework Core の紹介</a></li><li><a href="D.html">付録D SQL Server への接続</a></li><li><a href="E.html">付録E APIキー・トークンの管理</a></li><li><a href="F.html">付録F よくあるエラー集</a></li><li><a href="G.html">付録G 用語集</a></li></ul>
+<div class="side-title">この章の内容</div><ul class="toc"><li class="lv2"><a href="#この部のゴール">この部のゴール</a></li><li class="lv2"><a href="#8-0-総合演習の進め方">8-0 総合演習の進め方</a></li><li class="lv2"><a href="#8-1-step1-商品一覧を表示する">8-1 Step1 商品一覧を表示する</a></li><li class="lv2"><a href="#8-2-step2-ログイン画面">8-2 Step2 ログイン画面</a></li><li class="lv2"><a href="#8-3-step3-検索とページ送り">8-3 Step3 検索とページ送り</a></li><li class="lv2"><a href="#8-4-step4-為替レートとデータベース">8-4 Step4 為替レートとデータベース</a></li><li class="lv2"><a href="#8-5-step5-編集と変更履歴">8-5 Step5 編集と変更履歴</a></li><li class="lv2"><a href="#8-6-step6-オフライン代替モード">8-6 Step6 オフライン代替モード</a></li><li class="lv2"><a href="#8-7-net-framework-4-8-1-で作り直す">8-7 .NET Framework 4.8.1 で作り直す</a></li><li class="lv2"><a href="#セルフチェック">セルフチェック</a></li></ul>
+</nav>
+<main>
+<h1>第8部 総合演習</h1>
+<h2 id="この部のゴール">この部のゴール</h2>
+<ul><li>これまでに学んだ Web API・データベース・WPF を組み合わせて、仕様書からアプリを作れる</li><li>大きなアプリを、少しずつ動かしながら作り上げられる</li><li>同じアプリを .NET 10 と .NET Framework 4.8.1 の両方で動かせる</li></ul>
+<p>目安の時間：13時間</p>
+<div class="alert alert-tip"><div class="alert-title">ヒント</div><p>この部の完成形は、「サンプルコード/08_総合演習」フォルダの <code>完成版_NET10</code>（.NET 10 版）と <code>完成版_NETFramework</code>（.NET Framework 4.8.1 版）です。途中のステップごとの完成コードも、同じフォルダの <code>Step1_…</code>～<code>Step5_…</code> に入っています。</p></div>
+<h2 id="8-0-総合演習の進め方">8-0 総合演習の進め方</h2>
+<h3 id="作るアプリ">作るアプリ</h3>
+<p>この部では、「<strong>商品管理クライアント</strong>」を作ります。DummyJSON にログインし、商品を一覧・検索・編集できるWPFアプリです。価格はドルなので、Frankfurter から取得した為替レートで円に換算して表示します。変更した内容は、自分のパソコンのデータベース（SQLite）に履歴として残します。</p>
+<p>まず、<strong><a href="08s.html">総合演習 仕様書</a></strong> を最後まで読みましょう（左の目次の「総合演習 仕様書」からも開けます）。画面、使うAPI、データベースのテーブル、エラーのときの表示など、作るアプリのすべてが書かれています。この部の本文は、仕様書のどこを、どの順番で作るかを案内します。</p>
+<h3 id="ステップの一覧">ステップの一覧</h3>
+<p>いきなり全部を作るのではなく、<strong>動く状態を保ちながら、少しずつ機能を足していきます</strong>。</p>
+<div class="table-wrap"><table><thead><tr><th>ステップ</th><th>作るもの</th><th>目安</th><th>完成コードのフォルダ</th></tr></thead><tbody><tr><td>8-1 Step1</td><td>プロジェクト、データの型、商品APIの窓口。最初の20件を一覧に表示する</td><td>2時間</td><td><code>Step1_商品一覧を表示する</code></td></tr><tr><td>8-2 Step2</td><td>ログイン画面。ログインしてからメイン画面を開く</td><td>1時間</td><td><code>Step2_ログイン画面</code></td></tr><tr><td>8-3 Step3</td><td>検索、カテゴリでの絞り込み、ページ送り、「読み込み中」の表示</td><td>2時間</td><td><code>Step3_検索とページ送り</code></td></tr><tr><td>8-4 Step4</td><td>データベースと為替レート。円の価格を表示する</td><td>2.5時間</td><td><code>Step4_為替レートとデータベース</code></td></tr><tr><td>8-5 Step5</td><td>商品の編集画面と、変更履歴</td><td>2時間</td><td><code>Step5_編集と変更履歴</code></td></tr><tr><td>8-6 Step6</td><td>オフライン代替モード（ネットにつながらなくても動かせる）</td><td>1.5時間</td><td><code>完成版_NET10</code></td></tr><tr><td>8-7</td><td>同じアプリを .NET Framework 4.8.1 で作り直す</td><td>2時間</td><td><code>完成版_NETFramework</code></td></tr></tbody></table></div>
+<p>完成コードのフォルダは、どれも「サンプルコード/08_総合演習」フォルダの中にあります。</p>
+<h3 id="進め方">進め方</h3>
+<p>各ステップは、次の順に進めます。</p>
+<ol><li>「作るもの」を読み、仕様書の該当する部分も読む</li><li>自分で考えてコードを書き、実行して「確認すること」を確かめる</li><li>詰まったら、「ヒント」を読む。<strong>ヒントに書いた「〇-〇のおさらい」の節を読み返す</strong>と、必要な書き方が見つかります</li><li>動いたら、そのステップの完成コードと見比べる。違う書き方でも、仕様どおりに動けば正解です</li></ol>
+<h3 id="完成コードの動かし方">完成コードの動かし方</h3>
+<ol><li>各フォルダの <code>ProductManager.slnx</code> を Visual Studio で開きます。</li><li>Step4 以降は、初回に NuGet パッケージ（Microsoft.Data.Sqlite）が自動でダウンロードされます。少し待ってください。</li><li><code>F5</code> で実行します。Step2 以降はログイン画面が開くので、最初から入力されているアカウントのまま「ログイン」を押します。</li></ol>
+<p><code>完成版_NET10</code> は、ネットにつながらない環境でも、ログイン画面で「オフライン代替モード」にチェックを入れると動かせます。</p>
+<div class="alert alert-important"><div class="alert-title">重要</div><p>完成コードは「答え」ではなく、「1つの書き方の例」です。最初から完成コードを写すのではなく、まず自分で書いてみましょう。どうしても進めないときは、前のステップの完成コードから始めてもかまいません（各ステップのフォルダは、それだけで実行できます）。</p></div>
+<h3 id="フォルダと名前空間">フォルダと名前空間</h3>
+<p>このアプリはファイルが多いので、役割ごとにフォルダに分けます。仕様書の「フォルダとクラスの構成」のとおり、プロジェクトに次のフォルダを作ります（ソリューションエクスプローラーでプロジェクトを右クリックし、「追加」→「新しいフォルダー」）。</p>
+<div class="table-wrap"><table><thead><tr><th>フォルダ</th><th>入れるもの</th></tr></thead><tbody><tr><td><code>Models</code></td><td>APIやデータベースとやり取りするデータの型（レコード型）</td></tr><tr><td><code>Services</code></td><td>Web APIの窓口になるクラスとインターフェース</td></tr><tr><td><code>Data</code></td><td>データベースを読み書きするクラス</td></tr><tr><td><code>Views</code></td><td>画面（ウィンドウ）</td></tr></tbody></table></div>
+<p>フォルダの中でクラスや画面を追加すると、名前空間は <code>ProductManager.Models</code> のように「プロジェクト名.フォルダ名」になります。別の名前空間のクラスを使うときは、ファイルの先頭に <code>using ProductManager.Models;</code> のように書きます。これは、これまで <code>using System.Net.Http;</code> などと書いてきたのと同じ仕組みです。</p>
+<h2 id="8-1-step1-商品一覧を表示する">8-1 Step1 商品一覧を表示する</h2>
+<h3 id="作るもの">作るもの</h3>
+<ol><li><code>ProductManager</code> という名前の WPF アプリケーション（.NET 10）を作り、8-0のフォルダを作る</li><li><code>Models/Models.cs</code> に、仕様書のAPIとデータベースでやり取りするデータを、レコード型で書く（下の表）</li><li><code>Services/IProductApi.cs</code> に、商品APIの窓口になるインターフェース <code>IProductApi</code> を書く（下の表）</li><li><code>Services/DummyJsonApi.cs</code> に、DummyJSON を使って <code>IProductApi</code> を実装する <code>DummyJsonApi</code> クラスを書く</li><li><code>MainWindow</code> を <code>Views</code> フォルダに移し、画面が開いたら <code>DummyJsonApi</code> で最初の20件を取得して一覧に表示する</li></ol>
+<p>データの型（<code>Models.cs</code>）</p>
+<div class="table-wrap"><table><thead><tr><th>レコード型</th><th>プロパティ</th><th>使う場面</th></tr></thead><tbody><tr><td><code>LoginRequest</code></td><td><code>Username</code>、<code>Password</code>、<code>ExpiresInMins</code></td><td>ログインで送る内容</td></tr><tr><td><code>LoginResponse</code></td><td><code>Id</code>、<code>Username</code>、<code>FirstName</code>、<code>LastName</code>、<code>AccessToken</code>、<code>RefreshToken</code></td><td>ログインの結果</td></tr><tr><td><code>UserInfo</code></td><td><code>Id</code>、<code>Username</code>、<code>FirstName</code>、<code>LastName</code></td><td>ログイン中のユーザー</td></tr><tr><td><code>Product</code></td><td><code>Id</code>、<code>Title</code>、<code>Description</code>、<code>Category</code>、<code>Price</code>、<code>Stock</code>、<code>Brand</code>（null のことがある）</td><td>商品</td></tr><tr><td><code>ProductPage</code></td><td><code>Products</code>（<code>List&lt;Product&gt;</code>）、<code>Total</code>、<code>Skip</code>、<code>Limit</code></td><td>商品一覧の1ページ分</td></tr><tr><td><code>ProductQuery</code></td><td><code>Skip</code>、<code>Limit</code>、<code>Keyword</code>、<code>CategorySlug</code></td><td>商品の検索条件（指定しないものは <code>&quot;&quot;</code>）</td></tr><tr><td><code>ProductUpdate</code></td><td><code>Price</code>、<code>Stock</code></td><td>商品の更新で送る内容</td></tr><tr><td><code>Category</code></td><td><code>Slug</code>、<code>Name</code></td><td>カテゴリ</td></tr><tr><td><code>ExchangeRate</code></td><td><code>Date</code>、<code>Base</code>、<code>Quote</code>、<code>Rate</code></td><td>為替レート（Step4で使う）</td></tr><tr><td><code>RateResult</code></td><td><code>Rate</code>（<code>ExchangeRate</code>）、<code>FetchedAt</code>、<code>IsStale</code></td><td>画面に表示する為替レートの情報（Step4で使う）</td></tr><tr><td><code>ProductRow</code></td><td><code>Product</code>、<code>PriceJpy</code>（<code>decimal?</code>）</td><td>商品一覧の1行（Step4で使う）</td></tr><tr><td><code>ChangeHistory</code></td><td><code>Id</code>、<code>ProductId</code>、<code>ProductTitle</code>、<code>FieldName</code>、<code>OldValue</code>、<code>NewValue</code>、<code>ChangedAt</code>、<code>ChangedBy</code></td><td>変更履歴の1件（Step5で使う）</td></tr></tbody></table></div>
+<p>商品APIの窓口（<code>IProductApi</code>）</p>
+<div class="table-wrap"><table><thead><tr><th>メソッド</th><th>戻り値</th><th>内容</th></tr></thead><tbody><tr><td><code>LoginAsync(string username, string password)</code></td><td><code>Task&lt;LoginResponse?&gt;</code></td><td>ログインする。ユーザー名かパスワードが違うときは null</td></tr><tr><td><code>GetCurrentUserAsync()</code></td><td><code>Task&lt;UserInfo&gt;</code></td><td>ログイン中のユーザーを取得する（ログインで受け取ったトークンを使う）</td></tr><tr><td><code>GetProductsAsync(ProductQuery query)</code></td><td><code>Task&lt;ProductPage&gt;</code></td><td>条件に合う商品を1ページ分取得する。キーワードがあれば検索、なければカテゴリ、どちらもなければ全件から</td></tr><tr><td><code>GetCategoriesAsync()</code></td><td><code>Task&lt;List&lt;Category&gt;&gt;</code></td><td>カテゴリの一覧を取得する</td></tr><tr><td><code>UpdateProductAsync(int id, ProductUpdate update)</code></td><td><code>Task&lt;Product&gt;</code></td><td>商品の価格と在庫を更新し、更新後の商品を返す</td></tr></tbody></table></div>
+<h3 id="確認すること">確認すること</h3>
+<ul><li>実行すると、商品の一覧（ID・商品名・カテゴリ・価格・在庫）に20件が表示される</li><li>インターネットを切って実行すると、エラーのメッセージが表示され、アプリは終了しない</li></ul>
+<h3 id="ヒント">ヒント</h3>
+<div class="alert alert-tip"><div class="alert-title">ヒント</div><p><strong>3-6のおさらい</strong>：インターフェースには、メソッドの名前・引数・戻り値だけを書きます。<code>DummyJsonApi</code> は <code>: IProductApi</code> と書いて、すべてのメソッドを実装します。画面からは <code>IProductApi</code> 型の変数で使うと、Step6 で別の実装に切り替えやすくなります。</p></div>
+<div class="alert alert-tip"><div class="alert-title">ヒント</div><p><strong>5-4のおさらい</strong>：APIのJSONを受け取るレコード型は、JSONの項目名と同じ名前（先頭だけ大文字）のプロパティを持たせ、<code>JsonSerializerDefaults.Web</code> の設定で受け取ります。JSONにあって型にない項目は、無視されます。</p></div>
+<div class="alert alert-tip"><div class="alert-title">ヒント</div><p><strong>5-5のおさらい</strong>：キーワードは <code>Uri.EscapeDataString</code> でURLに使える形にします。検索は <code>products/search?q=…</code>、カテゴリは <code>products/category/…</code>、全件は <code>products</code> で、どれも最後に <code>limit</code> と <code>skip</code> を付けます。</p></div>
+<div class="alert alert-tip"><div class="alert-title">ヒント</div><p><strong>5-6・5-7のおさらい</strong>：ログインは <code>PostAsJsonAsync</code>、更新は <code>PutAsJsonAsync</code> で送り、<code>ReadFromJsonAsync</code> で受け取ります。ログイン中のユーザーの取得では、<code>HttpRequestMessage</code> を作って <code>Authorization</code> ヘッダーにトークンを付けます。ログインで受け取ったトークンは、<code>DummyJsonApi</code> のフィールドにしまっておきます。</p></div>
+<div class="alert alert-tip"><div class="alert-title">ヒント</div><p><strong>5-3・5-8のおさらい</strong>：<code>HttpClient</code> は、<code>static readonly</code> のフィールドで1つだけ作って使い回します。仕様書の「応答が15秒以上ない」は、<code>new HttpClient { Timeout = TimeSpan.FromSeconds(15) }</code> で設定できます。</p></div>
+<div class="alert alert-tip"><div class="alert-title">ヒント</div><p><strong>7-2・7-7のおさらい</strong>：画面に表示するレコード型は <code>public</code> にします。WPFのプロジェクトでは、<code>using System.Net.Http;</code> を自分で書きます。画面が開いたときの処理は、<code>Window</code> の <code>Loaded</code> イベント（<code>Loaded=&quot;Window_Loaded&quot;</code>）に書けます。<code>async void</code> のイベントハンドラーなので、<code>catch (Exception ex)</code> まで書いて例外を受け止めます。</p></div>
+<h3 id="views-フォルダに画面を移す">Views フォルダに画面を移す</h3>
+<p>テンプレートが作った <code>MainWindow</code> を <code>Views</code> フォルダに移すときは、次の3か所を合わせて直します。</p>
+<ol><li><code>MainWindow.xaml</code> と <code>MainWindow.xaml.cs</code> を、ソリューションエクスプローラーで <code>Views</code> フォルダにドラッグする</li><li><code>MainWindow.xaml</code> の <code>x:Class=&quot;ProductManager.MainWindow&quot;</code> を <code>x:Class=&quot;ProductManager.Views.MainWindow&quot;</code> に、<code>MainWindow.xaml.cs</code> の <code>namespace ProductManager</code> を <code>namespace ProductManager.Views</code> にする</li><li><code>App.xaml</code> の <code>StartupUri=&quot;MainWindow.xaml&quot;</code> を <code>StartupUri=&quot;Views/MainWindow.xaml&quot;</code> にする</li></ol>
+<div class="alert alert-caution"><div class="alert-title">つまずきポイント</div><p>2つの名前空間がそろっていないと、「InitializeComponent が見つかりません」のようなエラーになります。XAMLの <code>x:Class</code> と、<code>.cs</code> の <code>namespace</code> とクラス名は、必ず同じにします。</p></div>
+<h3 id="完成コード">完成コード</h3>
+<p><code>Step1_商品一覧を表示する</code> フォルダ</p>
+<h2 id="8-2-step2-ログイン画面">8-2 Step2 ログイン画面</h2>
+<h3 id="作るもの-2">作るもの</h3>
+<ol><li><code>Views</code> フォルダに、仕様書の「ログイン画面」を作る（<code>LoginWindow</code>）</li><li>アプリ全体で共有するものを入れる <code>AppSession</code> クラスを作り、<code>IProductApi</code> の窓口と、ログイン中のユーザー名を持たせる</li><li>アプリを起動したら、ログイン画面が開くようにする</li><li>ログインに成功したら、ログイン中のユーザーを取得し、メイン画面を開いてログイン画面を閉じる</li><li>メイン画面の上部に「ログイン中：Emily Johnson（emilys）」のように表示する</li></ol>
+<h3 id="確認すること-2">確認すること</h3>
+<ul><li>最初から入っている <code>emilys</code> ／ <code>emilyspass</code> でログインでき、メイン画面に名前と一覧が表示される</li><li>パスワードを変えると「ユーザー名またはパスワードが違います。」と表示される</li><li>ログインしている間は「ログイン」ボタンを押せない</li></ul>
+<h3 id="ヒント-2">ヒント</h3>
+<div class="alert alert-tip"><div class="alert-title">ヒント</div><p><strong>3-4のおさらい</strong>：<code>static</code> のクラスやプロパティは、インスタンスを作らずに <code>AppSession.ProductApi</code> のように、どの画面からでも使えます。ログイン画面で使った <code>DummyJsonApi</code>（の中のトークン）を、メイン画面でもそのまま使うために、<code>AppSession</code> に持たせます。</p></div>
+<div class="alert alert-tip"><div class="alert-title">ヒント</div><p><strong>7-6・7-7のおさらい</strong>：画面は <code>new</code> で作って開きます。ログイン中はボタンの <code>IsEnabled</code> を <code>false</code> にし、<code>finally</code> で戻します。</p></div>
+<p>パスワードの入力には、入力した文字が「●」で表示される <strong><code>PasswordBox</code></strong> を使います。入力された文字は、<code>Text</code> ではなく <code>Password</code> プロパティで取り出します。</p>
+<div class="code"><div class="code-bar"><span>XAML</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-xml">&lt;PasswordBox x:Name=&quot;PasswordInput&quot; Password=&quot;emilyspass&quot; Height=&quot;28&quot; /&gt;</code></pre></div>
+<p>ログイン画面からメイン画面に切り替えるところは、次のように書きます。</p>
+<div class="code"><div class="code-bar"><span>C#</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-csharp">MainWindow main = new MainWindow();
+Application.Current.MainWindow = main;   // アプリの「メインの画面」を、ログイン画面からメイン画面に切り替える
+main.Show();
+Close();                                  // ログイン画面を閉じる</code></pre></div>
+<p><code>Application.Current</code> は、今動いているアプリ（<code>App</code> クラスのインスタンス）です。WPFは、最初に開いた画面を「メインの画面」として扱うので、ログイン画面を閉じる前にメイン画面に切り替えておきます。</p>
+<h3 id="完成コード-2">完成コード</h3>
+<p><code>Step2_ログイン画面</code> フォルダ</p>
+<h2 id="8-3-step3-検索とページ送り">8-3 Step3 検索とページ送り</h2>
+<h3 id="作るもの-3">作るもの</h3>
+<p>仕様書の「メイン画面」のうち、次の部分を作ります（為替レート、編集、変更履歴は、この後のステップで作ります）。</p>
+<ol><li>上部に、ログイン中のユーザー、キーワードの入力欄、カテゴリの選択、「検索」「条件クリア」ボタンを置く</li><li>カテゴリの選択肢は、APIから取得したカテゴリの先頭に「すべて」を加えたものにする</li><li>1ページ20件で、「← 前へ」「次へ →」でページを切り替え、「1～20件目 ／ 全194件」のように表示する</li><li>通信中は「読み込み中…」を表示し、操作できないようにする</li><li>通信のエラーやタイムアウトのときは、画面の下にメッセージを表示する。画面の下には、データの出典も表示する</li><li>画面の表示内容（ユーザー、ページの表示、メッセージ、通信中かどうか）を <code>MainState</code> クラスにまとめ、バインディングで表示する</li></ol>
+<h3 id="確認すること-3">確認すること</h3>
+<ul><li>キーワード（例：<code>phone</code>）で検索すると、該当する商品だけが表示される。キーワードとカテゴリの両方を指定したときは、キーワードが優先される</li><li>「次へ」で21～40件目が表示され、最後のページでは「次へ」、最初のページでは「前へ」を押せない</li><li>通信中は「読み込み中…」が表示され、ボタンを押せない</li></ul>
+<h3 id="ヒント-3">ヒント</h3>
+<div class="alert alert-tip"><div class="alert-title">ヒント</div><p><strong>7-4・7-5のおさらい</strong>：<code>MainState</code> は <code>INotifyPropertyChanged</code> を実装し、各プロパティの <code>set</code> で <code>OnPropertyChanged(nameof(…))</code> を呼びます。一覧には <code>ObservableCollection&lt;Product&gt;</code> を使い、読み込むたびに <code>Clear</code> してから <code>Add</code> します。</p></div>
+<div class="alert alert-tip"><div class="alert-title">ヒント</div><p><strong>7-3のおさらい</strong>：カテゴリの選択肢には <code>Category</code> のリストを使い、XAMLの <code>ComboBox</code> に <code>DisplayMemberPath=&quot;Name&quot;</code> を付けると、カテゴリの名前が表示されます。「すべて」は <code>new Category(&quot;&quot;, &quot;すべて&quot;)</code> を <code>Insert(0, …)</code> で先頭に入れます。選ばれている <code>Category</code> は、<strong>7-6のおさらい</strong>の <code>CategoryBox.SelectedItem is Category category</code> で取り出せます。</p></div>
+<div class="alert alert-tip"><div class="alert-title">ヒント</div><p><strong>7-7と第7部の演習5のおさらい</strong>：「読み込み中」は、<code>IsBusy</code> を <code>BooleanToVisibilityConverter</code> で <code>Visibility</code> にバインディングして表示します。ページ送りのボタンを押せるかどうかは、<code>skip &gt; 0</code>、<code>skip + 20 &lt; total</code> で決めます。</p></div>
+<div class="alert alert-tip"><div class="alert-title">ヒント</div><p><strong>5-8のおさらい</strong>：エラーのメッセージを出す処理は、画面のあちこちで必要になります。例外を受け取って、種類に合わせたメッセージを表示するメソッドを1つ作ると、まとめて書けます。</p></div>
+<p>例外の種類で処理を分けるには、<code>is 型名</code> を使います。7-6の <code>is Product selected</code> から、変数の部分を省いた形です。</p>
+<div class="code"><div class="code-bar"><span>C#</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-csharp">/// &lt;summary&gt;例外の種類に合わせて、画面にメッセージを表示する&lt;/summary&gt;
+private void ShowError(Exception ex)
+{
+    if (ex is HttpRequestException)
+    {
+        _state.StatusMessage = $&quot;通信エラーが発生しました。{ex.Message}&quot;;
+    }
+    else if (ex is TaskCanceledException)
+    {
+        _state.StatusMessage = &quot;通信がタイムアウトしました。時間をおいて、もう一度お試しください。&quot;;
+    }
+    else
+    {
+        _state.StatusMessage = $&quot;想定外のエラーが発生しました。{ex.Message}&quot;;
+    }
+}</code></pre></div>
+<p>各イベントハンドラーでは、<code>try</code> の中で読み込み、<code>catch (Exception ex)</code> で <code>ShowError(ex);</code> を呼び、<code>finally</code> で「読み込み中」を消します。</p>
+<h3 id="完成コード-3">完成コード</h3>
+<p><code>Step3_検索とページ送り</code> フォルダ</p>
+<h2 id="8-4-step4-為替レートとデータベース">8-4 Step4 為替レートとデータベース</h2>
+<h3 id="作るもの-4">作るもの</h3>
+<ol><li>NuGetで <strong>Microsoft.Data.Sqlite 10.0.15</strong> を追加する</li><li><code>Data/AppDatabase.cs</code> に、仕様書の <code>ExchangeRates</code> テーブルを作り、レートを保存・取得するクラスを書く</li><li><code>Services</code> フォルダに、為替レートAPIの窓口 <code>IExchangeRateApi</code> と、Frankfurter を使う実装 <code>FrankfurterApi</code> を書く</li><li><code>Services/ExchangeRateService.cs</code> に、仕様書の「為替レートの扱い」のとおりにレートを取得するクラスを書く</li><li><code>AppSession</code> に、データベースと <code>ExchangeRateService</code> を持たせ、アプリの起動時にテーブルを作る</li><li>メイン画面の上部に「1ドル ＝ 155.12円（2026-12-04 のレート）」のように表示し、一覧に「価格（円）」の列を加える</li></ol>
+<p><code>IExchangeRateApi</code> と <code>ExchangeRateService</code> のメソッド</p>
+<div class="table-wrap"><table><thead><tr><th>クラス</th><th>メソッド</th><th>内容</th></tr></thead><tbody><tr><td><code>IExchangeRateApi</code></td><td><code>Task&lt;ExchangeRate&gt; GetRateAsync(string baseCurrency, string quoteCurrency)</code></td><td>為替レートを取得する（<code>baseCurrency</code> の1単位が <code>quoteCurrency</code> でいくらか）</td></tr><tr><td><code>ExchangeRateService</code></td><td><code>Task&lt;RateResult&gt; GetUsdJpyAsync()</code></td><td>今日保存したレートがあればそれを、なければAPIから取得して保存したものを返す。APIで取得できなければ、前回保存したレートを <code>IsStale = true</code> で返す</td></tr><tr><td><code>AppDatabase</code></td><td><code>void Initialize()</code></td><td>テーブルがなければ作る</td></tr><tr><td><code>AppDatabase</code></td><td><code>RateResult? GetLatestRate(string baseCurrency, string quoteCurrency)</code></td><td>最後に保存したレートを返す。なければ null</td></tr><tr><td><code>AppDatabase</code></td><td><code>void SaveRate(ExchangeRate rate, DateTime fetchedAt)</code></td><td>レートを保存する</td></tr></tbody></table></div>
+<h3 id="確認すること-4">確認すること</h3>
+<ul><li>上部にレートが表示され、一覧に円の価格（四捨五入した整数、3桁区切り）が表示される</li><li><code>bin\Debug\net10.0-windows</code> に <code>productmanager.db</code> ができる</li><li>同じ日に2回起動しても、<code>ExchangeRates</code> テーブルの行は1行だけ（2回目はAPIを呼ばない）</li><li>レートの取得に失敗したときは、前回保存した値と「前回の値を表示しています」が表示される。一度も保存していないときは「為替レートを取得できませんでした」と表示され、円の価格は空欄になる（<code>FrankfurterApi</code> のURLをわざと間違えると試せます）</li></ul>
+<h3 id="ヒント-4">ヒント</h3>
+<div class="alert alert-tip"><div class="alert-title">ヒント</div><p><strong>6-2・6-4のおさらい</strong>：<code>AppDatabase</code> は、第6部の <code>ProductDatabase</code> と同じ形で作れます。<code>private SqliteConnection Open()</code> を用意し、各メソッドで <code>using var connection = Open();</code> から始めます。値は必ずパラメータで渡します（<strong>6-3のおさらい</strong>）。</p></div>
+<div class="alert alert-tip"><div class="alert-title">ヒント</div><p><strong>6-5と2-8のおさらい</strong>：<code>decimal</code> のレートは <code>ToString(CultureInfo.InvariantCulture)</code> で、日時は UTC を <code>ToString(&quot;O&quot;, CultureInfo.InvariantCulture)</code> で文字列にして保存します。読み取るときは <code>DateTimeStyles.RoundtripKind</code> を付けて UTC に戻します。「今日取得したか」は、<code>保存した日時.ToLocalTime().Date == DateTime.Today</code> で比べます。</p></div>
+<div class="alert alert-tip"><div class="alert-title">ヒント</div><p><strong>3-6のおさらい</strong>：<code>IExchangeRateApi</code> は、<code>IProductApi</code> と同じ考え方の窓口です。<code>ExchangeRateService</code> は、コンストラクタで <code>IExchangeRateApi</code> と <code>AppDatabase</code> を受け取ります。</p></div>
+<div class="alert alert-tip"><div class="alert-title">ヒント</div><p><strong>2-6・3-4のおさらい</strong>：円の価格は <code>Math.Round(ドル * レート, 0, MidpointRounding.AwayFromZero)</code> で求めます。レートが取得できていないときは、円の価格を <code>null</code> にすると、一覧の欄が空になります（<code>decimal?</code> 型）。</p></div>
+<div class="alert alert-tip"><div class="alert-title">ヒント</div><p><strong>5-8のおさらい</strong>：<code>ExchangeRateService</code> で、APIの失敗だけを受け止めるには <code>catch (Exception ex) when (ex is HttpRequestException || ex is TaskCanceledException)</code> と書きます。</p></div>
+<p>ここで新しく使う書き方が3つあります。</p>
+<p><strong>① 受け止めた例外を、呼び出し元に伝え直す（<code>throw;</code>）</strong></p>
+<p>一度もレートを保存していないときにAPIで取得できなかったら、<code>ExchangeRateService</code> では対応できないので、例外を呼び出し元（画面）に伝え直します。<code>catch</code> の中で <code>throw;</code> と書くと、受け止めた例外を<strong>そのまま</strong>呼び出し元に投げ直せます。</p>
+<div class="code"><div class="code-bar"><span>C#</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-csharp">catch (Exception ex) when (ex is HttpRequestException || ex is TaskCanceledException)
+{
+    if (cached is null)
+    {
+        // 一度も取得できていないので、受け止めた例外をそのまま呼び出し元に伝え直す
+        throw;
+    }
+    // 前回保存した値を、「古い値」として返す
+    return new RateResult(cached.Rate, cached.FetchedAt, true);
+}</code></pre></div>
+<p><strong>② アプリの起動時に処理をする（<code>OnStartup</code>）</strong></p>
+<p>テーブルの作成は、アプリの起動時に1回だけ行います。<code>App.xaml.cs</code> で、<code>Application</code> クラスの <code>OnStartup</code> メソッドを <code>override</code> すると（<strong>3-5のおさらい</strong>）、起動時の処理を書けます。</p>
+<div class="code"><div class="code-bar"><span>C#</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-csharp">public partial class App : Application
+{
+    /// &lt;summary&gt;アプリが起動したときに呼ばれる&lt;/summary&gt;
+    protected override void OnStartup(StartupEventArgs e)
+    {
+        base.OnStartup(e);   // 元の Application クラスの処理（StartupUri の画面を開くなど）も行う
+        AppSession.Initialize();
+    }
+}</code></pre></div>
+<p>データベースのファイルの場所には、<code>Path.Combine(AppContext.BaseDirectory, &quot;productmanager.db&quot;)</code> を使います。<code>AppContext.BaseDirectory</code> は、実行ファイル（<code>.exe</code>）があるフォルダです。ファイル名だけを書くと、アプリの起動のしかたによって、別のフォルダにファイルができることがあります。</p>
+<p><strong>③ 入れ子のプロパティにバインディングする</strong></p>
+<p>一覧の1行が <code>ProductRow</code>（商品と円の価格）になるので、列のバインディングは <code>{Binding Product.Title}</code> のように、「<code>ProductRow</code> の <code>Product</code> の <code>Title</code>」と <code>.</code> でつないで書きます。円の価格は <code>{Binding PriceJpy, StringFormat={}{0:N0}}</code> です。</p>
+<h3 id="完成コード-4">完成コード</h3>
+<p><code>Step4_為替レートとデータベース</code> フォルダ</p>
+<h2 id="8-5-step5-編集と変更履歴">8-5 Step5 編集と変更履歴</h2>
+<h3 id="作るもの-5">作るもの</h3>
+<ol><li><code>AppDatabase</code> に、仕様書の <code>ChangeHistories</code> テーブルと、変更履歴をまとめて保存する <code>AddHistories(List&lt;ChangeHistory&gt; histories)</code>、新しい順に取得する <code>GetHistories()</code> を加える</li><li>仕様書の「商品の詳細・編集画面」を作る（<code>ProductEditWindow</code>）</li><li>仕様書の「変更履歴画面」を作る（<code>HistoryWindow</code>）</li><li>メイン画面に「詳細・編集」「変更履歴」ボタンを置き、一覧の行のダブルクリックでも編集画面を開く</li><li>保存したら、一覧の該当する行を、更新後の内容に入れ替える</li></ol>
+<h3 id="確認すること-5">確認すること</h3>
+<ul><li>価格を入力すると、その場で円の金額が変わる</li><li>価格に <code>abc</code> や <code>-1</code> を入れたとき、何も変更していないときは、保存されずにメッセージが表示される</li><li>価格と在庫を両方変えて保存すると、変更履歴に2件記録される。一覧の行も変わる</li><li>変更履歴の日時は、日本時間で表示される</li></ul>
+<h3 id="ヒント-5">ヒント</h3>
+<div class="alert alert-tip"><div class="alert-title">ヒント</div><p><strong>7-6のおさらい</strong>：編集画面は、コンストラクタで商品とレートを受け取り、<code>ShowDialog()</code> で開きます。保存できたら、更新後の商品を <code>Result</code> プロパティに入れて <code>DialogResult = true;</code> にします。メイン画面では、<code>_rows.IndexOf(row)</code> で行の位置を調べ、<code>_rows[index] = …</code> で入れ替えます。</p></div>
+<div class="alert alert-tip"><div class="alert-title">ヒント</div><p><strong>6-5のおさらい</strong>：価格と在庫を同時に変えると履歴が2件になるので、<code>AddHistories</code> は1つのトランザクションで保存します。変更前・変更後の値は文字列で保存するので、<code>decimal</code> は <code>ToString(CultureInfo.InvariantCulture)</code> で文字列にします。</p></div>
+<div class="alert alert-tip"><div class="alert-title">ヒント</div><p><strong>2-8のおさらい</strong>：履歴の日時は <code>DateTime.UtcNow</code> で作って UTC で保存し、<code>GetHistories</code> で読み取るときに <code>ToLocalTime()</code> で日本時間に直します。変更履歴の画面の日時の列は、<code>StringFormat={}{0:yyyy/MM/dd HH:mm:ss}</code> で表示します。</p></div>
+<div class="alert alert-tip"><div class="alert-title">ヒント</div><p><strong>7-7のおさらい</strong>：保存の処理は通信をするので、保存ボタンのイベントハンドラーを <code>async void</code> にし、保存中はボタンを押せないようにします。<code>SqliteException</code> のときは、「商品は更新されたが、履歴を保存できなかった」ことが分かるメッセージにします。</p></div>
+<p>価格を入力するたびに円の金額を表示するには、<code>TextBox</code> の <strong><code>TextChanged</code></strong> イベントを使います。入力欄の文字が変わるたびに呼ばれます。</p>
+<div class="code"><div class="code-bar"><span>XAML</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-xml">&lt;TextBox x:Name=&quot;PriceBox&quot; Height=&quot;28&quot; TextChanged=&quot;PriceBox_TextChanged&quot; /&gt;</code></pre></div>
+<div class="code"><div class="code-bar"><span>C#</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-csharp">private void PriceBox_TextChanged(object sender, TextChangedEventArgs e)
+{
+    // PriceBox.Text を decimal に変換できたら、円の金額を表示する
+}</code></pre></div>
+<p><code>TextChangedEventArgs</code> を使うには、<code>using System.Windows.Controls;</code> を書きます。</p>
+<h3 id="完成コード-5">完成コード</h3>
+<p><code>Step5_編集と変更履歴</code> フォルダ</p>
+<h2 id="8-6-step6-オフライン代替モード">8-6 Step6 オフライン代替モード</h2>
+<h3 id="作るもの-6">作るもの</h3>
+<p>Web API が止まっているときや、ネットにつながらない環境でもアプリを動かせるように、仕様書の「オフライン代替モード」を作ります。</p>
+<ol><li>「リソース/08_総合演習」フォルダにある <code>SampleData</code> フォルダ（<code>products.json</code>、<code>categories.json</code>、<code>rate.json</code>）を、自分のプロジェクトにコピーし、実行ファイルのフォルダにコピーされるようにする（中身は、<a href="08s.html">仕様書</a>の「オフライン代替モード」を見てください）</li><li><code>Services/OfflineApis.cs</code> に、<code>IProductApi</code> を実装する <code>OfflineProductApi</code> と、<code>IExchangeRateApi</code> を実装する <code>OfflineExchangeRateApi</code> を書く。通信の代わりに、<code>SampleData</code> のJSONファイルを読み込んで、同じ形のデータを返す</li><li>ログイン画面に「オフライン代替モード」のチェックボックスを置き、チェックしたときは <code>AppSession</code> の窓口をオフライン用に切り替える</li><li>メイン画面のユーザーの表示に「（オフライン代替モード）」と付ける</li></ol>
+<h3 id="確認すること-6">確認すること</h3>
+<ul><li>インターネットを切っても、オフライン代替モードでログインし、検索・ページ送り・編集・変更履歴が使える</li><li><strong>画面（<code>Views</code> フォルダ）のコードは、ほとんど変えずに済む</strong></li></ul>
+<h3 id="ヒント-6">ヒント</h3>
+<div class="alert alert-tip"><div class="alert-title">ヒント</div><p><strong>3-6と3-8のおさらい</strong>：画面は <code>IProductApi</code> と <code>IExchangeRateApi</code> の窓口だけを使っているので、<code>AppSession</code> が持つ実装を入れ替えるだけで、画面のコードを変えずにオフライン用に切り替えられます。これが、3-8で学んだ「依存性逆転の原則」の効き目です。</p></div>
+<div class="alert alert-tip"><div class="alert-title">ヒント</div><p><strong>4-3と5-4のおさらい</strong>：JSONファイルは <code>File.ReadAllText</code> で読み込み、<code>JsonSerializer.Deserialize&lt;型&gt;(json, 設定)</code> で変換します。<code>products.json</code> は、<code>ProductPage</code> と同じ形です。</p></div>
+<div class="alert alert-tip"><div class="alert-title">ヒント</div><p><strong>4-2のおさらい</strong>：検索は LINQ の <code>Where</code> で絞り込みます。大文字・小文字を区別せずに探すには、両方を <code>ToLower()</code> で小文字にしてから <code>Contains</code> で比べます。1ページ分を取り出すには、<code>Skip(件数)</code>（先頭から指定した件数を飛ばす）と <code>Take(件数)</code>（先頭から指定した件数を取り出す）を使います。</p></div>
+<div class="alert alert-tip"><div class="alert-title">ヒント</div><p><strong>5-2のおさらい</strong>：インターフェースのメソッドは <code>Task</code> を返すので、オフライン用でも <code>async</code> のメソッドにします。中で <code>await Task.Delay(300);</code> のように少し待つと、本物の通信のように「読み込み中」の表示も確かめられます。</p></div>
+<p>ファイルを実行ファイルのフォルダにコピーするには、ソリューションエクスプローラーで <code>SampleData</code> の各ファイルを選び、プロパティの「出力ディレクトリにコピー」を「<strong>新しい場合はコピーする</strong>」にします。プロジェクトファイル（<code>.csproj</code>）には、次のように書き込まれます。</p>
+<div class="code"><div class="code-bar"><span>XAML</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-xml">&lt;ItemGroup&gt;
+  &lt;None Update=&quot;SampleData\*.json&quot;&gt;
+    &lt;CopyToOutputDirectory&gt;PreserveNewest&lt;/CopyToOutputDirectory&gt;
+  &lt;/None&gt;
+&lt;/ItemGroup&gt;</code></pre></div>
+<h3 id="完成コード-6">完成コード</h3>
+<p><code>完成版_NET10</code> フォルダ（.NET 10 版の完成形です）</p>
+<div class="alert alert-note"><div class="alert-title">補足</div><p>ここまでで、.NET 10 版の商品管理クライアントは完成です。次の8-7では、同じアプリを .NET Framework 4.8.1 で作り直します。</p></div>
+<h2 id="8-7-net-framework-4-8-1-で作り直す">8-7 .NET Framework 4.8.1 で作り直す</h2>
+<h3 id="なぜ作り直すのか">なぜ作り直すのか</h3>
+<p>業務では、新しく作るアプリは .NET 10 のような新しい .NET で作る一方、何年も前に .NET Framework で作られたアプリを直したり、機能を足したりする仕事もたくさんあります。この節では、8-6 までに作ったアプリを .NET Framework 4.8.1 で動くように作り直し、<strong>どこが同じで、どこを書き換える必要があるか</strong>を体験します。</p>
+<p>これまでの本文で【Framework不可】の囲みに書いてきた内容が、ここで役に立ちます。</p>
+<h3 id="準備">準備</h3>
+<ol><li>第1部の1-1で「<strong>.NET Framework 4.8.1 開発ツール</strong>」を入れていない場合は、Visual Studio のメニューの「ツール」→「ツールと機能を取得」から追加します（1-3で .NET Framework のプロジェクトを作れていれば、入っています）。</li><li>Visual Studio の「ツール」→「オプション」→「NuGet パッケージ マネージャー」→「全般」で、「既定のパッケージ管理形式」を <strong>PackageReference</strong> にします。.NET Framework のプロジェクトは、既定では <code>packages.config</code> という古い形式でパッケージを管理します。PackageReference にしておくと、.NET 10 と同じ形でパッケージを管理できます（違いは<a href="A.html">付録A</a>で説明します）。</li></ol>
+<h3 id="作るもの-7">作るもの</h3>
+<ol><li>「<strong>WPF アプリ (.NET Framework)</strong>」のテンプレートで、<code>ProductManager</code> という名前のプロジェクトを、.NET 10 版とは別のフォルダに作る。フレームワークは「.NET Framework 4.8.1」を選ぶ</li><li>NuGetで、次の2つを追加する<ul><li><strong>Microsoft.Data.Sqlite 10.0.15</strong>（第6部と同じ）</li><li><strong>System.Net.Http.Json 10.0.16</strong>（<code>GetFromJsonAsync</code> などを使うため。JSONを変換する System.Text.Json も一緒に追加される）</li></ul></li><li>テンプレートが作った <code>MainWindow.xaml</code> を削除し、.NET 10 版の <code>Models</code>・<code>Services</code>・<code>Data</code>・<code>Views</code> フォルダの中身と、<code>AppSession.cs</code>、<code>MainState.cs</code>、<code>SampleData</code> フォルダを、プロジェクトに追加する。<code>App.xaml</code> と <code>App.xaml.cs</code> は、.NET 10 版の内容で上書きする</li><li>ビルドして、エラーになったところを、下の表のとおりに書き換える</li><li>.NET 10 版と同じように動くことを確かめる</li></ol>
+<div class="alert alert-caution"><div class="alert-title">つまずきポイント</div><p>.NET Framework のプロジェクトは、エクスプローラーでフォルダにファイルをコピーしただけでは、プロジェクトに含まれません（.NET 10 のプロジェクトは、フォルダにあるファイルを自動でプロジェクトに含めます）。ソリューションエクスプローラーでプロジェクトを右クリックし、「追加」→「既存の項目」でファイルを選ぶか、上の「すべてのファイルを表示」ボタンでファイルを表示してから、右クリックして「プロジェクトに含める」を選びます。</p></div>
+<h3 id="書き換えるところ">書き換えるところ</h3>
+<div class="table-wrap"><table><thead><tr><th>.NET 10 版の書き方</th><th>.NET Framework 版での書き方</th><th>本文</th></tr></thead><tbody><tr><td>よく使う <code>using</code> が自動で読み込まれる</td><td>ファイルの先頭に <code>using System;</code>、<code>using System.Collections.Generic;</code>、<code>using System.Linq;</code>、<code>using System.Threading.Tasks;</code> などを自分で書く</td><td>7-7</td></tr><tr><td>レコード型（<code>public record Product(…);</code>）</td><td>コンストラクタと、読み取り専用のプロパティを持つクラス</td><td>3-7、5-4</td></tr><tr><td><code>string?</code> のような、参照型の <code>?</code></td><td><code>?</code> を外して <code>string</code> と書く（<code>decimal?</code> のような値型の <code>?</code> はそのまま使える）</td><td>3-7</td></tr><tr><td><code>using var 変数 = …;</code></td><td><code>using (…) { … }</code></td><td>4-5、6-2</td></tr><tr><td><code>&quot;&quot;&quot;</code> で囲む複数行の文字列</td><td><code>@&quot;…&quot;</code></td><td>6-2</td></tr><tr><td><code>is not null</code></td><td><code>!= null</code></td><td>5-6</td></tr></tbody></table></div>
+<p>レコード型は、たとえば <code>Category</code> なら次のように書き換えます。</p>
+<div class="code"><div class="code-bar"><span>C#</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-csharp">/// &lt;summary&gt;カテゴリ（GET products/categories のレスポンスの1件分）&lt;/summary&gt;
+public class Category
+{
+    public Category(string slug, string name)
+    {
+        Slug = slug;
+        Name = name;
+    }
+
+    public string Slug { get; }
+    public string Name { get; }
+}</code></pre></div>
+<p>プロパティは <code>{ get; }</code> だけにして、コンストラクタでだけ値を入れられるようにします。レコード型と同じく、作った後で中身を変えられないクラスになります。System.Text.Json は、コンストラクタの引数名とJSONの項目名を対応づけて、値を入れてくれます。</p>
+<div class="alert alert-note"><div class="alert-title">補足</div><p><code>ExchangeRate</code> のプロパティ <code>Base</code> に対応するコンストラクタの引数は、<code>base</code> という名前にする必要があります。ところが <code>base</code> は C# のキーワード（3-5の <code>base</code>）なので、そのままでは名前に使えません。名前の前に <code>@</code> を付けて <code>@base</code> と書くと、キーワードを名前として使えます。</p></div>
+<p><code>using var</code> は、次のように書き換えます。いくつかの <code>using</code> を続けて書くときは、<code>{ }</code> を1つにまとめられます。</p>
+<div class="code"><div class="code-bar"><span>C#</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-csharp">using (SqliteConnection connection = Open())
+using (SqliteCommand command = connection.CreateCommand())
+{
+    command.CommandText = @&quot;
+        SELECT Base, Quote, Rate, RateDate, FetchedAt
+        FROM ExchangeRates
+        WHERE Base = $base AND Quote = $quote
+        ORDER BY Id DESC
+        LIMIT 1&quot;;
+    // （ここで command を使う）
+}</code></pre></div>
+<h3 id="確認すること-7">確認すること</h3>
+<ul><li>8-6 までと同じように、ログイン、検索、ページ送り、編集、変更履歴、オフライン代替モードが動く</li><li>データベースのファイルは、<code>bin\Debug</code> フォルダにできる</li><li><strong>画面（XAML）と、処理の流れ（メソッドの中身）は、ほとんど変えずに済む</strong></li></ul>
+<div class="alert alert-caution"><div class="alert-title">つまずきポイント</div><p>実行したときに「DLL 'e_sqlite3' を読み込めません」というエラーになったときは、プロジェクトのプロパティの「ビルド」で、「プラットフォーム ターゲット」を「x64」にしてから、もう一度実行してください。SQLite の本体（ネイティブのプログラム）を、32ビット用と64ビット用のどちらで読み込むかが決まらないときに起きることがあります。</p></div>
+<h3 id="ふりかえり">ふりかえり</h3>
+<p>作り直してみると、書き換えたのは「C#の新しい書き方」と「プロジェクトの形式」がほとんどで、<strong>クラスの分け方、インターフェース、非同期処理、SQL、XAML は、そのまま使えた</strong>ことが分かります。第3部で学んだオブジェクト指向の考え方や、第5～7部で学んだ仕組みは、.NET Framework でも .NET 10 でも共通です。古いアプリの保守を担当するときも、新しいアプリを作るときも、これまでに学んだ内容がそのまま役に立ちます。</p>
+<h3 id="完成コード-7">完成コード</h3>
+<p><code>完成版_NETFramework</code> フォルダ</p>
+<h2 id="セルフチェック">セルフチェック</h2>
+<ul class="tasks"><li><label class="task"><input type="checkbox"> 仕様書を読み、作る順番を自分で決めて、少しずつ動かしながら作れる</label></li><li><label class="task"><input type="checkbox"> フォルダと名前空間で、クラスを役割ごとに分けられる</label></li><li><label class="task"><input type="checkbox"> インターフェースを使って、本物のAPIとオフライン用を、画面を変えずに切り替えられる</label></li><li><label class="task"><input type="checkbox"> Web API の呼び出しで、通信エラー・タイムアウト・想定外の例外を受け止め、アプリを終了させない</label></li><li><label class="task"><input type="checkbox"> データベースに、為替レートのキャッシュと変更履歴を保存できる（トランザクション、UTC、InvariantCulture）</label></li><li><label class="task"><input type="checkbox"> 一覧画面・編集画面・履歴画面を行き来するWPFアプリを作れる</label></li><li><label class="task"><input type="checkbox"> 通信中に「読み込み中」を表示し、画面を固めずに待てる</label></li><li><label class="task"><input type="checkbox"> .NET 10 のアプリを .NET Framework 4.8.1 で動くように書き換えられる</label></li></ul>
+<div class="pager"><a class="prev" href="07.html">← 第7部 WPF入門</a><a class="next" href="08s.html">総合演習 仕様書：商品管理クライアント →</a></div>
+</main>
+</div>
+<script src="../html/script.js"></script>
+</body>
+</html>

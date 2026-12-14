@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>付録E APIキー・トークンの管理 | C#学習用教材</title>
+<link rel="stylesheet" href="../html/style.css">
+</head>
+<body>
+<header class="top"><a href="../はじめに開く.html">C#学習用教材</a></header>
+<div class="layout">
+<nav class="side">
+<div class="side-title">目次</div>
+<ul class="chapters"><li><a href="00.html">第0部 はじめに</a></li><li><a href="01.html">第1部 環境構築とVisual Studioの基本</a></li><li><a href="02.html">第2部 C#の基本文法</a></li><li><a href="03.html">第3部 オブジェクト指向</a></li><li><a href="04.html">第4部 実践的なC#</a></li><li><a href="05.html">第5部 非同期処理とAPI通信</a></li><li><a href="06.html">第6部 データベースの基礎</a></li><li><a href="07.html">第7部 WPF入門</a></li><li><a href="08.html">第8部 総合演習</a></li><li><a href="08s.html">総合演習 仕様書：商品管理クライアント</a></li><li><a href="A.html">付録A .NET Framework と .NET 10 の違い</a></li><li><a href="B.html">付録B MVVM の考え方</a></li><li><a href="C.html">付録C Dapper と Entity Framework Core の紹介</a></li><li><a href="D.html">付録D SQL Server への接続</a></li><li class="current"><a href="E.html">付録E APIキー・トークンの管理</a></li><li><a href="F.html">付録F よくあるエラー集</a></li><li><a href="G.html">付録G 用語集</a></li></ul>
+<div class="side-title">この章の内容</div><ul class="toc"><li class="lv2"><a href="#e-1-キーを使うapiの例">E-1 キーを使うAPIの例</a></li><li class="lv2"><a href="#e-2-キーをコードに直接書いてはいけない">E-2 キーをコードに直接書いてはいけない</a></li><li class="lv2"><a href="#e-3-環境変数から読み込む">E-3 環境変数から読み込む</a></li><li class="lv2"><a href="#e-4-設定ファイルを使う場合">E-4 設定ファイルを使う場合</a></li><li class="lv2"><a href="#e-5-データベースに保管する場合">E-5 データベースに保管する場合</a></li><li class="lv2"><a href="#e-6-本番のアプリでは">E-6 本番のアプリでは</a></li></ul>
+</nav>
+<main>
+<h1>付録E APIキー・トークンの管理</h1>
+<p>本編で使った DummyJSON・Frankfurter・zipcloud は、登録しなくても使えるAPIでした。業務で使うAPIの多くは、利用者を区別するために <strong>APIキー</strong> や <strong>アクセストークン</strong>（以下、まとめて「キー」）が必要です。この付録では、キーを安全に扱う方法を紹介します。</p>
+<h2 id="e-1-キーを使うapiの例">E-1 キーを使うAPIの例</h2>
+<div class="table-wrap"><table><thead><tr><th>API</th><th>キーの種類</th><th>渡し方</th></tr></thead><tbody><tr><td>天気予報のAPI（WeatherAPI.com など）</td><td>登録すると発行される APIキー</td><td>URLのクエリ文字列（<code>?key=…</code>）</td></tr><tr><td>GitHub REST API</td><td>個人用アクセストークン（Personal Access Token）</td><td><code>Authorization</code> ヘッダー（<code>Bearer …</code>）</td></tr><tr><td>社内のシステムのAPI</td><td>管理者から渡されるキーや、ログインで受け取るトークン</td><td>ヘッダーなど</td></tr></tbody></table></div>
+<p>たとえば GitHub REST API は、キーなしでも使えますが、1時間に60回までに制限されています。個人用アクセストークンを付けると、1時間に5,000回まで使えます。キーは「あなたであること」を証明するので、<strong>他人に知られると、あなたになりすまして使われてしまいます</strong>。</p>
+<h2 id="e-2-キーをコードに直接書いてはいけない">E-2 キーをコードに直接書いてはいけない</h2>
+<div class="code"><div class="code-bar"><span>C#</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-csharp">// 【悪い例】キーをコードに直接書いている
+private const string ApiKey = &quot;abcd1234efgh5678&quot;;</code></pre></div>
+<p>コードに直接書くと、次のような場面でキーが漏れます。</p>
+<ul><li>ソースコードを Git のリポジトリに入れて、共有した（一度コミットすると、後で消しても履歴に残る）</li><li>プロジェクトのフォルダを Zip にして、他の人に渡した</li><li>画面の共有や、質問のためにコードを貼り付けた</li><li>ビルドしたアプリ（<code>.exe</code>）を配った（中を調べればキーを取り出せる）</li></ul>
+<div class="alert alert-important"><div class="alert-title">重要</div><p>キーが漏れたかもしれないと思ったら、すぐにAPIの管理画面でそのキーを<strong>無効にして、新しいキーを発行し直し</strong>ます。「たぶん大丈夫」と放っておかないことが大切です。</p></div>
+<h2 id="e-3-環境変数から読み込む">E-3 環境変数から読み込む</h2>
+<p>手軽で安全な方法の1つが、キーを<strong>環境変数</strong>に入れておき、プログラムから読み込む方法です。環境変数は、パソコン（のユーザー）ごとに設定できる「名前と値」の組で、ソースコードの外にあります。</p>
+<h3 id="環境変数を設定する">環境変数を設定する</h3>
+<p>Windows の検索で「環境変数」と入力し、「環境変数を編集」（アカウントの環境変数）を開きます。「新規」で、次のように追加します。</p>
+<div class="table-wrap"><table><thead><tr><th>変数名</th><th>値</th></tr></thead><tbody><tr><td><code>GITHUB_TOKEN</code></td><td>発行したトークン</td></tr></tbody></table></div>
+<p>設定した後は、Visual Studio を一度閉じて開き直します（開いているプログラムには、新しい環境変数が伝わらないため）。</p>
+<h3 id="プログラムから読み込む">プログラムから読み込む</h3>
+<div class="code"><div class="code-bar"><span>C#</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-csharp">// 環境変数 GITHUB_TOKEN の値を読み込む。設定されていなければ null
+string? token = Environment.GetEnvironmentVariable(&quot;GITHUB_TOKEN&quot;);
+if (string.IsNullOrEmpty(token))
+{
+    Console.WriteLine(&quot;環境変数 GITHUB_TOKEN を設定してください。&quot;);
+    return;
+}</code></pre></div>
+<h3 id="github-rest-api-を呼ぶ例">GitHub REST API を呼ぶ例</h3>
+<p>第5部の5-7で学んだ <code>HttpRequestMessage</code> と <code>Authorization</code> ヘッダーを使います。</p>
+<div class="code"><div class="code-bar"><span>C#</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-csharp">using System.Net.Http.Headers;
+
+using var request = new HttpRequestMessage(HttpMethod.Get, &quot;https://api.github.com/user&quot;);
+request.Headers.Authorization = new AuthenticationHeaderValue(&quot;Bearer&quot;, token);
+// GitHub の API は、どのアプリからのアクセスかを示す User-Agent ヘッダーを必要とする
+request.Headers.UserAgent.ParseAdd(&quot;CSharpStudyApp&quot;);
+request.Headers.Accept.ParseAdd(&quot;application/vnd.github+json&quot;);
+
+using HttpResponseMessage response = await Http.SendAsync(request);
+response.EnsureSuccessStatusCode();
+string json = await response.Content.ReadAsStringAsync();
+Console.WriteLine(json);</code></pre></div>
+<div class="alert alert-caution"><div class="alert-title">つまずきポイント</div><p>エラーのメッセージやログに、キーそのものを出力しないように注意しましょう。第5部の5-8で作ったログファイルにキーが書かれていると、ログを共有したときに漏れてしまいます。</p></div>
+<h2 id="e-4-設定ファイルを使う場合">E-4 設定ファイルを使う場合</h2>
+<p>キーが多いときや、環境ごとに値を変えたいときは、設定ファイル（<a href="A.html">付録A</a>の <code>appsettings.json</code> など）にまとめる方法もあります。その場合は、次のことを守ります。</p>
+<ul><li>キーを書いた設定ファイルは、<strong>Git のリポジトリに入れない</strong>（<code>.gitignore</code> に書いて、対象から外す）</li><li>代わりに、値を空にした見本のファイル（例：<code>appsettings.sample.json</code>）をリポジトリに入れ、「これをコピーしてキーを書く」と説明する</li><li>配布する Zip にも、キーを書いた設定ファイルを入れない</li></ul>
+<div class="alert alert-note"><div class="alert-title">補足</div><p>.NET には、開発中だけ使う秘密の値を、プロジェクトのフォルダの外に保存する「<strong>ユーザーシークレット</strong>」という仕組みもあります。Visual Studio でプロジェクトを右クリックし、「ユーザー シークレットの管理」から使えます（読み込みには Microsoft.Extensions.Configuration のライブラリを使います）。</p></div>
+<h2 id="e-5-データベースに保管する場合">E-5 データベースに保管する場合</h2>
+<p>キーをデータベースに保管することもあります。たとえば、次のような場面です。</p>
+<ul><li>取引先ごとに違うキーを使い、管理画面から追加や変更ができるようにしたい</li><li>ログインで受け取ったトークンを保存して、次に起動したときもそのまま使いたい</li><li>社内のサーバーで動くプログラムが、たくさんのキーをまとめて管理する</li></ul>
+<p>データベースは、設定ファイルよりも管理しやすい一方で、<strong>データベースのファイルやバックアップが漏れると、中のキーがまとめて漏れてしまいます</strong>。次のことを守ります。</p>
+<div class="table-wrap"><table><thead><tr><th>守ること</th><th>理由</th></tr></thead><tbody><tr><td>キーを<strong>そのままの文字列（平文）で保存しない</strong>。暗号化して保存する</td><td>データベースのファイルやバックアップを見られても、キーとして使えないようにするため</td></tr><tr><td>暗号化に使う「鍵」を、同じデータベースやソースコードに置かない</td><td>鍵が一緒に漏れると、暗号化した意味がなくなるため（下の DPAPI を使うと、鍵を自分で管理しなくてよい）</td></tr><tr><td>キーのテーブルを読める人やプログラムを絞る</td><td>SQL Server なら、ユーザーごとに読めるテーブルを決められる（<a href="D.html">付録D</a>）</td></tr><tr><td>一覧の画面やログに、キーを出さない</td><td>E-3 の注意と同じ。「末尾の4文字だけ表示する」などにする</td></tr><tr><td>SQL には、キーの値をパラメータで渡す</td><td>第6部の6-3と同じく、SQLインジェクションを防ぐため</td></tr></tbody></table></div>
+<div class="alert alert-note"><div class="alert-title">補足</div><p>利用者の<strong>パスワード</strong>を保存するときは、暗号化ではなく「<strong>ハッシュ</strong>」という、元に戻せない形に変えて保存します。パスワードは「入力された値が合っているか」を確かめられれば十分だからです。一方、APIキーは相手のAPIにそのまま送る必要があるので、元に戻せる暗号化を使います。目的によって保存のしかたが違うことを覚えておきましょう。</p></div>
+<h3 id="windows-の-dpapi-で暗号化する">Windows の DPAPI で暗号化する</h3>
+<p>Windows には、<strong>DPAPI</strong>（Data Protection API）という暗号化の仕組みがあります。Windows のユーザーごと（またはパソコンごと）に Windows が鍵を管理してくれるので、鍵の置き場所に悩まずに済みます。.NET 10 では、NuGet で <strong>System.Security.Cryptography.ProtectedData</strong> を追加すると使えます。</p>
+<div class="code"><div class="code-bar"><span>C#</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-csharp">using System.Security.Cryptography;
+using System.Text;
+
+// 暗号化する。CurrentUser は「今の Windows ユーザーだけが元に戻せる」という指定
+byte[] plain = Encoding.UTF8.GetBytes(apiKey);
+byte[] encrypted = ProtectedData.Protect(plain, null, DataProtectionScope.CurrentUser);
+string saved = Convert.ToBase64String(encrypted);   // TEXT の列に入れられるよう、文字列にする
+
+using var command = connection.CreateCommand();
+command.CommandText = &quot;INSERT INTO api_keys (name, encrypted_key) VALUES ($name, $key)&quot;;
+command.Parameters.AddWithValue(&quot;$name&quot;, &quot;github&quot;);
+command.Parameters.AddWithValue(&quot;$key&quot;, saved);
+command.ExecuteNonQuery();</code></pre></div>
+<div class="code"><div class="code-bar"><span>C#</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-csharp">// データベースから読んだ文字列を、元のキーに戻す
+byte[] restored = ProtectedData.Unprotect(Convert.FromBase64String(saved), null, DataProtectionScope.CurrentUser);
+string key = Encoding.UTF8.GetString(restored);</code></pre></div>
+<div class="table-wrap"><table><thead><tr><th>部分</th><th>意味</th></tr></thead><tbody><tr><td><code>ProtectedData.Protect</code></td><td>バイトの配列を暗号化する。2つ目の引数（ここでは <code>null</code>）には、暗号化を強めるための追加のデータを指定できる</td></tr><tr><td><code>DataProtectionScope.CurrentUser</code></td><td>暗号化したのと同じ Windows ユーザーだけが元に戻せる。<code>LocalMachine</code> にすると、同じパソコンのユーザーなら誰でも戻せる</td></tr><tr><td><code>Convert.ToBase64String</code></td><td>バイトの配列を、英数字と記号だけの文字列にする（Base64）。<code>FromBase64String</code> で元のバイトの配列に戻す</td></tr><tr><td><code>ProtectedData.Unprotect</code></td><td>暗号化したデータを元に戻す</td></tr></tbody></table></div>
+<div class="alert alert-caution"><div class="alert-title">つまずきポイント</div><p><code>CurrentUser</code> で暗号化したデータは、<strong>別の Windows ユーザーや別のパソコンでは元に戻せません</strong>（例外になります）。パソコンを買い替えたときや、データベースを別のパソコンにコピーしたときは、キーを入れ直す必要があります。何台ものパソコンやサーバーで同じキーを使うときは、Azure Key Vault のような、キーを保管するための専用のサービスを使うのが一般的です。</p></div>
+<div class="alert alert-note"><div class="alert-title">補足</div><p>.NET Framework では、NuGet を使わずに、参照の追加で <code>System.Security</code> を加えると <code>ProtectedData</code> を使えます。また、データベースにつなぐための接続文字列（パスワードを含むもの）も秘密の値です。接続文字列は、E-3 や E-4 の方法で、ソースコードの外に置きます。</p></div>
+<h2 id="e-6-本番のアプリでは">E-6 本番のアプリでは</h2>
+<p>ここまでの方法は、主に<strong>開発中</strong>や、<strong>社内で使うツール</strong>でキーを守るためのものです。利用者に配るアプリの中にキーを入れると、どう隠しても、調べれば取り出せてしまいます。</p>
+<p>業務で、配布するアプリから「キーが必要なAPI」を使うときは、次のような方法を取ります。</p>
+<ul><li>社内のサーバーにキーを置き、アプリはそのサーバーを経由してAPIを呼ぶ</li><li>利用者ごとにログインしてもらい、その人専用のトークンを受け取る（第5部の5-7の形）</li></ul>
+<p>どの方法を使うかは、セキュリティの担当者やシステムの管理者と相談して決めましょう。</p>
+<div class="pager"><a class="prev" href="D.html">← 付録D SQL Server への接続</a><a class="next" href="F.html">付録F よくあるエラー集 →</a></div>
+</main>
+</div>
+<script src="../html/script.js"></script>
+</body>
+</html>

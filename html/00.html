@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第0部 はじめに | C#学習用教材</title>
+<link rel="stylesheet" href="../html/style.css">
+</head>
+<body>
+<header class="top"><a href="../はじめに開く.html">C#学習用教材</a></header>
+<div class="layout">
+<nav class="side">
+<div class="side-title">目次</div>
+<ul class="chapters"><li class="current"><a href="00.html">第0部 はじめに</a></li><li><a href="01.html">第1部 環境構築とVisual Studioの基本</a></li><li><a href="02.html">第2部 C#の基本文法</a></li><li><a href="03.html">第3部 オブジェクト指向</a></li><li><a href="04.html">第4部 実践的なC#</a></li><li><a href="05.html">第5部 非同期処理とAPI通信</a></li><li><a href="06.html">第6部 データベースの基礎</a></li><li><a href="07.html">第7部 WPF入門</a></li><li><a href="08.html">第8部 総合演習</a></li><li><a href="08s.html">総合演習 仕様書：商品管理クライアント</a></li><li><a href="A.html">付録A .NET Framework と .NET 10 の違い</a></li><li><a href="B.html">付録B MVVM の考え方</a></li><li><a href="C.html">付録C Dapper と Entity Framework Core の紹介</a></li><li><a href="D.html">付録D SQL Server への接続</a></li><li><a href="E.html">付録E APIキー・トークンの管理</a></li><li><a href="F.html">付録F よくあるエラー集</a></li><li><a href="G.html">付録G 用語集</a></li></ul>
+<div class="side-title">この章の内容</div><ul class="toc"><li class="lv2"><a href="#この部のゴール">この部のゴール</a></li><li class="lv2"><a href="#0-1-この教材の進め方">0-1 この教材の進め方</a></li><li class="lv2"><a href="#0-2-c-を学ぶメリット">0-2 C#を学ぶメリット</a></li><li class="lv2"><a href="#0-3-c-とjavaの比較">0-3 C#とJavaの比較</a></li><li class="lv2"><a href="#0-4-プログラムとは何か">0-4 プログラムとは何か</a></li><li class="lv2"><a href="#0-5-netの全体像">0-5 .NETの全体像</a></li><li class="lv2"><a href="#セルフチェック">セルフチェック</a></li></ul>
+</nav>
+<main>
+<h1>第0部 はじめに</h1>
+<h2 id="この部のゴール">この部のゴール</h2>
+<ul><li>この教材の進め方がわかる</li><li>C#を学ぶメリットを、自分の言葉で説明できる</li><li>C#と.NETの関係、.NET Frameworkと.NET 10の違いがわかる</li></ul>
+<p>目安の時間：1.5時間</p>
+<h2 id="0-1-この教材の進め方">0-1 この教材の進め方</h2>
+<h3 id="全体の流れ">全体の流れ</h3>
+<p>この教材は、全9部・約57時間の自習用教材です。前半でC#の文法とオブジェクト指向を学び、後半でAPI通信・データベース・画面（WPF）を組み合わせた業務アプリを作ります。</p>
+<div class="table-wrap"><table><thead><tr><th>部</th><th>タイトル</th><th>目安（時間）</th></tr></thead><tbody><tr><td>0</td><td>はじめに</td><td>1.5</td></tr><tr><td>1</td><td>環境構築とVisual Studioの基本</td><td>2</td></tr><tr><td>2</td><td>C#の基本文法</td><td>8</td></tr><tr><td>3</td><td>オブジェクト指向</td><td>8</td></tr><tr><td>4</td><td>実践的なC#</td><td>4</td></tr><tr><td>5</td><td>非同期処理とAPI通信</td><td>7</td></tr><tr><td>6</td><td>データベースの基礎</td><td>6</td></tr><tr><td>7</td><td>WPF入門</td><td>7</td></tr><tr><td>8</td><td>総合演習：商品管理クライアント</td><td>13</td></tr></tbody></table></div>
+<p>最後の総合演習では、ログイン・商品一覧・編集・為替レートでの円換算・変更履歴の保存ができる「商品管理クライアント」を作ります。さらに同じアプリを、新しい.NET 10と、古い.NET Frameworkの両方で動かします。</p>
+<p>本編のほかに、本編を終えた人が必要に応じて読む<strong>付録</strong>があります。</p>
+<div class="table-wrap"><table><thead><tr><th>付録</th><th>内容</th></tr></thead><tbody><tr><td>A</td><td>.NET Framework と .NET 10 の違い</td></tr><tr><td>B</td><td>MVVM の考え方</td></tr><tr><td>C</td><td>Dapper と Entity Framework Core の紹介</td></tr><tr><td>D</td><td>SQL Server への接続</td></tr><tr><td>E</td><td>APIキー・トークンの管理</td></tr><tr><td>F</td><td>よくあるエラー集（つまずいたときに、いつでも見てください）</td></tr><tr><td>G</td><td>用語集</td></tr></tbody></table></div>
+<h3 id="各章の読み方">各章の読み方</h3>
+<p>どの章も、次の順番で書かれています。</p>
+<ol><li><strong>この章のゴール</strong>：何ができるようになるか</li><li><strong>解説</strong>：新しく出てくる考え方の説明</li><li><strong>サンプルコード</strong>：Visual Studioにそのまま貼って動くコード</li><li><strong>ハンズオン</strong>：手順どおりに手を動かすパート</li><li><strong>つまずきポイント</strong>：よくある間違いとその対処</li><li><strong>演習問題</strong>：自分で考えて書くパート（解答例は「サンプルコード」フォルダにあります）</li><li><strong>セルフチェック</strong>：理解できたかを確認するチェックリスト</li></ol>
+<div class="alert alert-tip"><div class="alert-title">ヒント</div><p>サンプルコードは、各コードの右上にある「コピー」ボタンでコピーできます。ただし、<strong>最初のうちは自分の手で打ち込む</strong>ことをおすすめします。打ち間違いとエラーの直し方も、大事な練習になるからです。</p></div>
+<h3 id="教材のフォルダ">教材のフォルダ</h3>
+<div class="table-wrap"><table><thead><tr><th>フォルダ・ファイル</th><th>中身</th></tr></thead><tbody><tr><td><code>はじめに開く.html</code></td><td>教材の目次。ここから各部の本文を開きます</td></tr><tr><td><code>html</code></td><td>各部の本文</td></tr><tr><td><code>リソース</code></td><td>演習などで使う、用意済みのデータ（CSVやJSONのファイル）。部ごとのフォルダ（例：<code>04_実践的なC#</code>）に分けて入っています</td></tr><tr><td><code>サンプルコード</code></td><td>各部の完成コードと、演習の解答例</td></tr></tbody></table></div>
+<h3 id="本文中のマーク">本文中のマーク</h3>
+<div class="table-wrap"><table><thead><tr><th>マーク</th><th>意味</th></tr></thead><tbody><tr><td>補足</td><td>本筋ではないが、知っておくとよいこと</td></tr><tr><td>ヒント</td><td>便利な操作や考え方</td></tr><tr><td>重要</td><td>必ず守ってほしいこと</td></tr><tr><td>【Framework不可】</td><td>.NET 10では使えるが、.NET Frameworkでは使えない書き方</td></tr><tr><td>つまずきポイント</td><td>多くの人が引っかかる間違いとその対処</td></tr></tbody></table></div>
+<h3 id="つまずいたときは">つまずいたときは</h3>
+<ol><li><strong>エラーメッセージをよく読む</strong>：Visual Studioのエラーは、多くの場合「どこが」「なぜ」おかしいかを教えてくれます。</li><li><strong>エラー番号で検索する</strong>：<code>CS1002</code> のような番号で検索すると、解説がすぐに見つかります。</li><li><strong>完成コードと見比べる</strong>：「サンプルコード」フォルダの完成コードと、自分のコードの違いを探します。</li><li><strong>質問する</strong>：30分考えても進めないときは、遠慮なく質問してください。次の3つを添えると、すぐに答えられます。<ul><li>やりたかったこと</li><li>実際に起きたこと（エラーメッセージはそのままコピーして貼る）</li><li>自分で試したこと</li></ul></li></ol>
+<div class="alert alert-important"><div class="alert-title">重要</div><p>一度にたくさん進めるよりも、<strong>毎日少しずつ</strong>進める方が身につきます。1回30分〜1時間を目安に、章の区切りで休憩しましょう。</p></div>
+<h2 id="0-2-c-を学ぶメリット">0-2 C#を学ぶメリット</h2>
+<p>C#（シーシャープ）は、Microsoftが開発したプログラミング言語です。ここでは、C#を学ぶとどんな良いことがあるのかを紹介します。</p>
+<h3 id="javaとよく似ていて-学んだことが両方で活きる">Javaとよく似ていて、学んだことが両方で活きる</h3>
+<p>C#とJavaは、文法も考え方もよく似ています。クラス、インターフェース、例外処理、ジェネリクスといった、この教材で学ぶ考え方のほとんどは、Javaでもそのまま通用します。</p>
+<p>つまり、C#を学ぶことは、Javaを学ぶことの「寄り道」ではありません。<strong>どちらか一方を身につければ、もう一方は短い時間で習得できます。</strong></p>
+<h3 id="両方できるエンジニアは-活躍できる場面が広い">両方できるエンジニアは、活躍できる場面が広い</h3>
+<p>社内では、C#を扱えるメンバーはまだ多くありません。C#もできるようになると、担当できる案件や役割の幅が広がります。</p>
+<h3 id="windowsの業務アプリに強い">Windowsの業務アプリに強い</h3>
+<p>C#は、Windowsで動く業務アプリ（デスクトップアプリ）を作るのが得意です。この教材で学ぶWPFを使うと、Windows向けの業務ツールを作れます。また、現場で動いている.NET Framework製のシステムの保守や、新しい.NETへの移行も担当できるようになります。</p>
+<h3 id="一つの言語でいろいろなものが作れる">一つの言語でいろいろなものが作れる</h3>
+<div class="table-wrap"><table><thead><tr><th>作れるもの</th><th>使う技術</th></tr></thead><tbody><tr><td>デスクトップアプリ</td><td>WPF、Windows Forms</td></tr><tr><td>Webアプリ・API</td><td>ASP.NET Core</td></tr><tr><td>クラウドのサービス</td><td>Azure</td></tr><tr><td>ゲーム</td><td>Unity</td></tr></tbody></table></div>
+<p>.NET 10で作ったプログラムは、Windowsだけでなく、LinuxやmacOSでも動かせます。</p>
+<h3 id="開発環境がそろっている">開発環境がそろっている</h3>
+<p>Visual Studioをインストールするだけで、コードを書く、実行する、デバッグする、画面を設計する、という作業が一通りできます。初心者がつまずきやすい「環境づくり」で苦労しにくいのも、C#の良いところです。</p>
+<h3 id="便利な機能が言語に組み込まれている">便利な機能が言語に組み込まれている</h3>
+<p>データの絞り込みや集計を短く書ける <strong>LINQ</strong>、通信中に画面を固まらせない <strong>async/await</strong>、データを入れる型を簡単に作れる <strong>レコード型</strong> など、業務でよく使う機能が言語そのものに組み込まれています。どれもこの教材で学びます。</p>
+<h2 id="0-3-c-とjavaの比較">0-3 C#とJavaの比較</h2>
+<p>Javaを少しでも学んだことがある人は、この表を見ると違いがつかみやすくなります。Javaを知らない人は、読み飛ばしてもかまいません。</p>
+<div class="table-wrap"><table><thead><tr><th>項目</th><th>Java</th><th>C#</th></tr></thead><tbody><tr><td>主な開発環境</td><td>IntelliJ IDEA、Eclipse</td><td>Visual Studio</td></tr><tr><td>実行基盤</td><td>JVM</td><td>.NETランタイム</td></tr><tr><td>ライブラリの管理</td><td>Maven、Gradle</td><td>NuGet</td></tr><tr><td>名前空間</td><td>package</td><td>namespace</td></tr><tr><td>取り込み</td><td>import</td><td>using</td></tr><tr><td>継承・実装</td><td>extends、implements</td><td><code>:</code>（コロン）</td></tr><tr><td>値の読み書き</td><td>getter／setterメソッド</td><td>プロパティ（get／set）</td></tr><tr><td>コレクション操作</td><td>Stream API</td><td>LINQ</td></tr><tr><td>非同期処理</td><td>CompletableFutureなど</td><td>async／await</td></tr><tr><td>データ用の型</td><td>record（Java 16以降）</td><td>record（C# 9以降）</td></tr><tr><td>メソッド名の慣習</td><td>camelCase（例：<code>getName</code>）</td><td>PascalCase（例：<code>GetName</code>）</td></tr></tbody></table></div>
+<h3 id="同じクラスを書き比べる">同じクラスを書き比べる</h3>
+<p>「商品名」と「価格」を持つ商品クラスを、JavaとC#で書くと次のようになります。</p>
+<div class="code"><div class="code-bar"><span>Java</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-java">public class Product {
+    private String name;
+    private int price;
+
+    public Product(String name, int price) {
+        this.name = name;
+        this.price = price;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public int getPrice() {
+        return price;
+    }
+}</code></pre></div>
+<div class="code"><div class="code-bar"><span>C#</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-csharp">public class Product
+{
+    public string Name { get; }
+    public int Price { get; }
+
+    public Product(string name, int price)
+    {
+        Name = name;
+        Price = price;
+    }
+}</code></pre></div>
+<p>ほとんど同じ形をしていることがわかります。大きな違いは、Javaでは <code>getName()</code> のようなメソッドを書くところを、C#では <code>Name { get; }</code> という <strong>プロパティ</strong> で書く点です。プロパティについては第3部で詳しく学びます。</p>
+<div class="alert alert-note"><div class="alert-title">補足</div><p>C#では、<code>{</code> を行末ではなく次の行の先頭に書くのが一般的です。Visual Studioも、自動でこの形に整えてくれます。</p></div>
+<h2 id="0-4-プログラムとは何か">0-4 プログラムとは何か</h2>
+<h3 id="プログラムは-コンピューターへの指示書">プログラムは「コンピューターへの指示書」</h3>
+<p>プログラムとは、コンピューターにやってほしいことを、順番に書いた指示書です。料理のレシピに似ています。</p>
+<ul><li>レシピ：「卵を割る」→「かき混ぜる」→「フライパンで焼く」</li><li>プログラム：「数字を2つ受け取る」→「足し算する」→「結果を画面に表示する」</li></ul>
+<p>コンピューターは、書かれたとおりに、書かれた順番で、正確に実行します。逆に言えば、<strong>書かれていないことは一切してくれません</strong>。「だいたいこんな感じ」は伝わらないので、一つずつ具体的に書く必要があります。</p>
+<h3 id="ソースコードから実行まで">ソースコードから実行まで</h3>
+<p>人間が書いたプログラム（<strong>ソースコード</strong>）は、そのままではコンピューターが実行できません。C#では、次の流れで実行されます。</p>
+<ol><li><strong>ソースコードを書く</strong>：拡張子 <code>.cs</code> のファイルに、C#でプログラムを書きます。</li><li><strong>ビルドする</strong>：Visual Studioが、ソースコードをコンピューターが扱える形に変換します。文法の間違いがあると、ここでエラーになります。</li><li><strong>実行する</strong>：変換されたプログラム（<code>.exe</code> ファイルなど）が動きます。</li></ol>
+<p>Visual Studioでは、実行ボタンを押すだけで、ビルドから実行までを自動で行ってくれます。</p>
+<h2 id="0-5-netの全体像">0-5 .NETの全体像</h2>
+<h3 id="c-と-netの関係">C#と.NETの関係</h3>
+<p>C#を学ぶと、必ず「.NET（ドットネット）」という言葉が出てきます。この2つは次のような関係です。</p>
+<div class="table-wrap"><table><thead><tr><th>名前</th><th>何か</th><th>たとえると</th></tr></thead><tbody><tr><td>C#</td><td>プログラミング言語</td><td>文章を書くための「言葉」</td></tr><tr><td>.NET</td><td>C#で書いたプログラムを動かす仕組みと、便利な部品（ライブラリ）の集まり</td><td>言葉が通じる「国」と、そこにある「道具箱」</td></tr></tbody></table></div>
+<p>画面に文字を表示する、ファイルを読む、インターネットと通信する、といった機能は、.NETがあらかじめ部品として用意してくれています。私たちはC#で、その部品を組み合わせてプログラムを作ります。</p>
+<h3 id="2種類の-net">2種類の.NET</h3>
+<p>.NETには、大きく分けて2つの系統があります。</p>
+<div class="table-wrap"><table><thead><tr><th></th><th>.NET Framework</th><th>.NET（この教材では.NET 10）</th></tr></thead><tbody><tr><td>登場</td><td>2002年</td><td>2016年（当初の名前は.NET Core）</td></tr><tr><td>動くOS</td><td>Windowsのみ</td><td>Windows、Linux、macOS</td></tr><tr><td>最新版</td><td>4.8.1（新しい機能の追加は終わっている）</td><td>毎年11月に新しい版が出る</td></tr><tr><td>サポート</td><td>Windowsに含まれる部品として、Windowsのサポートに合わせて続く</td><td>版ごとに期間が決まっている。.NET 10は2028年11月まで</td></tr><tr><td>主な用途</td><td>既存システムの保守</td><td>新しく作るシステム</td></tr></tbody></table></div>
+<p>現場には、.NET Frameworkで作られたシステムがまだたくさんあります。一方で、これから新しく作るものは.NET 10のような新しい.NETを使うのが基本です。そのため、この教材では<strong>主に.NET 10で学び、総合演習の最後に.NET Frameworkでも同じアプリを作ります</strong>。</p>
+<div class="alert alert-note"><div class="alert-title">補足</div><p>.NETには、サポート期間が3年の「LTS（長期サポート）版」と、2年の「STS（標準サポート）版」があります。業務では、サポート期間の長いLTS版を選ぶのが一般的です。.NET 10はLTS版です。</p></div>
+<h2 id="セルフチェック">セルフチェック</h2>
+<p>次の項目に、すべて「はい」と答えられたら、第1部に進みましょう。</p>
+<ul class="tasks"><li><label class="task"><input type="checkbox"> この教材の各章の流れ（解説→サンプル→ハンズオン→演習→セルフチェック）がわかる</label></li><li><label class="task"><input type="checkbox"> C#を学ぶメリットを、2つ以上自分の言葉で説明できる</label></li><li><label class="task"><input type="checkbox"> JavaとC#の共通点と違いを、3つ以上挙げられる</label></li><li><label class="task"><input type="checkbox"> 「ソースコード」「ビルド」「実行」の意味を説明できる</label></li><li><label class="task"><input type="checkbox"> .NET Frameworkと.NET 10の違いと、両方を学ぶ理由を説明できる</label></li></ul>
+<div class="pager"><span></span><a class="next" href="01.html">第1部 環境構築とVisual Studioの基本 →</a></div>
+</main>
+</div>
+<script src="../html/script.js"></script>
+</body>
+</html>

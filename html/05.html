@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第5部 非同期処理とAPI通信 | C#学習用教材</title>
+<link rel="stylesheet" href="../html/style.css">
+</head>
+<body>
+<header class="top"><a href="../はじめに開く.html">C#学習用教材</a></header>
+<div class="layout">
+<nav class="side">
+<div class="side-title">目次</div>
+<ul class="chapters"><li><a href="00.html">第0部 はじめに</a></li><li><a href="01.html">第1部 環境構築とVisual Studioの基本</a></li><li><a href="02.html">第2部 C#の基本文法</a></li><li><a href="03.html">第3部 オブジェクト指向</a></li><li><a href="04.html">第4部 実践的なC#</a></li><li class="current"><a href="05.html">第5部 非同期処理とAPI通信</a></li><li><a href="06.html">第6部 データベースの基礎</a></li><li><a href="07.html">第7部 WPF入門</a></li><li><a href="08.html">第8部 総合演習</a></li><li><a href="08s.html">総合演習 仕様書：商品管理クライアント</a></li><li><a href="A.html">付録A .NET Framework と .NET 10 の違い</a></li><li><a href="B.html">付録B MVVM の考え方</a></li><li><a href="C.html">付録C Dapper と Entity Framework Core の紹介</a></li><li><a href="D.html">付録D SQL Server への接続</a></li><li><a href="E.html">付録E APIキー・トークンの管理</a></li><li><a href="F.html">付録F よくあるエラー集</a></li><li><a href="G.html">付録G 用語集</a></li></ul>
+<div class="side-title">この章の内容</div><ul class="toc"><li class="lv2"><a href="#この部のゴール">この部のゴール</a></li><li class="lv2"><a href="#5-1-httpとjsonの基礎">5-1 HTTPとJSONの基礎</a></li><li class="lv2"><a href="#5-2-async-と-await">5-2 async と await</a></li><li class="lv2"><a href="#5-3-httpclient-で-get-する">5-3 HttpClient で GET する</a></li><li class="lv2"><a href="#5-4-json-をレコード型で受け取る">5-4 JSON をレコード型で受け取る</a></li><li class="lv2"><a href="#5-5-クエリ文字列-検索-ページ送り">5-5 クエリ文字列・検索・ページ送り</a></li><li class="lv2"><a href="#5-6-データを送る-post-put-delete">5-6 データを送る（POST・PUT・DELETE）</a></li><li class="lv2"><a href="#5-7-ログインとトークン">5-7 ログインとトークン</a></li><li class="lv2"><a href="#5-8-エラー処理とタイムアウト">5-8 エラー処理とタイムアウト</a></li><li class="lv2"><a href="#5-9-同期と非同期の境界">5-9 同期と非同期の境界</a></li><li class="lv2"><a href="#演習問題">演習問題</a></li><li class="lv2"><a href="#セルフチェック">セルフチェック</a></li></ul>
+</nav>
+<main>
+<h1>第5部 非同期処理とAPI通信</h1>
+<h2 id="この部のゴール">この部のゴール</h2>
+<ul><li>HTTPのリクエストとレスポンス、JSONの形を説明できる</li><li><code>async</code>／<code>await</code> を使って、通信を待つ処理を書ける</li><li><code>HttpClient</code> でWeb APIを呼び出し、結果をレコード型で受け取れる</li><li>クエリ文字列を組み立てて、検索やページ送りができる</li><li>データの追加・更新・削除のリクエストを送れる</li><li>トークンを使って、ログインが必要なAPIを呼び出せる</li><li>通信の失敗やタイムアウトを処理できる</li><li>同期のメソッドから非同期のメソッドを呼ぶときの注意点を説明できる</li></ul>
+<p>目安の時間：7時間</p>
+<div class="alert alert-tip"><div class="alert-title">ヒント</div><p>この部を最後まで進めたときの完成形は、「サンプルコード/05_非同期処理とAPI通信」フォルダの <code>Chapter05.slnx</code> です。本文のサンプルを節を選んで実行できます。</p></div>
+<div class="alert alert-note"><div class="alert-title">補足</div><p>この部のサンプルは、インターネットにつながった環境で実行してください。使うWeb APIは、どちらも登録なしで使える無料のものです。</p>
+<div class="table-wrap"><table><thead><tr><th>API</th><th>内容</th></tr></thead><tbody><tr><td>zipcloud</td><td>郵便番号から住所を調べる</td></tr><tr><td>DummyJSON</td><td>練習用の商品データやログイン機能を持つ。データの追加・更新・削除を送っても、実際には保存されない</td></tr></tbody></table></div></div>
+<h2 id="5-1-httpとjsonの基礎">5-1 HTTPとJSONの基礎</h2>
+<h3 id="web-api-とは">Web API とは</h3>
+<p><strong>Web API</strong>は、インターネット経由で呼び出せる「機能の窓口」です。決められた形でお願い（<strong>リクエスト</strong>）を送ると、結果（<strong>レスポンス</strong>）を返してくれます。業務では、他のシステムとデータをやり取りするときによく使います。</p>
+<p>試しに、ブラウザのアドレス欄に次のURLを入力してみましょう。郵便番号「100-0001」の住所が、次のような形で返ってきます（見やすいように改行を入れています）。</p>
+<div class="code"><div class="code-bar"><span></span><button type="button" class="copy">コピー</button></div><pre><code class="lang-text">https://zipcloud.ibsnet.co.jp/api/search?zipcode=1000001</code></pre></div>
+<div class="code"><div class="code-bar"><span>JSON</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-json">{
+  &quot;message&quot;: null,
+  &quot;results&quot;: [
+    {
+      &quot;address1&quot;: &quot;東京都&quot;,
+      &quot;address2&quot;: &quot;千代田区&quot;,
+      &quot;address3&quot;: &quot;千代田&quot;,
+      &quot;kana1&quot;: &quot;ﾄｳｷｮｳﾄ&quot;,
+      &quot;kana2&quot;: &quot;ﾁﾖﾀﾞｸ&quot;,
+      &quot;kana3&quot;: &quot;ﾁﾖﾀﾞ&quot;,
+      &quot;prefcode&quot;: &quot;13&quot;,
+      &quot;zipcode&quot;: &quot;1000001&quot;
+    }
+  ],
+  &quot;status&quot;: 200
+}</code></pre></div>
+<p>ブラウザでURLを開くことも、Web APIへのリクエストの一種です。プログラムからも、同じようにリクエストを送ってレスポンスを受け取れます。</p>
+<h3 id="リクエストとレスポンス">リクエストとレスポンス</h3>
+<div class="table-wrap"><table><thead><tr><th>用語</th><th>中身</th></tr></thead><tbody><tr><td>URL</td><td>送り先。<code>https://サーバー名/パス?クエリ文字列</code> の形</td></tr><tr><td>メソッド</td><td>何をしてほしいか（下の表）</td></tr><tr><td>ヘッダー</td><td>付け加える情報（ログインのトークン、送るデータの形式 など）</td></tr><tr><td>ボディ</td><td>送る／返ってくるデータの本体（多くはJSON）</td></tr><tr><td>ステータスコード</td><td>レスポンスに付いてくる、結果を表す3桁の数字</td></tr></tbody></table></div>
+<div class="table-wrap"><table><thead><tr><th>メソッド</th><th>意味</th><th>例</th></tr></thead><tbody><tr><td>GET</td><td>データを取得する</td><td>商品の一覧を取得する</td></tr><tr><td>POST</td><td>データを新しく送る（追加する）</td><td>商品を追加する、ログインする</td></tr><tr><td>PUT</td><td>データを更新する</td><td>商品の価格を変える</td></tr><tr><td>DELETE</td><td>データを削除する</td><td>商品を削除する</td></tr></tbody></table></div>
+<div class="table-wrap"><table><thead><tr><th>ステータスコード</th><th>意味</th></tr></thead><tbody><tr><td>200 OK</td><td>成功</td></tr><tr><td>201 Created</td><td>成功（新しく作成した）</td></tr><tr><td>400 Bad Request</td><td>リクエストの内容が正しくない</td></tr><tr><td>401 Unauthorized</td><td>ログインしていない、トークンが正しくない</td></tr><tr><td>404 Not Found</td><td>指定したものが見つからない</td></tr><tr><td>500 Internal Server Error</td><td>サーバー側でエラーが起きた</td></tr></tbody></table></div>
+<p>200番台は成功、400番台は「送った側（自分）の問題」、500番台は「サーバー側の問題」と覚えておきましょう。</p>
+<h3 id="json-の形">JSON の形</h3>
+<p><strong>JSON</strong>は、データを文字で表すための書き方です。Web APIのデータのやり取りでは、ほとんどがJSONです。</p>
+<div class="table-wrap"><table><thead><tr><th>書き方</th><th>意味</th><th>C#でいうと</th></tr></thead><tbody><tr><td><code>{ &quot;名前&quot;: 値, … }</code></td><td>オブジェクト（名前と値の組の集まり）</td><td>クラスやレコード型のインスタンス</td></tr><tr><td><code>[ 値, 値, … ]</code></td><td>配列</td><td><code>List&lt;T&gt;</code></td></tr><tr><td><code>&quot;文字&quot;</code></td><td>文字列</td><td><code>string</code></td></tr><tr><td><code>123</code>、<code>1.5</code></td><td>数値</td><td><code>int</code>、<code>decimal</code> など</td></tr><tr><td><code>true</code>／<code>false</code></td><td>真偽値</td><td><code>bool</code></td></tr><tr><td><code>null</code></td><td>値がない</td><td>null</td></tr></tbody></table></div>
+<p>上の郵便番号の例は、「<code>message</code>・<code>results</code>・<code>status</code> を持つオブジェクト」で、<code>results</code> は「住所のオブジェクトの配列」になっています。この形をC#のレコード型で表すと、5-4で見るようにJSONをそのまま受け取れます。</p>
+<h2 id="5-2-async-と-await">5-2 async と await</h2>
+<h3 id="なぜ-非同期-が必要なのか">なぜ「非同期」が必要なのか</h3>
+<p>インターネットの通信は、相手から返事が来るまでに時間がかかります。その間、プログラムがじっと止まって待っていると、画面のあるアプリ（第7部）では、ボタンを押しても反応しない「固まった」状態になってしまいます。</p>
+<p><strong>非同期処理</strong>は、「時間のかかる処理を頼んだら、終わるのを待っている間、ほかのことができるようにする」仕組みです。飲食店で注文した後、料理ができるまで席で待っていられるのに似ています。C#では、<code>async</code> と <code>await</code> で書きます。</p>
+<h3 id="async-と-await-の書き方">async と await の書き方</h3>
+<div class="code"><div class="code-bar"><span>C#</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-csharp">/// &lt;summary&gt;時間のかかる処理（ここでは2秒待つだけ）をして、結果を返す&lt;/summary&gt;
+static async Task&lt;string&gt; GetMessageAsync()
+{
+    await Task.Delay(2000);   // 2000ミリ秒（2秒）待つ。待っている間、プログラムはほかのことができる
+    return &quot;お待たせしました&quot;;
+}</code></pre></div>
+<div class="code"><div class="code-bar"><span>C#</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-csharp">static async Task Main(string[] args)
+{
+    Console.WriteLine(&quot;処理を頼みます&quot;);
+    string message = await GetMessageAsync();  // 終わるまで待って、結果を受け取る
+    Console.WriteLine(message);
+}</code></pre></div>
+<div class="table-wrap"><table><thead><tr><th>部分</th><th>意味</th></tr></thead><tbody><tr><td><code>async</code></td><td>このメソッドの中で <code>await</code> を使う、という印</td></tr><tr><td><code>Task</code></td><td>「いつか終わる処理」を表す型。戻り値がないメソッドの戻り値の型にする</td></tr><tr><td><code>Task&lt;string&gt;</code></td><td>「いつか終わって、<code>string</code> を返す処理」。戻り値があるメソッドは <code>Task&lt;戻り値の型&gt;</code> にする</td></tr><tr><td><code>await</code></td><td>処理が終わるのを待って、結果を受け取る</td></tr></tbody></table></div>
+<p><code>Main</code> メソッドも <code>static async Task Main(string[] args)</code> と書くと、中で <code>await</code> を使えるようになります。</p>
+<div class="alert alert-important"><div class="alert-title">重要</div><p>非同期のメソッドには、次の決まりがあります。</p>
+<ul><li><code>await</code> は、<code>async</code> を付けたメソッドの中でしか使えません。</li><li>戻り値の型は <code>Task</code> か <code>Task&lt;T&gt;</code> にします（<code>void</code> にしてよいのは、第7部で学ぶ画面のイベント処理だけです）。</li><li>メソッド名の最後に <code>Async</code> を付けるのが決まりです（例：<code>GetMessageAsync</code>）。</li></ul></div>
+<div class="alert alert-caution"><div class="alert-title">つまずきポイント</div><p><code>await</code> を付け忘れると、処理が終わるのを待たずに次の行へ進んでしまい、結果が受け取れません。<code>Async</code> で終わるメソッドを呼ぶときは、<code>await</code> を付けるのが基本と覚えておきましょう。Visual Studioも、付け忘れを警告で教えてくれます。</p></div>
+<h2 id="5-3-httpclient-で-get-する">5-3 HttpClient で GET する</h2>
+<h3 id="httpclient-を用意する">HttpClient を用意する</h3>
+<p>Web APIを呼び出すには、<code>HttpClient</code> クラスを使います。<code>HttpClient</code> は、<strong>アプリ全体で1つを作って使い回す</strong>のが決まりです。<code>Program</code> クラスに、<code>static readonly</code> なフィールドとして1つだけ作っておきます。</p>
+<div class="code"><div class="code-bar"><span>C#</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-csharp">internal class Program
+{
+    // HttpClient はアプリ全体で1つを作って使い回す
+    private static readonly HttpClient Http = new HttpClient();
+
+    // （Main などのメソッドが続く）
+}</code></pre></div>
+<div class="alert alert-caution"><div class="alert-title">つまずきポイント</div><p>通信するたびに <code>new HttpClient()</code> で作り直すと、使い終わった後も通信の「つなぎ口」がしばらく残り続けます。たくさん通信するプログラムでは、つなぎ口を使い切って通信できなくなることがあります。</p></div>
+<h3 id="json-を文字列で受け取る">JSON を文字列で受け取る</h3>
+<p>まずは、レスポンスのJSONを、そのまま文字列として受け取ってみます。</p>
+<div class="code"><div class="code-bar"><span>C#</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-csharp">static async Task GetZipCodeAsTextAsync()
+{
+    string url = &quot;https://zipcloud.ibsnet.co.jp/api/search?zipcode=1000001&quot;;
+    string json = await Http.GetStringAsync(url);
+    Console.WriteLine(json);
+}</code></pre></div>
+<p><code>GetStringAsync</code> は、指定したURLにGETのリクエストを送り、レスポンスのボディを文字列で返してくれます。ブラウザで見たのと同じJSONが表示されれば成功です。</p>
+<p>ただ、文字列のままでは「住所の都道府県だけを取り出す」といったことが大変です。次の節で、JSONをC#のデータに変換します。</p>
+<h2 id="5-4-json-をレコード型で受け取る">5-4 JSON をレコード型で受け取る</h2>
+<h3 id="json-の形に合わせて型を作る">JSON の形に合わせて型を作る</h3>
+<p>JSONをC#のデータとして受け取るには、JSONと同じ形の型を用意します。プロジェクトに <code>Models.cs</code> というファイルを作り、この部で使う型をまとめて書いていきます。</p>
+<p>まずは、第3部で学んだクラスで書いてみます。</p>
+<div class="code"><div class="code-bar"><span>C#</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-csharp">namespace Chapter05
+{
+    /// &lt;summary&gt;zipcloud のレスポンス全体&lt;/summary&gt;
+    internal class ZipCloudResponseClass
+    {
+        public int Status { get; set; }
+        public string? Message { get; set; }
+        public List&lt;ZipCloudAddressClass&gt;? Results { get; set; }
+    }
+
+    /// &lt;summary&gt;住所1件&lt;/summary&gt;
+    internal class ZipCloudAddressClass
+    {
+        public string Zipcode { get; set; } = &quot;&quot;;
+        public string Address1 { get; set; } = &quot;&quot;;
+        public string Address2 { get; set; } = &quot;&quot;;
+        public string Address3 { get; set; } = &quot;&quot;;
+    }
+}</code></pre></div>
+<ul><li>JSONの名前（<code>status</code>、<code>results</code> など）と、プロパティ名を同じにします。大文字・小文字の違いは、この後の設定で吸収できます。</li><li>使わない項目（<code>kana1</code> など）は、書かなくてもかまいません。</li><li>見つからないときやエラーのときは <code>message</code> や <code>results</code> が <code>null</code> になるので、<code>?</code> を付けて null を入れられるようにしています。</li></ul>
+<h3 id="jsonserializer-で変換する">JsonSerializer で変換する</h3>
+<p>JSONの文字列から型への変換には、<code>JsonSerializer</code> を使います。ファイルの先頭に <code>using System.Text.Json;</code> を書きます。</p>
+<div class="code"><div class="code-bar"><span>C#</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-csharp">using System.Text.Json;</code></pre></div>
+<div class="code"><div class="code-bar"><span>C#</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-csharp">// JSONの名前の大文字・小文字を区別しないなど、Web API 向けの設定
+private static readonly JsonSerializerOptions JsonOptions = new JsonSerializerOptions(JsonSerializerDefaults.Web);
+
+static async Task GetZipCodeWithClassAsync()
+{
+    string url = &quot;https://zipcloud.ibsnet.co.jp/api/search?zipcode=1000001&quot;;
+    string json = await Http.GetStringAsync(url);
+
+    ZipCloudResponseClass? response = JsonSerializer.Deserialize&lt;ZipCloudResponseClass&gt;(json, JsonOptions);
+    if (response is null || response.Results is null)
+    {
+        Console.WriteLine(&quot;住所が見つかりませんでした&quot;);
+        return;
+    }
+
+    foreach (ZipCloudAddressClass address in response.Results)
+    {
+        Console.WriteLine($&quot;{address.Address1}{address.Address2}{address.Address3}&quot;);
+    }
+}</code></pre></div>
+<p><code>JsonSerializer.Deserialize&lt;型&gt;(JSON文字列, 設定)</code> で、JSONが指定した型のインスタンスに変換されます。変換できなかったときは <code>null</code> が返ることがあるので、null のチェックをしています。</p>
+<div class="table-wrap"><table><thead><tr><th>設定</th><th>意味</th></tr></thead><tbody><tr><td><code>JsonSerializerDefaults.Web</code></td><td>Web API でよく使う設定。JSONの <code>address1</code> と C#の <code>Address1</code> のように、大文字・小文字が違っても対応づけてくれる</td></tr></tbody></table></div>
+<h3 id="レコード型で書き直す">レコード型で書き直す</h3>
+<p>APIから受け取るデータは、受け取った後で書き換えることがほとんどありません。このようなデータには、第3部の3-7で紹介した<strong>レコード型</strong>がぴったりです。同じ型を、レコード型で書き直してみましょう。</p>
+<div class="code"><div class="code-bar"><span>C#</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-csharp">namespace Chapter05
+{
+    /// &lt;summary&gt;zipcloud のレスポンス全体&lt;/summary&gt;
+    internal record ZipCloudResponse(int Status, string? Message, List&lt;ZipCloudAddress&gt;? Results);
+
+    /// &lt;summary&gt;住所1件&lt;/summary&gt;
+    internal record ZipCloudAddress(string Zipcode, string Address1, string Address2, string Address3);
+}</code></pre></div>
+<p>クラスで十数行あったものが、2行で書けました。使い方はクラスのときと同じです。</p>
+<div class="code"><div class="code-bar"><span>C#</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-csharp">static async Task GetZipCodeWithRecordAsync()
+{
+    string url = &quot;https://zipcloud.ibsnet.co.jp/api/search?zipcode=1000001&quot;;
+    string json = await Http.GetStringAsync(url);
+
+    ZipCloudResponse? response = JsonSerializer.Deserialize&lt;ZipCloudResponse&gt;(json, JsonOptions);
+    if (response is null || response.Results is null)
+    {
+        Console.WriteLine(&quot;住所が見つかりませんでした&quot;);
+        return;
+    }
+
+    foreach (ZipCloudAddress address in response.Results)
+    {
+        Console.WriteLine($&quot;{address.Address1}{address.Address2}{address.Address3}&quot;);
+    }
+}</code></pre></div>
+<div class="alert alert-warning"><div class="alert-title">【Framework不可】</div><p>レコード型は C# 9 で追加された書き方です。.NET Framework では、1つ前の「クラスで書く」方法を使います。</p></div>
+<h3 id="getfromjsonasync-で1行にする">GetFromJsonAsync で1行にする</h3>
+<p>「GETして、JSONを型に変換する」という流れはよく使うので、1行で書けるメソッドが用意されています。ファイルの先頭に <code>using System.Net.Http.Json;</code> を書きます。</p>
+<div class="code"><div class="code-bar"><span>C#</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-csharp">using System.Net.Http.Json;</code></pre></div>
+<div class="code"><div class="code-bar"><span>C#</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-csharp">static async Task GetZipCodeShortAsync()
+{
+    string url = &quot;https://zipcloud.ibsnet.co.jp/api/search?zipcode=1000001&quot;;
+    ZipCloudResponse? response = await Http.GetFromJsonAsync&lt;ZipCloudResponse&gt;(url, JsonOptions);
+
+    if (response?.Results is null)
+    {
+        Console.WriteLine(&quot;住所が見つかりませんでした&quot;);
+        return;
+    }
+    Console.WriteLine($&quot;{response.Results[0].Address1}{response.Results[0].Address2}&quot;);
+}</code></pre></div>
+<p><code>response?.Results</code> は、3-7で学んだ <code>?.</code> です。<code>response</code> が null のときは、全体が null になります。</p>
+<div class="alert alert-note"><div class="alert-title">補足</div><p><code>GetFromJsonAsync</code> などの JSON 用のメソッドと <code>JsonSerializer</code> は、.NET 10 には最初から入っています。.NET Framework では、NuGet で <strong>System.Net.Http.Json</strong> パッケージを追加すると使えます（第8部の8-7で行います）。</p></div>
+<h2 id="5-5-クエリ文字列-検索-ページ送り">5-5 クエリ文字列・検索・ページ送り</h2>
+<p>ここからは、練習用のAPI「DummyJSON」の商品データを使います。</p>
+<h3 id="商品の型を用意する">商品の型を用意する</h3>
+<p>DummyJSONの商品一覧のレスポンスは、次の形をしています（一部を省略）。</p>
+<div class="code"><div class="code-bar"><span>JSON</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-json">{
+  &quot;products&quot;: [
+    { &quot;id&quot;: 1, &quot;title&quot;: &quot;Essence Mascara Lash Princess&quot;, &quot;category&quot;: &quot;beauty&quot;, &quot;price&quot;: 9.99, &quot;stock&quot;: 99 }
+  ],
+  &quot;total&quot;: 194,
+  &quot;skip&quot;: 0,
+  &quot;limit&quot;: 30
+}</code></pre></div>
+<p><code>Models.cs</code> に、この形のレコード型を追加します。</p>
+<div class="code"><div class="code-bar"><span>C#</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-csharp">/// &lt;summary&gt;商品&lt;/summary&gt;
+internal record Product(int Id, string Title, string Category, decimal Price, int Stock);
+
+/// &lt;summary&gt;商品一覧の1ページ分&lt;/summary&gt;
+internal record ProductPage(List&lt;Product&gt; Products, int Total, int Skip, int Limit);</code></pre></div>
+<p>DummyJSONのURLは何度も使うので、<code>Program</code> クラスに定数として書いておきます。</p>
+<div class="code"><div class="code-bar"><span>C#</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-csharp">private const string DummyJsonUrl = &quot;https://dummyjson.com/&quot;;</code></pre></div>
+<h3 id="クエリ文字列">クエリ文字列</h3>
+<p>URLの <code>?</code> から後ろの部分を<strong>クエリ文字列</strong>と呼びます。<code>名前=値</code> の組を <code>&amp;</code> でつないで、APIに条件を伝えます。</p>
+<div class="code"><div class="code-bar"><span></span><button type="button" class="copy">コピー</button></div><pre><code class="lang-text">https://dummyjson.com/products?limit=5&amp;skip=10
+                              └ limit=5 と skip=10 の2つの条件</code></pre></div>
+<p>DummyJSONでは、<code>limit</code> が「何件取得するか」、<code>skip</code> が「先頭から何件飛ばすか」です。</p>
+<div class="code"><div class="code-bar"><span>C#</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-csharp">static async Task GetProductsAsync()
+{
+    string url = $&quot;{DummyJsonUrl}products?limit=5&amp;skip=0&quot;;
+    ProductPage? page = await Http.GetFromJsonAsync&lt;ProductPage&gt;(url, JsonOptions);
+    if (page is null)
+    {
+        return;
+    }
+
+    Console.WriteLine($&quot;全{page.Total}件のうち、{page.Products.Count}件を取得しました&quot;);
+    foreach (Product product in page.Products)
+    {
+        Console.WriteLine($&quot;{product.Id}：{product.Title}（{product.Price}ドル）&quot;);
+    }
+}</code></pre></div>
+<h3 id="検索する">検索する</h3>
+<p>キーワード検索は <code>products/search?q=キーワード</code> です。キーワードのように、利用者が入力した文字をURLに入れるときは、必ず <code>Uri.EscapeDataString</code> で<strong>エンコード</strong>（URLに使える文字に変換）します。</p>
+<div class="code"><div class="code-bar"><span>C#</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-csharp">static async Task SearchProductsAsync(string keyword)
+{
+    // 空白や日本語、&amp; などの記号を、URLに使える形に変換する
+    string url = $&quot;{DummyJsonUrl}products/search?q={Uri.EscapeDataString(keyword)}&amp;limit=5&quot;;
+    ProductPage? page = await Http.GetFromJsonAsync&lt;ProductPage&gt;(url, JsonOptions);
+    if (page is null)
+    {
+        return;
+    }
+
+    Console.WriteLine($&quot;「{keyword}」の検索結果：{page.Total}件&quot;);
+    foreach (Product product in page.Products)
+    {
+        Console.WriteLine($&quot;{product.Title}（{product.Price}ドル）&quot;);
+    }
+}</code></pre></div>
+<div class="alert alert-caution"><div class="alert-title">つまずきポイント</div><p>エンコードしないと、キーワードに <code>&amp;</code> や空白が入っていたときに、URLの区切りと区別がつかなくなり、正しく検索できません。たとえば「<code>a&amp;limit=1000</code>」と入力されると、<code>&amp;</code> の後ろが別の条件として扱われてしまいます。</p></div>
+<h3 id="ページ送り">ページ送り</h3>
+<p><code>skip</code> をずらしていくと、データを少しずつ取得できます。大量のデータを持つAPIでは、一度に全部を取得せず、このように<strong>ページ送り</strong>しながら取得するのが一般的です。</p>
+<div class="code"><div class="code-bar"><span>C#</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-csharp">static async Task GetPagesAsync()
+{
+    const int PageSize = 10;
+
+    for (int pageNumber = 1; pageNumber &lt;= 3; pageNumber++)
+    {
+        int skip = (pageNumber - 1) * PageSize;  // 1ページ目は0件、2ページ目は10件飛ばす
+        string url = $&quot;{DummyJsonUrl}products?limit={PageSize}&amp;skip={skip}&quot;;
+        ProductPage? page = await Http.GetFromJsonAsync&lt;ProductPage&gt;(url, JsonOptions);
+        if (page is null)
+        {
+            return;
+        }
+
+        int first = skip + 1;
+        int last = skip + page.Products.Count;
+        Console.WriteLine($&quot;{pageNumber}ページ目：{first}～{last}件目（全{page.Total}件）&quot;);
+    }
+}</code></pre></div>
+<h2 id="5-6-データを送る-post-put-delete">5-6 データを送る（POST・PUT・DELETE）</h2>
+<h3 id="post-でデータを追加する">POST でデータを追加する</h3>
+<p>データを送るときは、<code>PostAsJsonAsync</code> を使います。渡したインスタンスがJSONに変換されて、リクエストのボディとして送られます。<code>Models.cs</code> に、送るデータの型を追加します。</p>
+<div class="code"><div class="code-bar"><span>C#</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-csharp">/// &lt;summary&gt;追加する商品（POST で送る内容）&lt;/summary&gt;
+internal record NewProduct(string Title, string Category, decimal Price, int Stock);</code></pre></div>
+<div class="code"><div class="code-bar"><span>C#</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-csharp">static async Task AddProductAsync()
+{
+    var newProduct = new NewProduct(&quot;ゲルインクボールペン 0.5mm&quot;, &quot;stationery&quot;, 1.20m, 240);
+
+    using HttpResponseMessage response = await Http.PostAsJsonAsync($&quot;{DummyJsonUrl}products/add&quot;, newProduct, JsonOptions);
+    Console.WriteLine($&quot;ステータスコード：{(int)response.StatusCode} {response.StatusCode}&quot;);
+
+    Product? created = await response.Content.ReadFromJsonAsync&lt;Product&gt;(JsonOptions);
+    Console.WriteLine($&quot;追加された商品：ID {created?.Id}、{created?.Title}&quot;);
+}</code></pre></div>
+<div class="table-wrap"><table><thead><tr><th>部分</th><th>意味</th></tr></thead><tbody><tr><td><code>HttpResponseMessage</code></td><td>レスポンス全体（ステータスコード、ヘッダー、ボディ）を表すクラス</td></tr><tr><td><code>response.StatusCode</code></td><td>ステータスコード。<code>(int)</code> を付けると数字（201 など）になる</td></tr><tr><td><code>response.Content.ReadFromJsonAsync&lt;型&gt;()</code></td><td>レスポンスのボディのJSONを、型に変換して受け取る</td></tr><tr><td><code>using HttpResponseMessage response = …;</code></td><td>第4部の <code>using var</code> と同じ。使い終わったら自動で後片付けする</td></tr></tbody></table></div>
+<div class="alert alert-note"><div class="alert-title">補足</div><p>DummyJSONは練習用のAPIなので、追加・更新・削除を送ると「成功した場合の結果」を返してくれますが、<strong>実際にはサーバーに保存されません</strong>。追加した商品のIDで後から取得しようとしても、見つかりません。</p></div>
+<h3 id="put-で更新-delete-で削除">PUT で更新、DELETE で削除</h3>
+<p>更新は <code>PutAsJsonAsync</code>、削除は <code>DeleteAsync</code> を使います。</p>
+<div class="code"><div class="code-bar"><span>C#</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-csharp">/// &lt;summary&gt;更新する内容（PUT で送る内容）&lt;/summary&gt;
+internal record ProductUpdate(decimal Price, int Stock);
+
+/// &lt;summary&gt;削除の結果&lt;/summary&gt;
+internal record DeletedProduct(int Id, string Title, bool IsDeleted, DateTime DeletedOn);</code></pre></div>
+<div class="code"><div class="code-bar"><span>C#</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-csharp">static async Task UpdateAndDeleteAsync()
+{
+    // 更新：ID 1 の商品の価格と在庫を変える
+    var update = new ProductUpdate(12.50m, 30);
+    using HttpResponseMessage putResponse = await Http.PutAsJsonAsync($&quot;{DummyJsonUrl}products/1&quot;, update, JsonOptions);
+    Product? updated = await putResponse.Content.ReadFromJsonAsync&lt;Product&gt;(JsonOptions);
+    Console.WriteLine($&quot;更新後：{updated?.Title} {updated?.Price}ドル（在庫 {updated?.Stock}）&quot;);
+
+    // 削除：ID 1 の商品を削除する
+    using HttpResponseMessage deleteResponse = await Http.DeleteAsync($&quot;{DummyJsonUrl}products/1&quot;);
+    DeletedProduct? deleted = await deleteResponse.Content.ReadFromJsonAsync&lt;DeletedProduct&gt;(JsonOptions);
+    if (deleted is not null &amp;&amp; deleted.IsDeleted)
+    {
+        // deletedOn は UTC の時刻で返ってくるので、日本時間に直して表示する
+        string deletedOn = deleted.DeletedOn.ToLocalTime().ToString(&quot;yyyy/MM/dd HH:mm:ss&quot;);
+        Console.WriteLine($&quot;削除しました：{deleted.Title}（{deletedOn}）&quot;);
+    }
+}</code></pre></div>
+<div class="alert alert-tip"><div class="alert-title">ヒント</div><p><code>deletedOn</code> には <code>&quot;2026-12-02T07:30:00.000Z&quot;</code> のようなUTCの時刻が入っています。第2部の2-8で学んだとおり、画面に出すときは <code>ToLocalTime()</code> で日本時間に直します。</p></div>
+<div class="alert alert-note"><div class="alert-title">補足</div><p><code>is not null</code> は「null ではない」という意味で、<code>!(deleted is null)</code> と同じです。3-7の <code>is null</code> を否定した形です。</p></div>
+<div class="alert alert-warning"><div class="alert-title">【Framework不可】</div><p><code>is not null</code> は C# 9 で追加された書き方です。.NET Framework では、<code>deleted != null</code> または <code>!(deleted is null)</code> と書きます。</p></div>
+<h2 id="5-7-ログインとトークン">5-7 ログインとトークン</h2>
+<h3 id="トークンとは">トークンとは</h3>
+<p>ログインが必要なAPIでは、最初にユーザー名とパスワードを送ってログインすると、<strong>トークン</strong>と呼ばれる長い文字列が返ってきます。それ以降のリクエストでは、パスワードの代わりにこのトークンを付けて送り、「ログイン済みの利用者からのリクエストです」と証明します。遊園地の入口でチケットを見せると、腕にリストバンドを付けてもらえ、それ以降はリストバンドを見せるだけでよいのに似ています。</p>
+<p>トークンは、リクエストの<strong>ヘッダー</strong>に <code>Authorization: Bearer トークン</code> という形で付けるのが一般的です。</p>
+<h3 id="ログインする">ログインする</h3>
+<p><code>Models.cs</code> に、ログインで使う型を追加します。</p>
+<div class="code"><div class="code-bar"><span>C#</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-csharp">/// &lt;summary&gt;ログインのリクエスト&lt;/summary&gt;
+internal record LoginRequest(string Username, string Password, int ExpiresInMins);
+
+/// &lt;summary&gt;ログインのレスポンス（必要な項目だけ）&lt;/summary&gt;
+internal record LoginResponse(int Id, string Username, string FirstName, string LastName, string AccessToken, string RefreshToken);
+
+/// &lt;summary&gt;ログイン中のユーザー&lt;/summary&gt;
+internal record UserInfo(int Id, string Username, string FirstName, string LastName, string Email);</code></pre></div>
+<div class="code"><div class="code-bar"><span>C#</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-csharp">/// &lt;summary&gt;ログインして、トークンを返す。失敗したら null を返す。&lt;/summary&gt;
+static async Task&lt;string?&gt; LoginAsync(string username, string password)
+{
+    var request = new LoginRequest(username, password, 30); // トークンの有効期限は30分
+    using HttpResponseMessage response = await Http.PostAsJsonAsync($&quot;{DummyJsonUrl}auth/login&quot;, request, JsonOptions);
+
+    if (!response.IsSuccessStatusCode)
+    {
+        Console.WriteLine($&quot;ログインに失敗しました（{(int)response.StatusCode}）&quot;);
+        return null;
+    }
+
+    LoginResponse? login = await response.Content.ReadFromJsonAsync&lt;LoginResponse&gt;(JsonOptions);
+    return login?.AccessToken;
+}</code></pre></div>
+<p><code>response.IsSuccessStatusCode</code> は、ステータスコードが200番台（成功）なら <code>true</code> になります。</p>
+<h3 id="トークンを付けてリクエストする">トークンを付けてリクエストする</h3>
+<p>トークンをヘッダーに付けるには、<code>HttpRequestMessage</code> でリクエストを組み立ててから <code>SendAsync</code> で送ります。ファイルの先頭に <code>using System.Net.Http.Headers;</code> を書きます。</p>
+<div class="code"><div class="code-bar"><span>C#</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-csharp">using System.Net.Http.Headers;</code></pre></div>
+<div class="code"><div class="code-bar"><span>C#</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-csharp">/// &lt;summary&gt;トークンを付けて、ログイン中のユーザーを取得する&lt;/summary&gt;
+static async Task&lt;UserInfo?&gt; GetCurrentUserAsync(string token)
+{
+    using var request = new HttpRequestMessage(HttpMethod.Get, $&quot;{DummyJsonUrl}auth/me&quot;);
+    request.Headers.Authorization = new AuthenticationHeaderValue(&quot;Bearer&quot;, token);
+
+    using HttpResponseMessage response = await Http.SendAsync(request);
+    if (!response.IsSuccessStatusCode)
+    {
+        Console.WriteLine($&quot;ユーザー情報を取得できませんでした（{(int)response.StatusCode}）&quot;);
+        return null;
+    }
+    return await response.Content.ReadFromJsonAsync&lt;UserInfo&gt;(JsonOptions);
+}</code></pre></div>
+<div class="code"><div class="code-bar"><span>C#</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-csharp">static async Task LoginSampleAsync()
+{
+    // DummyJSON に用意されている練習用のアカウント
+    string? token = await LoginAsync(&quot;emilys&quot;, &quot;emilyspass&quot;);
+    if (token is null)
+    {
+        return;
+    }
+
+    UserInfo? user = await GetCurrentUserAsync(token);
+    Console.WriteLine($&quot;ログイン中：{user?.FirstName} {user?.LastName}（{user?.Email}）&quot;);
+
+    // わざと間違ったトークンを付けると、失敗する
+    await GetCurrentUserAsync(&quot;wrong-token&quot;);
+}</code></pre></div>
+<div class="alert alert-important"><div class="alert-title">重要</div><p>本物のシステムでは、次のことに注意します。</p>
+<ul><li>パスワードやトークンを、ソースコードに直接書かない（ここでは練習用のアカウントなので書いています）</li><li>トークンを画面やログに表示しない</li><li>トークンには有効期限があるので、切れたら再ログインする（第2部の2-8の <code>TimeSpan</code> で残り時間を計算できます）</li></ul></div>
+<div class="alert alert-note"><div class="alert-title">補足</div><p>トークンを <code>Http.DefaultRequestHeaders</code> に設定すると、すべてのリクエストに自動で付けることもできます。ただし、<code>HttpClient</code> はアプリ全体で使い回しているので、ログインが不要な別のAPIへのリクエストにまでトークンが付いてしまいます。この教材では、必要なリクエストにだけ付ける書き方にしています。</p></div>
+<h2 id="5-8-エラー処理とタイムアウト">5-8 エラー処理とタイムアウト</h2>
+<h3 id="通信で起きるエラー">通信で起きるエラー</h3>
+<p>通信は、自分のプログラムが正しくても、相手のサーバーやネットワークの状況で失敗することがあります。業務のプログラムでは、<strong>失敗することを前提に</strong>書きます。</p>
+<div class="table-wrap"><table><thead><tr><th>起きること</th><th>例外</th><th>主な原因</th></tr></thead><tbody><tr><td>通信できない</td><td><code>HttpRequestException</code></td><td>ネットにつながっていない、サーバー名の間違い、サーバーが止まっている</td></tr><tr><td>成功以外のステータスコード</td><td><code>HttpRequestException</code>（<code>EnsureSuccessStatusCode()</code> を呼んだとき、<code>GetFromJsonAsync</code> などを使ったとき）</td><td>404（見つからない）、500（サーバーのエラー）など</td></tr><tr><td>時間内に返事がない</td><td><code>TaskCanceledException</code></td><td>サーバーが混んでいる、通信が遅い</td></tr><tr><td>JSONの形が違う</td><td><code>JsonException</code></td><td>APIの仕様が変わった、エラーのときに別の形のJSONが返ってきた</td></tr></tbody></table></div>
+<h3 id="成功以外のステータスコードを例外にする">成功以外のステータスコードを例外にする</h3>
+<p><code>response.EnsureSuccessStatusCode()</code> を呼ぶと、ステータスコードが成功でないときに <code>HttpRequestException</code> が起きます。<code>GetFromJsonAsync</code> や <code>GetStringAsync</code> は、中でこれを呼んでいるので、成功以外のときは自動で例外になります。</p>
+<div class="code"><div class="code-bar"><span>C#</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-csharp">static async Task NotFoundSampleAsync()
+{
+    try
+    {
+        // 存在しない ID を指定する
+        Product? product = await Http.GetFromJsonAsync&lt;Product&gt;($&quot;{DummyJsonUrl}products/99999&quot;, JsonOptions);
+        Console.WriteLine(product?.Title);
+    }
+    catch (HttpRequestException ex)
+    {
+        // ex.StatusCode に、ステータスコードが入っている（通信自体ができなかったときは null）
+        Console.WriteLine($&quot;取得できませんでした（{(int?)ex.StatusCode}）：{ex.Message}&quot;);
+    }
+}</code></pre></div>
+<div class="alert alert-note"><div class="alert-title">補足</div><p><code>int?</code> は、第3部の3-7で見た「値がないことを表せる <code>int</code>」です。<code>ex.StatusCode</code> は、通信自体ができなかったときには値がない（null）ので、<code>(int?)</code> で変換しています。</p></div>
+<h3 id="タイムアウト">タイムアウト</h3>
+<p><code>HttpClient</code> は、既定では100秒まで返事を待ちます。業務のアプリでは、もっと短い時間で諦めて、利用者にメッセージを出す方が親切です。待つ時間は <code>Timeout</code> プロパティで決められます。</p>
+<p>DummyJSONには、<code>delay</code> というクエリ文字列で、わざと返事を遅らせる機能があります（0〜5000ミリ秒）。これを使って、タイムアウトを試してみましょう。</p>
+<div class="code"><div class="code-bar"><span>C#</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-csharp">// タイムアウトを試すための HttpClient（2秒で諦める）
+private static readonly HttpClient ShortTimeoutHttp = new HttpClient { Timeout = TimeSpan.FromSeconds(2) };
+
+static async Task TimeoutSampleAsync()
+{
+    try
+    {
+        // 3秒遅れて返事が来るようにする
+        string json = await ShortTimeoutHttp.GetStringAsync($&quot;{DummyJsonUrl}products/1?delay=3000&quot;);
+        Console.WriteLine(&quot;取得できました&quot;);
+    }
+    catch (TaskCanceledException)
+    {
+        Console.WriteLine(&quot;通信がタイムアウトしました。時間をおいて、もう一度お試しください。&quot;);
+    }
+}</code></pre></div>
+<div class="alert alert-note"><div class="alert-title">補足</div><p><code>HttpClient</code> の設定（<code>Timeout</code> など）は、最初の通信の前にしか変えられません。そのため、ここではタイムアウトを試すための <code>HttpClient</code> を、もう1つ別に作っています。</p></div>
+<h3 id="エラー処理をまとめる">エラー処理をまとめる</h3>
+<p>実際のプログラムでは、通信する処理を1つのメソッドにまとめ、起こりうる例外をそこで受け止めます。</p>
+<div class="code"><div class="code-bar"><span>C#</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-csharp">/// &lt;summary&gt;商品を1件取得する。失敗したときはメッセージを表示して null を返す。&lt;/summary&gt;
+static async Task&lt;Product?&gt; GetProductSafelyAsync(int id)
+{
+    try
+    {
+        return await Http.GetFromJsonAsync&lt;Product&gt;($&quot;{DummyJsonUrl}products/{id}&quot;, JsonOptions);
+    }
+    catch (HttpRequestException ex) when (ex.StatusCode == HttpStatusCode.NotFound)
+    {
+        Console.WriteLine($&quot;ID {id} の商品は見つかりませんでした。&quot;);
+    }
+    catch (HttpRequestException ex)
+    {
+        Console.WriteLine($&quot;通信エラーが発生しました：{ex.Message}&quot;);
+    }
+    catch (TaskCanceledException)
+    {
+        Console.WriteLine(&quot;通信がタイムアウトしました。&quot;);
+    }
+    catch (JsonException)
+    {
+        Console.WriteLine(&quot;受け取ったデータの形が想定と違います。&quot;);
+    }
+    catch (Exception ex)
+    {
+        // ここまでのどれにも当てはまらない、想定外の例外
+        Console.WriteLine(&quot;想定外のエラーが発生しました。お手数ですが、管理者に連絡してください。&quot;);
+        WriteErrorLog(ex);
+    }
+    return null;
+}</code></pre></div>
+<p><code>catch (例外 ex) when (条件)</code> と書くと、<strong>条件に合うときだけ</strong>その <code>catch</code> で受け止めます。ここでは、404（見つからない）だけを特別扱いしています。<code>HttpStatusCode</code> を使うには、ファイルの先頭に <code>using System.Net;</code> を書きます。</p>
+<div class="alert alert-important"><div class="alert-title">重要</div><p>エラーのメッセージは、利用者が<strong>次に何をすればよいか</strong>分かるように書きましょう。「エラーが発生しました」だけでは、時間をおけばよいのか、入力を直せばよいのか分かりません。</p></div>
+<h3 id="想定外の例外も受け止める">想定外の例外も受け止める</h3>
+<p>どれだけ気をつけても、プログラムの誤りや予想していなかった状況で、上の4種類以外の例外が起きることがあります。例外がどこにも受け止められないと、<strong>アプリはその場で終了</strong>してしまい、入力中のデータも失われます。</p>
+<p>そこで、最後に <code>catch (Exception ex)</code> を置いています。第3部の3-5で学んだ継承と同じで、すべての例外は <code>Exception</code> クラスを継承しています。そのため <code>catch (Exception ex)</code> は、<strong>どの種類の例外でも</strong>受け止められます。</p>
+<p><code>catch</code> は、上から順に「当てはまるか」を調べ、最初に当てはまった1つだけが実行されます。そのため、細かい種類の <code>catch</code> を先に、<code>catch (Exception ex)</code> を<strong>一番最後</strong>に書きます。</p>
+<div class="alert alert-caution"><div class="alert-title">つまずきポイント</div><p><code>catch (Exception ex)</code> を一番上に書くと、その下の <code>catch</code> には決して届かないため、「前の catch 句で既にこの型またはスーパー型の例外がすべてキャッチされています」というエラーになり、ビルドできません。</p></div>
+<p>想定外の例外は、利用者には分かりやすいメッセージを出し、<strong>詳しい内容はログファイルに残します</strong>。後で原因を調べられるようにするためです。</p>
+<div class="code"><div class="code-bar"><span>C#</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-csharp">/// &lt;summary&gt;例外の詳しい内容を、ログファイル（error.log）に追記する&lt;/summary&gt;
+static void WriteErrorLog(Exception ex)
+{
+    // {ex} と書くと ex.ToString() の結果が入る。例外の種類・メッセージに加えて、どこで起きたか（スタックトレース）も含まれる
+    string log = $&quot;{DateTime.Now:yyyy/MM/dd HH:mm:ss} {ex}\n&quot;;
+    File.AppendAllText(&quot;error.log&quot;, log);
+}</code></pre></div>
+<p>ログファイルは、第4部の4-3で見たとおり、実行しているプログラムと同じフォルダ（<code>bin\Debug\net10.0</code>）にできます。</p>
+<div class="alert alert-tip"><div class="alert-title">ヒント</div><p>想定外の例外を、わざと起こして確かめてみましょう。<code>GetProductSafelyAsync</code> の <code>try</code> の中の先頭に、次の1行を足して実行します。メッセージが表示され、アプリが終了せずにメニューに戻り、<code>error.log</code> に詳しい内容が書かれていれば成功です。確かめたら、この行は消しておきましょう。</p>
+<div class="code"><div class="code-bar"><span>C#</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-csharp">throw new InvalidOperationException(&quot;テスト用の想定外のエラー&quot;);</code></pre></div></div>
+<h3 id="アプリ全体の-最後の砦">アプリ全体の「最後の砦」</h3>
+<p>メソッドごとに <code>catch (Exception ex)</code> を書いても、書き忘れた場所で例外が起きればアプリは終了します。そこで、<strong>利用者の操作を受け付ける一番外側</strong>にも、<code>try</code>～<code>catch (Exception ex)</code> を置きます。この部の完成形では、<code>Main</code> のメニューの繰り返しの中に置いています。</p>
+<div class="code"><div class="code-bar"><span>C#</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-csharp">while (true)
+{
+    // （メニューを表示して、番号を受け取る部分は省略）
+
+    try
+    {
+        switch (choice)
+        {
+            // （各メニューの処理）
+        }
+    }
+    catch (Exception ex)
+    {
+        // どのメニューで想定外の例外が起きても、アプリを終了させずにメニューに戻る
+        Console.WriteLine(&quot;想定外のエラーが発生しました。メニューに戻ります。&quot;);
+        WriteErrorLog(ex);
+    }
+}</code></pre></div>
+<div class="alert alert-important"><div class="alert-title">重要</div><p><code>catch (Exception ex)</code> は便利ですが、使い方を誤ると<strong>誤りを隠してしまいます</strong>。次の点を守りましょう。</p>
+<ul><li>何もしない <code>catch</code> は書かない。少なくとも、利用者へのメッセージとログを残す</li><li>置く場所は、利用者の操作を受け付ける一番外側（メニューの繰り返し、画面のボタンの処理など）と、「1件失敗しても残りは続けたい」まとめての処理に絞る。すべてのメソッドに書く必要はない</li><li>ログに残った想定外の例外（<code>NullReferenceException</code> など）は、「受け止めたから終わり」ではなく、<strong>原因を探してプログラムを直す</strong></li></ul></div>
+<h2 id="5-9-同期と非同期の境界">5-9 同期と非同期の境界</h2>
+<h3 id="非同期は呼び出し元へ広がる">非同期は呼び出し元へ広がる</h3>
+<p><code>await</code> を使うメソッドには <code>async</code> を付け、戻り値を <code>Task</code> にする必要がありました。すると、そのメソッドを呼ぶ側も <code>await</code> で待つために <code>async</code> が必要になり、さらにその呼び出し元も……と、<code>async</code> が呼び出し元へどんどん広がっていきます。これを「<strong>非同期の伝染</strong>」と呼ぶことがあります。</p>
+<div class="code"><div class="code-bar"><span>C#</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-csharp">static async Task Main(string[] args)                      // ③ Main も async に
+{
+    await ShowProductAsync(1);
+}
+
+static async Task ShowProductAsync(int id)                 // ② 呼ぶ側も async に
+{
+    Product? product = await GetProductSafelyAsync(id);
+    Console.WriteLine(product?.Title);
+}
+
+static async Task&lt;Product?&gt; GetProductSafelyAsync(int id)  // ① 通信するので async
+{
+    // （5-8 と同じ）
+}</code></pre></div>
+<p>これは悪いことではありません。<strong>基本は「最後まで async にする」</strong>です。この部のサンプルも、<code>Main</code> まで <code>async</code> にして、すべて <code>await</code> で待っています。</p>
+<h3 id="async-にできない場所">async にできない場所</h3>
+<p>ところが、実際の業務では、次のように <code>async</code> にできない（しにくい）場所から非同期のメソッドを呼びたくなることがあります。この「同期の世界」と「非同期の世界」の境目を、<strong>同期と非同期の境界</strong>と呼ぶことにします。</p>
+<div class="table-wrap"><table><thead><tr><th>場所</th><th>async にできない理由</th></tr></thead><tbody><tr><td>コンストラクター</td><td><code>async</code> を付けられない</td></tr><tr><td>プロパティの <code>get</code>／<code>set</code></td><td><code>async</code> を付けられない</td></tr><tr><td>既にある同期のインターフェースを実装するメソッド</td><td>戻り値の型をインターフェースに合わせる必要がある。インターフェースを変えると、使っている側をすべて直すことになる</td></tr><tr><td>古くからある大きなプログラムの一部</td><td>呼び出し元をすべて <code>async</code> に書き換える作業が大きすぎる</td></tr></tbody></table></div>
+<h3 id="getawaiter-getresult-で待つ">GetAwaiter().GetResult() で待つ</h3>
+<p>境界では、<code>Task</code> の <strong><code>GetAwaiter().GetResult()</code></strong> を呼ぶと、<code>await</code> を使わずに、処理が終わるまで<strong>その場で止まって</strong>待ち、結果を受け取れます。</p>
+<p>例として、「既にあって変えられない、同期のインターフェース」を、zipcloud を使って実装してみます。インターフェースは、第3部の3-6で学びました。</p>
+<p>プロジェクトに <code>AddressFinder.cs</code> というファイルを作り、次のように書きます。ファイルの先頭には <code>using System.Net.Http.Json;</code> と <code>using System.Text.Json;</code> を書きます。</p>
+<div class="code"><div class="code-bar"><span>C#</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-csharp">/// &lt;summary&gt;郵便番号から住所を探す（既にあるプログラムで決まっていて、変えられないとする）&lt;/summary&gt;
+internal interface IAddressFinder
+{
+    string? FindAddress(string zipCode);
+}
+
+/// &lt;summary&gt;zipcloud を使って住所を探す&lt;/summary&gt;
+internal class ZipCloudAddressFinder : IAddressFinder
+{
+    private readonly HttpClient _http;
+    private readonly JsonSerializerOptions _options;
+
+    public ZipCloudAddressFinder(HttpClient http, JsonSerializerOptions options)
+    {
+        _http = http;
+        _options = options;
+    }
+
+    public string? FindAddress(string zipCode)
+    {
+        string url = $&quot;https://zipcloud.ibsnet.co.jp/api/search?zipcode={zipCode}&quot;;
+
+        // これまでどおり await で待とうとすると、次の行はビルドエラーになる
+        // （「&#x27;await&#x27; 演算子は、非同期メソッド内でのみ使用できます」というエラー）。
+        // エラーを消すには FindAddress に async を付け、戻り値を Task&lt;string?&gt; に変える必要があるが、
+        // そうするとインターフェースの string? FindAddress(string zipCode) と合わなくなり、別のエラーになる
+        // ZipCloudResponse? response = await _http.GetFromJsonAsync&lt;ZipCloudResponse&gt;(url, _options);
+
+        // ここが同期と非同期の境界。通信が終わるまで、この行で止まって待つ
+        ZipCloudResponse? response = _http.GetFromJsonAsync&lt;ZipCloudResponse&gt;(url, _options).GetAwaiter().GetResult();
+
+        if (response is null || response.Results is null || response.Results.Count == 0)
+        {
+            return null;
+        }
+        ZipCloudAddress address = response.Results[0];
+        return address.Address1 + address.Address2 + address.Address3;
+    }
+}</code></pre></div>
+<p>コメントにした行は、これまでどおり <code>await</code> で待とうとした書き方です。<code>FindAddress</code> には <code>async</code> が付いていないので、<code>await</code> を使うとビルドエラーになります。かといって <code>async</code> を付けて戻り値を <code>Task&lt;string?&gt;</code> に変えると、今度はインターフェースで決まっている <code>string? FindAddress(string zipCode)</code> と形が合わなくなります。この「<code>async</code> にしたくてもできない」場所が、同期と非同期の境界です。</p>
+<div class="alert alert-tip"><div class="alert-title">ヒント</div><p>実際にエラーになることを確かめてみましょう。コメントにした <code>await</code> の行の <code>//</code> を外し、代わりにその下の <code>GetAwaiter().GetResult()</code> の行の先頭に <code>//</code> を付けてビルドします（両方を有効にすると、<code>response</code> という変数が2つになり、別のエラーも出ます）。確かめたら、元に戻しておきます。</p></div>
+<p>使う側は、普通の同期のメソッドとして呼べます。</p>
+<div class="code"><div class="code-bar"><span>C#</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-csharp">static void SyncBoundarySample()
+{
+    IAddressFinder finder = new ZipCloudAddressFinder(Http, JsonOptions);
+    string? address = finder.FindAddress(&quot;1000001&quot;);
+    Console.WriteLine(address ?? &quot;住所が見つかりませんでした&quot;);
+}</code></pre></div>
+<h3 id="result-や-wait-ではなく-getawaiter-getresult-を使う">.Result や .Wait() ではなく GetAwaiter().GetResult() を使う</h3>
+<p>同じように「その場で止まって待つ」書き方に、<code>.Result</code>（結果を受け取る）や <code>.Wait()</code>（終わるまで待つ）もあります。違いは、<strong>失敗したときの例外の形</strong>です。</p>
+<div class="code"><div class="code-bar"><span>C#</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-csharp">static void ResultAndGetResultSample()
+{
+    string url = $&quot;{DummyJsonUrl}products/99999&quot;;   // 存在しない ID（404 になる）
+
+    try
+    {
+        Product? product = Http.GetFromJsonAsync&lt;Product&gt;(url, JsonOptions).Result;
+        Console.WriteLine(product?.Title);
+    }
+    catch (AggregateException ex)
+    {
+        // .Result では、本当の例外が AggregateException に包まれて届く
+        Console.WriteLine($&quot;.Result：{ex.GetType().Name}（中身は {ex.InnerException?.GetType().Name}）&quot;);
+    }
+
+    try
+    {
+        Product? product = Http.GetFromJsonAsync&lt;Product&gt;(url, JsonOptions).GetAwaiter().GetResult();
+        Console.WriteLine(product?.Title);
+    }
+    catch (HttpRequestException ex)
+    {
+        // GetAwaiter().GetResult() では、本当の例外がそのまま届く
+        Console.WriteLine($&quot;GetAwaiter().GetResult()：{ex.GetType().Name}&quot;);
+    }
+}</code></pre></div>
+<p>実行結果</p>
+<div class="code"><div class="code-bar"><span></span><button type="button" class="copy">コピー</button></div><pre><code class="lang-text">.Result：AggregateException（中身は HttpRequestException）
+GetAwaiter().GetResult()：HttpRequestException</code></pre></div>
+<p><code>.Result</code> を使うと、5-8 で書いた <code>catch (HttpRequestException ex)</code> で受け止められなくなります。境界で待つときは、<strong><code>GetAwaiter().GetResult()</code> を使う</strong>と覚えておきましょう。</p>
+<h3 id="画面のアプリでは固まる-止まる">画面のアプリでは固まる・止まる</h3>
+<p>ここまでのサンプルはコンソールアプリなので、問題なく動きます。しかし、<strong>画面のあるアプリ（第7部で学ぶWPFなど）で同じことをすると、アプリが固まったまま二度と動かなくなる</strong>ことがあります。これを<strong>デッドロック</strong>と呼びます。</p>
+<p>画面のアプリでは、ボタンのクリックや画面の書き換えを、<strong>1人の担当者</strong>（UIスレッドと呼びます）がすべて受け持っています。そして <code>await</code> の続きの処理は、既定では「<code>await</code> を始めた担当者」のところに戻って実行されます。</p>
+<ol><li>担当者がボタンの処理の中で <code>GetAwaiter().GetResult()</code> を呼び、「通信が終わるまで、ここで立って待つ」</li><li>通信が終わり、呼ばれた側の非同期のメソッドは、<code>await</code> の続きを担当者に頼もうとする</li><li>ところが担当者は 1. で立ち止まって待っているので、続きを引き受けられない</li><li>担当者は「続きが終わるのを待ち」、続きは「担当者が空くのを待つ」。お互いに待ち続けて、二度と動かない</li></ol>
+<p>飲食店で例えると、「料理ができるまでカウンターの前から動かない」と決めた店員と、「その店員が手を空けないと盛り付けを仕上げられない」料理が、お互いを待ち続けている状態です。</p>
+<p>コンソールアプリには、この「決まった担当者に戻る」仕組みがないので、デッドロックは起きません。<strong>コンソールで動いたからといって、画面のアプリで安全とは限らない</strong>点に注意しましょう。</p>
+<div class="alert alert-caution"><div class="alert-title">つまずきポイント</div><p>デッドロックにならない場合でも、画面のアプリで担当者がその場で止まって待つと、待っている間はボタンも画面の書き換えも受け付けず、アプリが「固まった」状態になります。そもそも、5-2で見た「待っている間、ほかのことができる」という非同期処理の利点がなくなってしまいます。</p></div>
+<h3 id="使ってよい場面-使ってはいけない場面">使ってよい場面・使ってはいけない場面</h3>
+<div class="table-wrap"><table><thead><tr><th>場面</th><th>どうするか</th></tr></thead><tbody><tr><td><code>async</code> のメソッドの中</td><td><strong>使わない</strong>。<code>await</code> で待つ</td></tr><tr><td>画面のアプリのボタンなどのイベント処理</td><td><strong>使わない</strong>。イベント処理を <code>async</code> にして <code>await</code> で待つ（第7部で学びます）</td></tr><tr><td>コンソールアプリやバッチ処理の、<code>async</code> にできない場所</td><td><code>GetAwaiter().GetResult()</code> で待ってよい</td></tr><tr><td>画面のアプリの、どうしても <code>async</code> にできない場所</td><td>最終手段として、下の <code>Task.Run</code> で包む。短い時間で終わる処理だけにする</td></tr><tr><td>どの場面でも</td><td><code>.Result</code> と <code>.Wait()</code> は使わず、<code>GetAwaiter().GetResult()</code> を使う</td></tr></tbody></table></div>
+<p>画面のアプリで、どうしても境界で待つ必要があるときは、<code>Task.Run</code> で包む方法があります。</p>
+<div class="code"><div class="code-bar"><span>C#</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-csharp">// Task.Run で、別の担当者（スレッド）に非同期の処理を頼んでから待つ
+ZipCloudResponse? response = Task.Run(() =&gt; _http.GetFromJsonAsync&lt;ZipCloudResponse&gt;(url, _options)).GetAwaiter().GetResult();</code></pre></div>
+<p><code>Task.Run</code> は、渡したラムダ式（第4部の4-2）を、画面の担当者とは<strong>別の担当者</strong>に実行させます。別の担当者には「決まった担当者に戻る」仕組みがないので、デッドロックは起きません。ただし、待っている間に画面が固まることは変わりません。あくまで最終手段です。</p>
+<div class="alert alert-tip"><div class="alert-title">ヒント</div><p>コンストラクターの中で通信したくなったときは、境界で待つより、<strong>通信の部分を別の <code>async</code> メソッドに分ける</strong>方がよい方法です。オブジェクトを作った後で、<code>await 変数.LoadAsync();</code> のように呼びます。</p></div>
+<div class="alert alert-note"><div class="alert-title">補足</div><p>調べ物をすると、<code>await</code> のたびに <code>.ConfigureAwait(false)</code> を付けて「決まった担当者に戻らない」ようにすれば、デッドロックを防げる、という説明を見かけます。これは主に、いろいろなアプリから使われる部品（ライブラリ）を作る人向けの書き方です。呼び出し先の<strong>すべての</strong> <code>await</code> に付いていないと効果がなく、自分で書いていない部品の中までは確かめられないため、この教材では、境界で待つこと自体をできるだけ減らす方針にしています。</p></div>
+<h2 id="演習問題">演習問題</h2>
+<p>解答例は「サンプルコード/05_非同期処理とAPI通信」フォルダの <code>Chapter05Answers.slnx</code> です。番号を選んで実行できます。</p>
+<h3 id="基本">基本</h3>
+<h4 id="演習1-郵便番号で住所を調べる">演習1 郵便番号で住所を調べる</h4>
+<p>キーボードから郵便番号を入力すると、zipcloudで住所を調べて表示するプログラムを作ってください。</p>
+<ul><li>入力が数字7桁でないときは「郵便番号は数字7桁で入力してください」と表示し、通信はしない</li><li>見つからないとき（<code>results</code> が null）は「住所が見つかりませんでした」と表示する</li><li>1つの郵便番号に複数の住所があるときは、すべて表示する</li></ul>
+<div class="alert alert-tip"><div class="alert-title">ヒント</div><p>「数字7桁か」は、<code>input.Length == 7</code> と、<code>int.TryParse</code> で数値に変換できるかの2つで調べられます。</p></div>
+<h4 id="演習2-商品を検索する">演習2 商品を検索する</h4>
+<p>キーワードを入力すると、DummyJSONで商品を検索し、ヒットした件数と、最初の10件の「商品名（価格）」を表示してください。キーワードが空のときは、通信せずにメッセージを表示します。</p>
+<h4 id="演習3-全商品をページ送りで数える">演習3 全商品をページ送りで数える</h4>
+<p>DummyJSONの商品を、<code>limit=30</code> で1ページずつ取得し、最後のページまで取得したら、取得できた商品の合計件数と、全商品の在庫の合計を表示してください。最初のレスポンスの <code>total</code> を使って、何ページ取得すればよいかを決めます。</p>
+<h3 id="応用">応用</h3>
+<h4 id="演習4-保存されないことを確かめる">演習4 保存されないことを確かめる</h4>
+<p>DummyJSONに商品を1つ追加（POST）し、返ってきたIDを表示してください。続けて、そのIDの商品を取得（GET）しようとすると見つからない（404）ことを、5-8 のエラー処理で受け止めて「ID ◯◯ の商品は見つかりませんでした（練習用APIのため保存されていません）」と表示してください。</p>
+<h4 id="演習5-ログインしてユーザー情報を表示する">演習5 ログインしてユーザー情報を表示する</h4>
+<p>ユーザー名とパスワードをキーボードから入力してログインし、成功したらトークンを使って <code>auth/me</code> からユーザー情報を取得し、「ようこそ、◯◯ ◯◯さん」と表示してください。</p>
+<ul><li>ログインに失敗したときは「ユーザー名またはパスワードが違います」と表示する</li><li>通信は、タイムアウトを10秒にした <code>HttpClient</code> で行い、タイムアウトしたときはメッセージを表示する</li><li>練習用のアカウントは <code>emilys</code> ／ <code>emilyspass</code> です</li></ul>
+<h2 id="セルフチェック">セルフチェック</h2>
+<ul class="tasks"><li><label class="task"><input type="checkbox"> GET・POST・PUT・DELETE の違いと、ステータスコード（200番台・400番台・500番台）の意味を説明できる</label></li><li><label class="task"><input type="checkbox"> JSONのオブジェクト・配列が、C#のどの型にあたるか説明できる</label></li><li><label class="task"><input type="checkbox"> <code>async</code>／<code>await</code>／<code>Task</code> を使って、非同期のメソッドを書ける</label></li><li><label class="task"><input type="checkbox"> <code>HttpClient</code> を使い回す理由を説明できる</label></li><li><label class="task"><input type="checkbox"> JSONの形に合わせてレコード型を作り、<code>GetFromJsonAsync</code> で受け取れる</label></li><li><label class="task"><input type="checkbox"> <code>Uri.EscapeDataString</code> でエンコードしたクエリ文字列を組み立てられる</label></li><li><label class="task"><input type="checkbox"> <code>limit</code> と <code>skip</code> でページ送りができる</label></li><li><label class="task"><input type="checkbox"> <code>PostAsJsonAsync</code> でデータを送り、ステータスコードとレスポンスを確認できる</label></li><li><label class="task"><input type="checkbox"> トークンを <code>Authorization</code> ヘッダーに付けてリクエストできる</label></li><li><label class="task"><input type="checkbox"> 通信のエラー、成功以外のステータスコード、タイムアウトを、それぞれ受け止めて適切なメッセージを出せる</label></li><li><label class="task"><input type="checkbox"> <code>catch (Exception ex)</code> を一番最後に置く理由と、置く場所の考え方を説明できる</label></li><li><label class="task"><input type="checkbox"> 「最後まで async」が基本である理由と、<code>GetAwaiter().GetResult()</code> を使ってよい場面・いけない場面を説明できる</label></li><li><label class="task"><input type="checkbox"> <code>.Result</code> と <code>GetAwaiter().GetResult()</code> の、例外の届き方の違いを説明できる</label></li></ul>
+<div class="pager"><a class="prev" href="04.html">← 第4部 実践的なC#</a><a class="next" href="06.html">第6部 データベースの基礎 →</a></div>
+</main>
+</div>
+<script src="../html/script.js"></script>
+</body>
+</html>

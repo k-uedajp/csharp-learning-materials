@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第6部 データベースの基礎 | C#学習用教材</title>
+<link rel="stylesheet" href="../html/style.css">
+</head>
+<body>
+<header class="top"><a href="../はじめに開く.html">C#学習用教材</a></header>
+<div class="layout">
+<nav class="side">
+<div class="side-title">目次</div>
+<ul class="chapters"><li><a href="00.html">第0部 はじめに</a></li><li><a href="01.html">第1部 環境構築とVisual Studioの基本</a></li><li><a href="02.html">第2部 C#の基本文法</a></li><li><a href="03.html">第3部 オブジェクト指向</a></li><li><a href="04.html">第4部 実践的なC#</a></li><li><a href="05.html">第5部 非同期処理とAPI通信</a></li><li class="current"><a href="06.html">第6部 データベースの基礎</a></li><li><a href="07.html">第7部 WPF入門</a></li><li><a href="08.html">第8部 総合演習</a></li><li><a href="08s.html">総合演習 仕様書：商品管理クライアント</a></li><li><a href="A.html">付録A .NET Framework と .NET 10 の違い</a></li><li><a href="B.html">付録B MVVM の考え方</a></li><li><a href="C.html">付録C Dapper と Entity Framework Core の紹介</a></li><li><a href="D.html">付録D SQL Server への接続</a></li><li><a href="E.html">付録E APIキー・トークンの管理</a></li><li><a href="F.html">付録F よくあるエラー集</a></li><li><a href="G.html">付録G 用語集</a></li></ul>
+<div class="side-title">この章の内容</div><ul class="toc"><li class="lv2"><a href="#この部のゴール">この部のゴール</a></li><li class="lv2"><a href="#6-0-この部で使う準備">6-0 この部で使う準備</a></li><li class="lv2"><a href="#6-1-データベースとsqlの基礎">6-1 データベースとSQLの基礎</a></li><li class="lv2"><a href="#6-2-c-からsqliteにつなぐ">6-2 C#からSQLiteにつなぐ</a></li><li class="lv2"><a href="#6-3-パラメータ化クエリとsqlインジェクション">6-3 パラメータ化クエリとSQLインジェクション</a></li><li class="lv2"><a href="#6-4-データベースの処理をクラスにまとめる">6-4 データベースの処理をクラスにまとめる</a></li><li class="lv2"><a href="#6-5-トランザクション">6-5 トランザクション</a></li><li class="lv2"><a href="#演習問題">演習問題</a></li><li class="lv2"><a href="#セルフチェック">セルフチェック</a></li></ul>
+</nav>
+<main>
+<h1>第6部 データベースの基礎</h1>
+<h2 id="この部のゴール">この部のゴール</h2>
+<ul><li>テーブル・行・列・主キーなど、データベースの基本的な用語を説明できる</li><li>SQLの <code>CREATE TABLE</code>・<code>INSERT</code>・<code>SELECT</code>・<code>UPDATE</code>・<code>DELETE</code> を書ける</li><li>C#からSQLiteに接続し、データの登録・取得・更新・削除ができる</li><li>パラメータ化クエリを使う理由（SQLインジェクション）を説明し、正しく書ける</li><li>読み出した結果をレコード型に詰め替え、データベースの処理をクラスにまとめられる</li><li>トランザクションで、複数の更新を「全部成功」か「全部取り消し」にできる</li></ul>
+<p>目安の時間：6時間</p>
+<div class="alert alert-tip"><div class="alert-title">ヒント</div><p>この部を最後まで進めたときの完成形は、「サンプルコード/06_データベースの基礎」フォルダの <code>Chapter06.slnx</code> です。本文のサンプルを節を選んで実行できます。</p></div>
+<h2 id="6-0-この部で使う準備">6-0 この部で使う準備</h2>
+<h3 id="プロジェクトを作る">プロジェクトを作る</h3>
+<p><code>Chapter06</code> という名前の .NET 10 のコンソールアプリを作ります。</p>
+<h3 id="microsoft-data-sqlite-を追加する">Microsoft.Data.Sqlite を追加する</h3>
+<p>C#からSQLiteを使うためのライブラリ <strong>Microsoft.Data.Sqlite</strong> を、第4部の4-5と同じ手順でNuGetから追加します。</p>
+<ol><li>ソリューションエクスプローラーでプロジェクトを右クリックし、「NuGet パッケージの管理」を選びます。</li><li>「参照」タブで <code>Microsoft.Data.Sqlite</code> を検索します。</li><li>一覧から Microsoft.Data.Sqlite を選び、右側の「バージョン」で <strong>10.0.15</strong> を選んでから、「インストール」を押します。</li><li>「インストール済み」タブに Microsoft.Data.Sqlite（10.0.15）が表示されれば完了です。</li></ol>
+<div class="alert alert-important"><div class="alert-title">重要</div><p>この教材は、作成した時点で .NET 10 向けの最新版である <strong>Microsoft.Data.Sqlite 10.0.15</strong> で動作を確認しています。一覧では、もっと新しい 11.0.0 などが最初から選ばれていることがありますが、11 は .NET 11 に合わせたバージョンです。この教材は .NET 10 を使うので、<strong>必ず 10.0.15 を選んでください</strong>。</p></div>
+<div class="code"><div class="code-bar"><span>XAML</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-xml">&lt;ItemGroup&gt;
+  &lt;PackageReference Include=&quot;Microsoft.Data.Sqlite&quot; Version=&quot;10.0.15&quot; /&gt;
+&lt;/ItemGroup&gt;</code></pre></div>
+<p>Microsoft.Data.Sqlite は、Microsoftが作っているライブラリで、ライセンスはMITです（業務でも無料で使えます）。</p>
+<h2 id="6-1-データベースとsqlの基礎">6-1 データベースとSQLの基礎</h2>
+<h3 id="データベースとは">データベースとは</h3>
+<p><strong>データベース</strong>は、たくさんのデータを整理して保存し、すばやく探したり、更新したりできるようにする仕組みです。第4部ではCSVファイルにデータを保存しましたが、ファイルには次のような弱点があります。</p>
+<div class="table-wrap"><table><thead><tr><th>ファイル（CSVなど）</th><th>データベース</th></tr></thead><tbody><tr><td>1件だけ探すときも、最初から全部読む必要がある</td><td>条件を指定して、必要なデータだけを取り出せる</td></tr><tr><td>1件だけ直すときも、全部書き直す必要がある</td><td>必要な行だけを更新・削除できる</td></tr><tr><td>途中で失敗すると、中途半端な状態で残ることがある</td><td>「全部成功」か「全部取り消し」にできる（6-5のトランザクション）</td></tr><tr><td>複数の人が同時に書き込むと壊れやすい</td><td>同時に使われることを前提に作られている</td></tr></tbody></table></div>
+<p>業務のアプリでは、ほとんどの場合、データをデータベースに保存します。</p>
+<h3 id="テーブル-行-列-主キー">テーブル・行・列・主キー</h3>
+<p>データベースでは、データを<strong>テーブル</strong>という表に入れます。Excelのシートに近いイメージです。</p>
+<p>Products テーブルの例</p>
+<div class="table-wrap"><table><thead><tr><th>Id</th><th>Title</th><th>Category</th><th>Price</th><th>Stock</th></tr></thead><tbody><tr><td>1</td><td>ゲルインクボールペン 0.5mm 黒</td><td>stationery</td><td>1.20</td><td>240</td></tr><tr><td>2</td><td>リングノート B5 罫線</td><td>stationery</td><td>2.40</td><td>95</td></tr><tr><td>3</td><td>蛍光ペン 6色セット</td><td>stationery</td><td>5.60</td><td>0</td></tr></tbody></table></div>
+<div class="table-wrap"><table><thead><tr><th>用語</th><th>意味</th><th>上の例では</th></tr></thead><tbody><tr><td>テーブル</td><td>データを入れる表。データの種類ごとに作る</td><td>Products（商品のテーブル）</td></tr><tr><td>列（カラム）</td><td>データの項目。列ごとに型を決める</td><td>Id、Title、Price など</td></tr><tr><td>行（レコード）</td><td>1件分のデータ</td><td>「ゲルインクボールペン」の行</td></tr><tr><td>主キー</td><td>行を1つに決めるための列。同じ値は入れられない</td><td>Id</td></tr></tbody></table></div>
+<p>主キーは、C#でいえば「IDで商品を1つに決める」ための列です。主キーがあるので、「ID 2 の商品の在庫を変える」といった操作が確実にできます。</p>
+<h3 id="sqlite-とは">SQLite とは</h3>
+<p>この部では、<strong>SQLite</strong>（エスキューライト）というデータベースを使います。</p>
+<ul><li>データベース全体が<strong>1つのファイル</strong>になる。サーバーを用意しなくてよい</li><li>無料で使え、スマートフォンのアプリやデスクトップアプリで広く使われている</li><li>アプリに組み込んで使う、小さな規模のデータ保存に向いている</li></ul>
+<p>会社の基幹システムのように、たくさんの人が同時に使う大きなデータベースでは、SQL Server や Oracle、PostgreSQL などの<strong>サーバー型</strong>のデータベースを使います。SQLは共通の部分が多いので、この部で学ぶ内容は、サーバー型のデータベースでもほぼそのまま役に立ちます（SQL Server への接続は、<a href="D.html">付録D</a>で紹介します）。</p>
+<h3 id="sql-とは">SQL とは</h3>
+<p>データベースへの命令は、<strong>SQL</strong>（エスキューエル）という言語で書きます。よく使う命令は、次の5つです。</p>
+<div class="table-wrap"><table><thead><tr><th>SQL</th><th>意味</th></tr></thead><tbody><tr><td><code>CREATE TABLE</code></td><td>テーブルを作る</td></tr><tr><td><code>INSERT</code></td><td>行を追加する</td></tr><tr><td><code>SELECT</code></td><td>行を取り出す</td></tr><tr><td><code>UPDATE</code></td><td>行を更新する</td></tr><tr><td><code>DELETE</code></td><td>行を削除する</td></tr></tbody></table></div>
+<p>SQLのキーワード（<code>SELECT</code> など）は、大文字でも小文字でも同じ意味です。この教材では、キーワードを大文字で書いて、テーブル名や列名と見分けやすくしています。</p>
+<h3 id="create-table-テーブルを作る">CREATE TABLE：テーブルを作る</h3>
+<div class="code"><div class="code-bar"><span>SQL</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-sql">CREATE TABLE IF NOT EXISTS Products (
+    Id       INTEGER PRIMARY KEY AUTOINCREMENT,
+    Title    TEXT    NOT NULL,
+    Category TEXT    NOT NULL,
+    Price    TEXT    NOT NULL,
+    Stock    INTEGER NOT NULL,
+    Note     TEXT
+)</code></pre></div>
+<div class="table-wrap"><table><thead><tr><th>部分</th><th>意味</th></tr></thead><tbody><tr><td><code>IF NOT EXISTS</code></td><td>テーブルがまだないときだけ作る。既にあれば何もしない</td></tr><tr><td><code>INTEGER</code>、<code>TEXT</code></td><td>列の型。SQLiteでよく使う型は <code>INTEGER</code>（整数）、<code>REAL</code>（小数）、<code>TEXT</code>（文字列）の3つ</td></tr><tr><td><code>PRIMARY KEY</code></td><td>この列を主キーにする</td></tr><tr><td><code>AUTOINCREMENT</code></td><td>行を追加するとき、Id を自動で 1, 2, 3… と振る</td></tr><tr><td><code>NOT NULL</code></td><td>値を必ず入れる。値がない（NULL）行は追加できない</td></tr><tr><td><code>Note TEXT</code></td><td><code>NOT NULL</code> を付けていないので、値がなくてもよい（備考の列）</td></tr></tbody></table></div>
+<p><strong>NULL</strong> は、データベースで「値がない」ことを表します。C#の null と同じ考え方です。</p>
+<div class="alert alert-note"><div class="alert-title">補足</div><p>価格（<code>Price</code>）を <code>REAL</code> ではなく <code>TEXT</code> にしているのは、<code>REAL</code> は <code>double</code> と同じで、<code>1.20</code> のような小数を<strong>ぴったりには</strong>保存できないからです。第2部で、お金の計算には <code>double</code> ではなく <code>decimal</code> を使うと学びました。SQLiteには <code>decimal</code> にあたる型がないので、<code>decimal</code> の値は文字列として保存するのが決まりになっています。Microsoft.Data.Sqlite も、C#の <code>decimal</code> を自動で <code>TEXT</code> として保存します。</p></div>
+<h3 id="insert-行を追加する">INSERT：行を追加する</h3>
+<div class="code"><div class="code-bar"><span>SQL</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-sql">INSERT INTO Products (Title, Category, Price, Stock, Note)
+VALUES (&#x27;リングノート B5 罫線&#x27;, &#x27;stationery&#x27;, &#x27;2.40&#x27;, 95, NULL)</code></pre></div>
+<p><code>Id</code> は <code>AUTOINCREMENT</code> で自動的に振られるので、指定しません。SQLでは、文字列を <code>&#x27;</code>（シングルクォーテーション）で囲みます。C#の <code>&quot;</code> ではないので注意しましょう。</p>
+<h3 id="select-行を取り出す">SELECT：行を取り出す</h3>
+<div class="code"><div class="code-bar"><span>SQL</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-sql">-- すべての列、すべての行（-- から行の終わりまではコメント）
+SELECT * FROM Products
+
+-- 列を指定する
+SELECT Id, Title, Stock FROM Products
+
+-- 条件を付ける（WHERE）
+SELECT Id, Title, Stock FROM Products WHERE Stock = 0
+
+-- 並べ替える（ORDER BY）。DESC を付けると大きい順
+SELECT Id, Title, Stock FROM Products ORDER BY Stock DESC
+
+-- 件数を数える（COUNT）、合計する（SUM）
+SELECT COUNT(*) FROM Products WHERE Category = &#x27;stationery&#x27;
+SELECT SUM(Stock) FROM Products</code></pre></div>
+<p><code>WHERE</code> の条件には、<code>=</code>（等しい）、<code>&lt;&gt;</code>（等しくない）、<code>&lt;</code>、<code>&gt;</code>、<code>&lt;=</code>、<code>&gt;=</code> や、<code>AND</code>（かつ）、<code>OR</code>（または）を使えます。C#の <code>==</code>、<code>!=</code>、<code>&amp;&amp;</code>、<code>||</code> とは書き方が違うので注意しましょう。</p>
+<p>第4部のLINQと見比べると、考え方はよく似ています。</p>
+<div class="table-wrap"><table><thead><tr><th>やりたいこと</th><th>LINQ</th><th>SQL</th></tr></thead><tbody><tr><td>絞り込む</td><td><code>Where(p =&gt; p.Stock == 0)</code></td><td><code>WHERE Stock = 0</code></td></tr><tr><td>並べ替える</td><td><code>OrderByDescending(p =&gt; p.Stock)</code></td><td><code>ORDER BY Stock DESC</code></td></tr><tr><td>数える</td><td><code>Count()</code></td><td><code>COUNT(*)</code></td></tr><tr><td>合計する</td><td><code>Sum(p =&gt; p.Stock)</code></td><td><code>SUM(Stock)</code></td></tr></tbody></table></div>
+<h3 id="update-delete-行を更新-削除する">UPDATE・DELETE：行を更新・削除する</h3>
+<div class="code"><div class="code-bar"><span>SQL</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-sql">-- ID 2 の商品の在庫を 80 にする
+UPDATE Products SET Stock = 80 WHERE Id = 2
+
+-- ID 2 の商品を削除する
+DELETE FROM Products WHERE Id = 2</code></pre></div>
+<div class="alert alert-caution"><div class="alert-title">つまずきポイント</div><p><code>UPDATE</code> や <code>DELETE</code> で <strong><code>WHERE</code> を書き忘れると、テーブルのすべての行が更新・削除されます</strong>。しかも、元には戻せません。<code>UPDATE</code> と <code>DELETE</code> を書くときは、必ず <code>WHERE</code> から考える習慣をつけましょう。</p></div>
+<h2 id="6-2-c-からsqliteにつなぐ">6-2 C#からSQLiteにつなぐ</h2>
+<h3 id="データベースに接続する">データベースに接続する</h3>
+<p>C#からSQLiteを使う流れは、次のとおりです。ファイルの先頭に <code>using Microsoft.Data.Sqlite;</code> を書きます。</p>
+<ol><li><code>SqliteConnection</code> で、データベースのファイルに<strong>接続</strong>する</li><li><code>CreateCommand</code> で<strong>コマンド</strong>を作り、実行したいSQLを <code>CommandText</code> に入れる</li><li>コマンドを<strong>実行</strong>する</li><li>接続を<strong>閉じる</strong></li></ol>
+<p>まず、<code>Program</code> クラスに、接続文字列を入れておく定数を用意します。<strong>接続文字列</strong>は、「どのデータベースに、どうやってつなぐか」を書いた文字列です。SQLiteでは、<code>Data Source=</code> の後にファイル名を書きます。</p>
+<div class="code"><div class="code-bar"><span>C#</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-csharp">// データベースの接続文字列（shop.db というファイルを使う）
+private const string ConnectionString = &quot;Data Source=shop.db&quot;;</code></pre></div>
+<p>ファイル名だけを書いたので、第4部の4-3と同じく、実行ファイルと同じフォルダ（<code>bin\Debug\net10.0</code>）に <code>shop.db</code> ができます。ファイルがないときは、接続したときに自動で作られます。</p>
+<p>テーブルを作るメソッドを書いてみましょう。</p>
+<div class="code"><div class="code-bar"><span>C#</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-csharp">/// &lt;summary&gt;Products テーブルがなければ作る&lt;/summary&gt;
+static void CreateTable()
+{
+    using var connection = new SqliteConnection(ConnectionString);
+    connection.Open();
+
+    using var command = connection.CreateCommand();
+    command.CommandText = &quot;&quot;&quot;
+        CREATE TABLE IF NOT EXISTS Products (
+            Id       INTEGER PRIMARY KEY AUTOINCREMENT,
+            Title    TEXT    NOT NULL,
+            Category TEXT    NOT NULL,
+            Price    TEXT    NOT NULL,
+            Stock    INTEGER NOT NULL,
+            Note     TEXT
+        )
+        &quot;&quot;&quot;;
+    command.ExecuteNonQuery();
+}</code></pre></div>
+<div class="table-wrap"><table><thead><tr><th>部分</th><th>意味</th></tr></thead><tbody><tr><td><code>new SqliteConnection(ConnectionString)</code></td><td>接続を表すインスタンスを作る（この時点ではまだつながっていない）</td></tr><tr><td><code>connection.Open()</code></td><td>データベースに接続する</td></tr><tr><td><code>connection.CreateCommand()</code></td><td>この接続で実行するコマンドを作る</td></tr><tr><td><code>command.CommandText</code></td><td>実行するSQL</td></tr><tr><td><code>command.ExecuteNonQuery()</code></td><td>結果の行を返さないSQL（<code>CREATE</code>、<code>INSERT</code>、<code>UPDATE</code>、<code>DELETE</code>）を実行する。戻り値は、追加・更新・削除された行の数</td></tr></tbody></table></div>
+<h3 id="複数行の文字列">複数行の文字列（"""）</h3>
+<p>SQLは長くなりやすいので、<code>&quot;&quot;&quot;</code> で囲む書き方を使うと、<strong>改行をそのまま含んだ文字列</strong>を書けます。</p>
+<ul><li>最初の <code>&quot;&quot;&quot;</code> の後と、最後の <code>&quot;&quot;&quot;</code> の前で改行します。</li><li>最後の <code>&quot;&quot;&quot;</code> の位置より左にある空白は、文字列に含まれません。そのため、コードに合わせて字下げしても、余分な空白が入りません。</li><li>中に <code>&quot;</code> や <code>&#x27;</code> をそのまま書けます。</li></ul>
+<div class="alert alert-warning"><div class="alert-title">【Framework不可】</div><p><code>&quot;&quot;&quot;</code> で囲む書き方（生文字列リテラル）は C# 11 で追加されました。.NET Framework では、第2部で見た <code>@&quot;…&quot;</code> を使います。<code>@&quot;…&quot;</code> も改行をそのまま含められますが、字下げの空白も文字列に入ります（SQLでは空白があっても問題ありません）。また、中に <code>&quot;</code> を書くときは <code>&quot;&quot;</code> と2つ重ねます。</p></div>
+<h3 id="using-と後片付け">using と後片付け</h3>
+<p>データベースへの接続は、使い終わったら必ず<strong>閉じる</strong>必要があります。閉じ忘れると、ファイルが使われたままになったり、同時に使える接続の数を使い切ってしまったりします。</p>
+<p>第4部の4-5では、<code>using var 変数 = …;</code> と書くと、メソッドの終わりで自動的に後片付けされると学びました。<code>SqliteConnection</code> や <code>SqliteCommand</code> のように、後片付けが必要なクラスは、<strong><code>IDisposable</code></strong> というインターフェースを実装していて、<code>Dispose()</code> という後片付けのメソッドを持っています。<code>using</code> は、この <code>Dispose()</code> を自動で呼ぶための書き方です。</p>
+<p><code>using var connection = …;</code> は、第2部の2-9で学んだ <code>finally</code> を使った、次のコードと同じ意味です。</p>
+<div class="code"><div class="code-bar"><span>C#</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-csharp">SqliteConnection connection = new SqliteConnection(ConnectionString);
+try
+{
+    connection.Open();
+    // （データベースを使う処理）
+}
+finally
+{
+    // 例外が起きても起きなくても、必ず後片付けをする
+    connection.Dispose();
+}</code></pre></div>
+<p><code>using</code> を使うと、途中で例外が起きても、確実に接続が閉じられます。<strong><code>IDisposable</code> を実装したクラスは <code>using</code> で使う</strong>、と覚えておきましょう。どのクラスが <code>IDisposable</code> かは、Visual Studioで型名にマウスポインターを合わせたときの説明や、公式ドキュメントで確認できます。</p>
+<div class="alert alert-warning"><div class="alert-title">【Framework不可】</div><p><code>using var 変数 = …;</code> は C# 8 で追加された書き方です。.NET Framework では、次のように <code>{ }</code> で範囲を決めて書きます。</p>
+<div class="code"><div class="code-bar"><span>C#</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-csharp">using (var connection = new SqliteConnection(ConnectionString))
+{
+    connection.Open();
+    // （データベースを使う処理）
+} // ここで connection の Dispose() が呼ばれる</code></pre></div></div>
+<h3 id="サンプルのデータを追加する">サンプルのデータを追加する</h3>
+<p>テーブルに、サンプルの商品を追加するメソッドを書きます。1つの <code>INSERT</code> で、<code>,</code> で区切って複数の行を追加できます。</p>
+<div class="code"><div class="code-bar"><span>C#</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-csharp">/// &lt;summary&gt;サンプルの商品を追加する&lt;/summary&gt;
+static void InsertSampleProducts()
+{
+    using var connection = new SqliteConnection(ConnectionString);
+    connection.Open();
+
+    using var command = connection.CreateCommand();
+    command.CommandText = &quot;&quot;&quot;
+        INSERT INTO Products (Title, Category, Price, Stock, Note) VALUES
+            (&#x27;ゲルインクボールペン 0.5mm 黒&#x27;, &#x27;stationery&#x27;, &#x27;1.20&#x27;, 240, NULL),
+            (&#x27;リングノート B5 罫線&#x27;, &#x27;stationery&#x27;, &#x27;2.40&#x27;, 95, NULL),
+            (&#x27;蛍光ペン 6色セット&#x27;, &#x27;stationery&#x27;, &#x27;5.60&#x27;, 0, &#x27;来週入荷予定&#x27;),
+            (&#x27;オフィスチェア メッシュ&#x27;, &#x27;office-furniture&#x27;, &#x27;189.00&#x27;, 12, NULL),
+            (&#x27;昇降デスク 幅120cm&#x27;, &#x27;office-furniture&#x27;, &#x27;459.00&#x27;, 5, &#x27;組み立て式&#x27;),
+            (&#x27;ワイヤレスマウス 静音&#x27;, &#x27;pc-accessories&#x27;, &#x27;24.99&#x27;, 64, NULL),
+            (&#x27;外付けSSD 1TB&#x27;, &#x27;pc-accessories&#x27;, &#x27;109.00&#x27;, 3, NULL),
+            (&#x27;ドリップコーヒー 50袋&#x27;, &#x27;drinks&#x27;, &#x27;21.00&#x27;, 0, NULL)
+        &quot;&quot;&quot;;
+    int count = command.ExecuteNonQuery();
+    Console.WriteLine($&quot;{count}件の商品を追加しました。&quot;);
+}</code></pre></div>
+<h3 id="executescalar-1つの値を取り出す">ExecuteScalar：1つの値を取り出す</h3>
+<p><code>COUNT(*)</code> のように、結果が<strong>1つの値</strong>だけのときは、<code>ExecuteScalar</code> を使います。</p>
+<div class="code"><div class="code-bar"><span>C#</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-csharp">/// &lt;summary&gt;Products テーブルの行数を数える&lt;/summary&gt;
+static int CountProducts()
+{
+    using var connection = new SqliteConnection(ConnectionString);
+    connection.Open();
+
+    using var command = connection.CreateCommand();
+    command.CommandText = &quot;SELECT COUNT(*) FROM Products&quot;;
+    return Convert.ToInt32(command.ExecuteScalar());
+}</code></pre></div>
+<p><code>ExecuteScalar</code> の戻り値は、どんな型の値でも入る <code>object</code> 型（第3部の3-5で見た、すべてのクラスの元になるクラス）です。<code>Convert.ToInt32</code> は、<code>object</code> に入っている数値を <code>int</code> に変換するメソッドです。</p>
+<p>これらを使って、「テーブルを作り、空のときだけサンプルを追加する」処理にまとめます。何度実行しても、サンプルが二重に追加されません。</p>
+<div class="code"><div class="code-bar"><span>C#</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-csharp">/// &lt;summary&gt;テーブルを用意し、空のときだけサンプルを追加する&lt;/summary&gt;
+static void PrepareDatabase()
+{
+    CreateTable();
+    if (CountProducts() == 0)
+    {
+        InsertSampleProducts();
+    }
+}</code></pre></div>
+<h3 id="executereader-複数の行を取り出す">ExecuteReader：複数の行を取り出す</h3>
+<p><code>SELECT</code> で複数の行を取り出すときは、<code>ExecuteReader</code> を使います。</p>
+<div class="code"><div class="code-bar"><span>C#</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-csharp">/// &lt;summary&gt;すべての商品を表示する&lt;/summary&gt;
+static void ShowAllProducts()
+{
+    using var connection = new SqliteConnection(ConnectionString);
+    connection.Open();
+
+    using var command = connection.CreateCommand();
+    command.CommandText = &quot;SELECT Id, Title, Category, Price, Stock FROM Products ORDER BY Id&quot;;
+
+    using var reader = command.ExecuteReader();
+    while (reader.Read())
+    {
+        int id = reader.GetInt32(0);
+        string title = reader.GetString(1);
+        string category = reader.GetString(2);
+        decimal price = reader.GetDecimal(3);
+        int stock = reader.GetInt32(4);
+        Console.WriteLine($&quot;{id}：{title}（{category}）{price:N2}ドル 在庫{stock}&quot;);
+    }
+}</code></pre></div>
+<div class="table-wrap"><table><thead><tr><th>部分</th><th>意味</th></tr></thead><tbody><tr><td><code>command.ExecuteReader()</code></td><td>SQLを実行し、結果を1行ずつ読むための<strong>データリーダー</strong>を返す</td></tr><tr><td><code>reader.Read()</code></td><td>次の行に進む。行があれば <code>true</code>、もう行がなければ <code>false</code></td></tr><tr><td><code>reader.GetInt32(0)</code></td><td>今の行の0番目の列を <code>int</code> として取り出す</td></tr><tr><td><code>reader.GetString(1)</code></td><td>1番目の列を <code>string</code> として取り出す</td></tr><tr><td><code>reader.GetDecimal(3)</code></td><td>3番目の列を <code>decimal</code> として取り出す（<code>TEXT</code> で保存した <code>&quot;1.20&quot;</code> を <code>decimal</code> に変換してくれる）</td></tr></tbody></table></div>
+<p>列の番号は、<code>SELECT</code> に書いた列の順番で、0から数えます。<code>SELECT *</code> を使うと、テーブルの列の順番が変わったときに番号がずれてしまうので、<strong>プログラムからは列名を書いて取り出す</strong>のが基本です。</p>
+<p><code>while (reader.Read())</code> で「行がある間、繰り返す」のが決まった書き方です。</p>
+<div class="alert alert-caution"><div class="alert-title">つまずきポイント</div><p><code>Price</code> は <code>TEXT</code> で保存しているので、<code>ORDER BY Price</code> で並べ替えると、<strong>文字列として</strong>並びます。たとえば <code>&quot;109.00&quot;</code> は <code>&quot;21.00&quot;</code> より前（先頭の文字 <code>1</code> が <code>2</code> より小さいため）になってしまいます。価格の順に並べたいときは、<code>ORDER BY CAST(Price AS REAL)</code> のように、並べ替えるときだけ数値に変換します。</p></div>
+<h3 id="shop-db-を確かめる">shop.db を確かめる</h3>
+<p>実行すると、<code>bin\Debug\net10.0</code> に <code>shop.db</code> ができています。このファイルが、データベースそのものです。</p>
+<div class="alert alert-tip"><div class="alert-title">ヒント</div><p>「DB Browser for SQLite」という無料のツールを使うと、<code>shop.db</code> の中身を表のように見たり、SQLを試したりできます。必須ではありませんが、SQLの練習に便利です。会社のパソコンにツールを入れてよいかは、社内のルールを確認してください。</p></div>
+<div class="alert alert-caution"><div class="alert-title">つまずきポイント</div><p>アプリが動いている間は、<code>shop.db</code> を削除できないことがあります。Microsoft.Data.Sqlite は、接続をすばやく開き直せるように、閉じた後もしばらく接続をとっておく（<strong>接続プール</strong>と呼びます）ためです。<code>shop.db</code> を削除して最初からやり直したいときは、アプリを終了してから削除しましょう。</p></div>
+<h3 id="テーブルを作り直す">テーブルを作り直す</h3>
+<p>練習中にデータを最初の状態に戻せるように、テーブルを削除して作り直すメソッドも用意しておきます。<code>DROP TABLE</code> は、テーブルを中身ごと削除するSQLです。</p>
+<div class="code"><div class="code-bar"><span>C#</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-csharp">/// &lt;summary&gt;テーブルを削除して、最初の状態に戻す&lt;/summary&gt;
+static void ResetDatabase()
+{
+    using (var connection = new SqliteConnection(ConnectionString))
+    {
+        connection.Open();
+        using var command = connection.CreateCommand();
+        command.CommandText = &quot;&quot;&quot;
+            DROP TABLE IF EXISTS StockHistories;
+            DROP TABLE IF EXISTS Products;
+            &quot;&quot;&quot;;
+        command.ExecuteNonQuery();
+    } // ここで接続が閉じられる
+
+    PrepareDatabase();
+    Console.WriteLine(&quot;データベースを最初の状態に戻しました。&quot;);
+}</code></pre></div>
+<p><code>;</code> で区切ると、1つのコマンドで複数のSQLを実行できます。<code>StockHistories</code> は、6-5で作るテーブルです（まだないときは <code>IF EXISTS</code> で何もしません）。</p>
+<p>ここでは、<code>using ( … ) { }</code> の書き方を使って、<code>PrepareDatabase()</code> を呼ぶ前に接続を閉じています。<code>using var</code> だとメソッドの終わりまで接続が閉じられないためです。このように、<strong>後片付けのタイミングを自分で決めたいとき</strong>は、<code>{ }</code> で範囲を決める書き方が便利です。</p>
+<div class="alert alert-note"><div class="alert-title">補足</div><p>Javaの経験がある人向けに、JDBCとの対応をまとめておきます。</p>
+<div class="table-wrap"><table><thead><tr><th>Java（JDBC）</th><th>C#（Microsoft.Data.Sqlite）</th></tr></thead><tbody><tr><td><code>Connection</code></td><td><code>SqliteConnection</code></td></tr><tr><td><code>PreparedStatement</code></td><td><code>SqliteCommand</code></td></tr><tr><td><code>executeUpdate()</code></td><td><code>ExecuteNonQuery()</code></td></tr><tr><td><code>executeQuery()</code> と <code>ResultSet</code></td><td><code>ExecuteReader()</code> と <code>SqliteDataReader</code></td></tr><tr><td><code>rs.next()</code></td><td><code>reader.Read()</code></td></tr><tr><td>try-with-resources</td><td><code>using</code></td></tr></tbody></table></div></div>
+<h2 id="6-3-パラメータ化クエリとsqlインジェクション">6-3 パラメータ化クエリとSQLインジェクション</h2>
+<h3 id="入力をそのままsqlにつなげてはいけない">入力をそのままSQLにつなげてはいけない</h3>
+<p>商品名で検索するメソッドを、文字列をつなげて作ってみます。<strong>これは悪い例です。</strong></p>
+<div class="code"><div class="code-bar"><span>C#</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-csharp">/// &lt;summary&gt;【悪い例】商品名で検索する。入力をそのまま SQL につなげている&lt;/summary&gt;
+static void SearchUnsafe(string title)
+{
+    using var connection = new SqliteConnection(ConnectionString);
+    connection.Open();
+
+    using var command = connection.CreateCommand();
+    command.CommandText = &quot;SELECT Id, Title, Stock FROM Products WHERE Title = &#x27;&quot; + title + &quot;&#x27;&quot;;
+    Console.WriteLine($&quot;実行するSQL：{command.CommandText}&quot;);
+
+    using var reader = command.ExecuteReader();
+    while (reader.Read())
+    {
+        Console.WriteLine($&quot;  {reader.GetInt32(0)}：{reader.GetString(1)} 在庫{reader.GetInt32(2)}&quot;);
+    }
+}</code></pre></div>
+<p><code>SearchUnsafe(&quot;外付けSSD 1TB&quot;)</code> と呼ぶと、1件だけ見つかります。</p>
+<div class="code"><div class="code-bar"><span></span><button type="button" class="copy">コピー</button></div><pre><code class="lang-text">実行するSQL：SELECT Id, Title, Stock FROM Products WHERE Title = &#x27;外付けSSD 1TB&#x27;
+  7：外付けSSD 1TB 在庫3</code></pre></div>
+<p>では、検索欄に <code>&#x27; OR &#x27;1&#x27;=&#x27;1</code> と入力されたらどうなるでしょう。</p>
+<div class="code"><div class="code-bar"><span></span><button type="button" class="copy">コピー</button></div><pre><code class="lang-text">実行するSQL：SELECT Id, Title, Stock FROM Products WHERE Title = &#x27;&#x27; OR &#x27;1&#x27;=&#x27;1&#x27;
+  1：ゲルインクボールペン 0.5mm 黒 在庫240
+  2：リングノート B5 罫線 在庫95
+  （中略。すべての商品が表示される）</code></pre></div>
+<p>入力に含まれる <code>&#x27;</code> で文字列が閉じられ、<code>OR &#x27;1&#x27;=&#x27;1&#x27;</code>（常に成り立つ条件）がSQLの一部になってしまいました。その結果、<strong>すべての行</strong>が取り出されています。</p>
+<p>このように、入力された値によってSQLの意味が書き換えられてしまう攻撃を、<strong>SQLインジェクション</strong>と呼びます。ログイン画面でパスワードの確認をすり抜けられたり、他人の情報を盗まれたり、データを削除されたりする原因になる、非常に有名で危険な脆弱性です。</p>
+<h3 id="パラメータを使う">パラメータを使う</h3>
+<p>正しい書き方は、SQLの中に値を直接書かず、<strong>パラメータ</strong>という「後から値を入れる場所」を書いておく方法です。これを<strong>パラメータ化クエリ</strong>と呼びます。</p>
+<div class="code"><div class="code-bar"><span>C#</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-csharp">/// &lt;summary&gt;【良い例】商品名で検索する。値はパラメータで渡す&lt;/summary&gt;
+static void SearchSafe(string title)
+{
+    using var connection = new SqliteConnection(ConnectionString);
+    connection.Open();
+
+    using var command = connection.CreateCommand();
+    command.CommandText = &quot;SELECT Id, Title, Stock FROM Products WHERE Title = $title&quot;;
+    command.Parameters.AddWithValue(&quot;$title&quot;, title);
+
+    using var reader = command.ExecuteReader();
+    int count = 0;
+    while (reader.Read())
+    {
+        Console.WriteLine($&quot;  {reader.GetInt32(0)}：{reader.GetString(1)} 在庫{reader.GetInt32(2)}&quot;);
+        count++;
+    }
+    Console.WriteLine($&quot;  {count}件見つかりました。&quot;);
+}</code></pre></div>
+<div class="table-wrap"><table><thead><tr><th>部分</th><th>意味</th></tr></thead><tbody><tr><td><code>$title</code></td><td>パラメータ（値を入れる場所）。<code>$</code> の後に好きな名前を付ける</td></tr><tr><td><code>command.Parameters.AddWithValue(&quot;$title&quot;, title)</code></td><td>パラメータ <code>$title</code> に、変数 <code>title</code> の値を入れる</td></tr></tbody></table></div>
+<p>パラメータに入れた値は、<strong>どんな文字が含まれていても、ただの「値」として扱われ、SQLの一部にはなりません</strong>。<code>&#x27; OR &#x27;1&#x27;=&#x27;1</code> を渡しても、「商品名が <code>&#x27; OR &#x27;1&#x27;=&#x27;1</code> という文字列と等しい行」を探すだけなので、0件になります。</p>
+<div class="alert alert-important"><div class="alert-title">重要</div><p><strong>利用者の入力や、外から受け取った値をSQLに使うときは、必ずパラメータを使います。</strong> 文字列をつなげたり、<code>$&quot;…{title}…&quot;</code> のような文字列補間でSQLを組み立てたりしてはいけません。「この入力は数字しか来ないから大丈夫」と思っても、例外を作らず、いつもパラメータを使う習慣にしましょう。</p></div>
+<div class="alert alert-note"><div class="alert-title">補足</div><p>パラメータの名前は、<code>$title</code> のほかに <code>@title</code> や <code>:title</code> とも書けます。SQL Server では <code>@title</code> の形を使います。</p></div>
+<h3 id="部分一致で検索する-like">部分一致で検索する（LIKE）</h3>
+<p>「名前に『ペン』を含む」のような部分一致の検索には、SQLの <code>LIKE</code> を使います。<code>%</code> は「0文字以上の何かの文字」という意味です。</p>
+<div class="code"><div class="code-bar"><span>C#</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-csharp">/// &lt;summary&gt;商品名の一部で検索する&lt;/summary&gt;
+static void SearchByKeyword(string keyword)
+{
+    using var connection = new SqliteConnection(ConnectionString);
+    connection.Open();
+
+    using var command = connection.CreateCommand();
+    command.CommandText = &quot;SELECT Id, Title, Stock FROM Products WHERE Title LIKE $pattern ORDER BY Id&quot;;
+    // % は SQL の中ではなく、パラメータの値の方に付ける
+    command.Parameters.AddWithValue(&quot;$pattern&quot;, &quot;%&quot; + keyword + &quot;%&quot;);
+
+    using var reader = command.ExecuteReader();
+    while (reader.Read())
+    {
+        Console.WriteLine($&quot;  {reader.GetInt32(0)}：{reader.GetString(1)} 在庫{reader.GetInt32(2)}&quot;);
+    }
+}</code></pre></div>
+<p><code>SearchByKeyword(&quot;ペン&quot;)</code> と呼ぶと、「ゲルインクボールペン 0.5mm 黒」と「蛍光ペン 6色セット」が見つかります。</p>
+<h2 id="6-4-データベースの処理をクラスにまとめる">6-4 データベースの処理をクラスにまとめる</h2>
+<h3 id="なぜクラスにまとめるのか">なぜクラスにまとめるのか</h3>
+<p>ここまでは、<code>Program</code> クラスに、SQLを実行するメソッドを直接書いてきました。しかし、画面の処理とSQLが同じ場所に混ざっていると、どこで何をしているか分かりにくくなります。第3部の3-8で学んだ「1つのクラスには、1つの役割」の考え方で、<strong>データベースを読み書きする処理を、専用のクラスにまとめましょう</strong>。</p>
+<p>また、<code>reader.GetString(1)</code> のように取り出した値は、そのままでは使いにくいので、第3部・第5部で学んだ<strong>レコード型に詰め替えて</strong>返すようにします。こうすると、クラスを使う側は、SQLやデータリーダーのことを知らなくても、<code>Product</code> のリストとしてデータを扱えます。</p>
+<h3 id="商品のレコード型を作る">商品のレコード型を作る</h3>
+<p>プロジェクトに <code>Models.cs</code> というファイルを作り、商品のレコード型を書きます。</p>
+<div class="code"><div class="code-bar"><span>C#</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-csharp">namespace Chapter06
+{
+    /// &lt;summary&gt;商品&lt;/summary&gt;
+    internal record Product(int Id, string Title, string Category, decimal Price, int Stock, string? Note);
+}</code></pre></div>
+<p>備考（<code>Note</code>）は、データベースで <code>NULL</code> を入れられる列なので、<code>string?</code> にしています。</p>
+<h3 id="productdatabase-クラスを作る">ProductDatabase クラスを作る</h3>
+<p>プロジェクトに <code>ProductDatabase.cs</code> というファイルを作り、次のように書きます。まずは、接続とテーブルの作成、すべての商品の取得までです。</p>
+<div class="code"><div class="code-bar"><span>C#</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-csharp">using Microsoft.Data.Sqlite;
+
+namespace Chapter06
+{
+    /// &lt;summary&gt;商品のデータベースを読み書きする&lt;/summary&gt;
+    internal class ProductDatabase
+    {
+        private readonly string _connectionString;
+
+        /// &lt;summary&gt;データベースのファイル名を指定して作る&lt;/summary&gt;
+        public ProductDatabase(string filePath)
+        {
+            _connectionString = &quot;Data Source=&quot; + filePath;
+        }
+
+        /// &lt;summary&gt;接続を作って開く&lt;/summary&gt;
+        private SqliteConnection Open()
+        {
+            SqliteConnection connection = new SqliteConnection(_connectionString);
+            connection.Open();
+            return connection;
+        }
+
+        /// &lt;summary&gt;テーブルがなければ作る&lt;/summary&gt;
+        public void Initialize()
+        {
+            using var connection = Open();
+            using var command = connection.CreateCommand();
+            command.CommandText = &quot;&quot;&quot;
+                CREATE TABLE IF NOT EXISTS Products (
+                    Id       INTEGER PRIMARY KEY AUTOINCREMENT,
+                    Title    TEXT    NOT NULL,
+                    Category TEXT    NOT NULL,
+                    Price    TEXT    NOT NULL,
+                    Stock    INTEGER NOT NULL,
+                    Note     TEXT
+                );
+                &quot;&quot;&quot;;
+            command.ExecuteNonQuery();
+        }
+
+        /// &lt;summary&gt;すべての商品を ID の順に取得する&lt;/summary&gt;
+        public List&lt;Product&gt; GetAll()
+        {
+            List&lt;Product&gt; products = new List&lt;Product&gt;();
+
+            using var connection = Open();
+            using var command = connection.CreateCommand();
+            command.CommandText = &quot;SELECT Id, Title, Category, Price, Stock, Note FROM Products ORDER BY Id&quot;;
+
+            using var reader = command.ExecuteReader();
+            while (reader.Read())
+            {
+                products.Add(ReadProduct(reader));
+            }
+            return products;
+        }
+
+        /// &lt;summary&gt;データリーダーの今の行を、Product に詰め替える&lt;/summary&gt;
+        private static Product ReadProduct(SqliteDataReader reader)
+        {
+            // Note は NULL のことがあるので、先に調べてから取り出す
+            string? note = null;
+            if (!reader.IsDBNull(5))
+            {
+                note = reader.GetString(5);
+            }
+
+            return new Product(
+                reader.GetInt32(0),
+                reader.GetString(1),
+                reader.GetString(2),
+                reader.GetDecimal(3),
+                reader.GetInt32(4),
+                note);
+        }
+    }
+}</code></pre></div>
+<div class="table-wrap"><table><thead><tr><th>部分</th><th>意味</th></tr></thead><tbody><tr><td><code>private SqliteConnection Open()</code></td><td>接続を作って開くところまでを、1つのメソッドにまとめている。呼んだ側が <code>using var connection = Open();</code> で受け取り、後片付けをする</td></tr><tr><td><code>private static Product ReadProduct(…)</code></td><td>1行分を <code>Product</code> に詰め替える。取得するメソッドが増えても、詰め替え方を1か所で管理できる</td></tr><tr><td><code>reader.IsDBNull(5)</code></td><td>5番目の列が <code>NULL</code> なら <code>true</code>。<code>NULL</code> の列に <code>GetString</code> を使うと例外になるので、先に調べる</td></tr></tbody></table></div>
+<p><code>ReadProduct</code> は、インスタンスのフィールドを使わないので <code>static</code> にしています。</p>
+<div class="alert alert-caution"><div class="alert-title">つまずきポイント</div><p><code>NULL</code> が入っている列に <code>reader.GetString</code> を使うと、例外が起きます。<code>NOT NULL</code> を付けていない列を取り出すときは、<strong>必ず <code>IsDBNull</code> で調べてから</strong>取り出しましょう。</p></div>
+<h3 id="1件取得-追加-更新-削除">1件取得・追加・更新・削除</h3>
+<p>続けて、<code>ProductDatabase</code> クラスに、次のメソッドを追加します。</p>
+<div class="code"><div class="code-bar"><span>C#</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-csharp">/// &lt;summary&gt;ID を指定して商品を1件取得する。見つからなければ null。&lt;/summary&gt;
+public Product? FindById(int id)
+{
+    using var connection = Open();
+    using var command = connection.CreateCommand();
+    command.CommandText = &quot;SELECT Id, Title, Category, Price, Stock, Note FROM Products WHERE Id = $id&quot;;
+    command.Parameters.AddWithValue(&quot;$id&quot;, id);
+
+    using var reader = command.ExecuteReader();
+    if (!reader.Read())
+    {
+        return null;
+    }
+    return ReadProduct(reader);
+}
+
+/// &lt;summary&gt;商品を追加し、振られた ID を返す&lt;/summary&gt;
+public int Add(string title, string category, decimal price, int stock, string? note)
+{
+    using var connection = Open();
+    using var command = connection.CreateCommand();
+    command.CommandText = &quot;&quot;&quot;
+        INSERT INTO Products (Title, Category, Price, Stock, Note)
+        VALUES ($title, $category, $price, $stock, $note);
+        SELECT last_insert_rowid();
+        &quot;&quot;&quot;;
+    command.Parameters.AddWithValue(&quot;$title&quot;, title);
+    command.Parameters.AddWithValue(&quot;$category&quot;, category);
+    command.Parameters.AddWithValue(&quot;$price&quot;, price);
+    command.Parameters.AddWithValue(&quot;$stock&quot;, stock);
+
+    // null は、そのままでは渡せないので、DBNull.Value（データベースの NULL）を渡す
+    if (note is null)
+    {
+        command.Parameters.AddWithValue(&quot;$note&quot;, DBNull.Value);
+    }
+    else
+    {
+        command.Parameters.AddWithValue(&quot;$note&quot;, note);
+    }
+
+    return Convert.ToInt32(command.ExecuteScalar());
+}
+
+/// &lt;summary&gt;在庫数を更新する。商品が見つかって更新できたら true。&lt;/summary&gt;
+public bool UpdateStock(int id, int stock)
+{
+    using var connection = Open();
+    using var command = connection.CreateCommand();
+    command.CommandText = &quot;UPDATE Products SET Stock = $stock WHERE Id = $id&quot;;
+    command.Parameters.AddWithValue(&quot;$stock&quot;, stock);
+    command.Parameters.AddWithValue(&quot;$id&quot;, id);
+    return command.ExecuteNonQuery() &gt; 0;
+}
+
+/// &lt;summary&gt;商品を削除する。商品が見つかって削除できたら true。&lt;/summary&gt;
+public bool Delete(int id)
+{
+    using var connection = Open();
+    using var command = connection.CreateCommand();
+    command.CommandText = &quot;DELETE FROM Products WHERE Id = $id&quot;;
+    command.Parameters.AddWithValue(&quot;$id&quot;, id);
+    return command.ExecuteNonQuery() &gt; 0;
+}</code></pre></div>
+<div class="table-wrap"><table><thead><tr><th>部分</th><th>意味</th></tr></thead><tbody><tr><td><code>if (!reader.Read()) { return null; }</code></td><td>1行も見つからなかったら null を返す（3-7で学んだ「見つからないときは null」の形）</td></tr><tr><td><code>SELECT last_insert_rowid();</code></td><td>直前の <code>INSERT</code> で振られた ID を返すSQLiteの関数。<code>INSERT</code> の後に <code>;</code> で続けて書き、<code>ExecuteScalar</code> で受け取る</td></tr><tr><td><code>DBNull.Value</code></td><td>データベースの <code>NULL</code> を表す値。パラメータに C# の null を入れるとエラーになるので、代わりにこれを入れる</td></tr><tr><td><code>ExecuteNonQuery() &gt; 0</code></td><td>更新・削除された行が1行以上あれば <code>true</code>。存在しない ID を指定したときは 0 行なので <code>false</code> になる</td></tr></tbody></table></div>
+<p><code>decimal</code> の <code>price</code> は、パラメータに入れると、自動で <code>TEXT</code> として保存されます。このとき、小数点以下の最後の0は省かれ、<code>5.40m</code> は <code>&quot;5.4&quot;</code> と保存されます（値としては同じです）。表示するときに <code>{price:N2}</code> のように書式を指定すれば、<code>5.40</code> と表示できます。</p>
+<h3 id="productdatabase-を使う">ProductDatabase を使う</h3>
+<p><code>Program</code> クラスに、<code>ProductDatabase</code> を使うサンプルを書きます。SQLやデータリーダーが出てこないので、何をしているかが読みやすくなっています。</p>
+<div class="code"><div class="code-bar"><span>C#</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-csharp">/// &lt;summary&gt;ProductDatabase を使って、追加・取得・更新・削除をする&lt;/summary&gt;
+static void ProductDatabaseSample()
+{
+    ProductDatabase db = new ProductDatabase(&quot;shop.db&quot;);
+    db.Initialize();
+
+    // 追加
+    int newId = db.Add(&quot;付せん 75mm 10冊&quot;, &quot;stationery&quot;, 5.40m, 30, &quot;新商品&quot;);
+    Console.WriteLine($&quot;追加しました：ID {newId}&quot;);
+
+    // 1件取得
+    Product? added = db.FindById(newId);
+    Console.WriteLine($&quot;取得：{added}&quot;);
+
+    // 更新
+    bool updated = db.UpdateStock(newId, 25);
+    Console.WriteLine($&quot;在庫を更新：{updated} → {db.FindById(newId)?.Stock}&quot;);
+
+    // 削除
+    bool deleted = db.Delete(newId);
+    Console.WriteLine($&quot;削除：{deleted}&quot;);
+    Console.WriteLine($&quot;削除した後に取得：{db.FindById(newId)?.Title ?? &quot;見つかりません&quot;}&quot;);
+
+    // 存在しない ID
+    Console.WriteLine($&quot;存在しない ID を削除：{db.Delete(99999)}&quot;);
+
+    // すべての商品
+    Console.WriteLine(&quot;--- すべての商品 ---&quot;);
+    foreach (Product product in db.GetAll())
+    {
+        Console.WriteLine($&quot;{product.Id}：{product.Title} {product.Price:N2}ドル 在庫{product.Stock} 備考：{product.Note ?? &quot;なし&quot;}&quot;);
+    }
+}</code></pre></div>
+<p>実行結果（IDは、実行した回数によって変わります）</p>
+<div class="code"><div class="code-bar"><span></span><button type="button" class="copy">コピー</button></div><pre><code class="lang-text">追加しました：ID 9
+取得：Product { Id = 9, Title = 付せん 75mm 10冊, Category = stationery, Price = 5.4, Stock = 30, Note = 新商品 }
+在庫を更新：True → 25
+削除：True
+削除した後に取得：見つかりません
+存在しない ID を削除：False
+--- すべての商品 ---
+1：ゲルインクボールペン 0.5mm 黒 1.20ドル 在庫240 備考：なし
+（以下省略）</code></pre></div>
+<div class="alert alert-note"><div class="alert-title">補足</div><p>削除した ID 9 は、次に追加するときに再利用されず、ID 10 が振られます。<code>AUTOINCREMENT</code> は、一度使った番号をもう一度使わないことを保証します。</p></div>
+<div class="alert alert-note"><div class="alert-title">補足</div><p>Microsoft.Data.Sqlite には、<code>OpenAsync</code> や <code>ExecuteReaderAsync</code> のように、第5部で学んだ非同期のメソッドもあります。ただし、SQLiteはパソコンの中のファイルを読み書きするだけで、通信のように長く待つことが少ないうえ、Microsoft.Data.Sqlite の非同期のメソッドは、中身は同期の処理と同じです。この教材では、SQLiteは同期のメソッドで使います。サーバー型のデータベース（SQL Server など）では、ネットワークの通信があるので、非同期のメソッドを使うのが一般的です。</p></div>
+<h2 id="6-5-トランザクション">6-5 トランザクション</h2>
+<h3 id="途中で失敗すると困る処理">途中で失敗すると困る処理</h3>
+<p>商品を出荷するときは、次の2つをセットで行う必要があります。</p>
+<ol><li>商品の在庫を減らす（<code>UPDATE</code>）</li><li>「いつ、何を、いくつ出荷したか」の履歴を追加する（<code>INSERT</code>）</li></ol>
+<p>もし 1. の後でエラーが起き、2. が実行されなかったらどうなるでしょう。在庫は減っているのに、出荷の記録がない、という<strong>つじつまの合わない状態</strong>になってしまいます。複数の商品をまとめて出荷するとき、途中の商品で在庫が足りなかった場合も同じです。</p>
+<p>このように「全部成功するか、全部なかったことにするか」のどちらかにしたい処理をまとめたものを、<strong>トランザクション</strong>と呼びます。</p>
+<div class="table-wrap"><table><thead><tr><th>用語</th><th>意味</th></tr></thead><tbody><tr><td>トランザクションを始める</td><td>ここから先の変更を、ひとまとまりとして扱う</td></tr><tr><td>コミット（Commit）</td><td>ひとまとまりの変更を、すべて確定する</td></tr><tr><td>ロールバック（Rollback）</td><td>ひとまとまりの変更を、すべて取り消して、始める前の状態に戻す</td></tr></tbody></table></div>
+<h3 id="履歴のテーブルとレコード型を用意する">履歴のテーブルとレコード型を用意する</h3>
+<p><code>Models.cs</code> に、在庫の履歴のレコード型を追加します。</p>
+<div class="code"><div class="code-bar"><span>C#</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-csharp">/// &lt;summary&gt;在庫の履歴（出荷はマイナス、入荷はプラスの数量）&lt;/summary&gt;
+internal record StockHistory(int Id, int ProductId, int Quantity, DateTime ChangedAt);</code></pre></div>
+<p><code>ProductDatabase</code> の <code>Initialize</code> の <code>CommandText</code> に、<code>StockHistories</code> テーブルを作るSQLを追加します。</p>
+<div class="code"><div class="code-bar"><span>C#</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-csharp">command.CommandText = &quot;&quot;&quot;
+    CREATE TABLE IF NOT EXISTS Products (
+        Id       INTEGER PRIMARY KEY AUTOINCREMENT,
+        Title    TEXT    NOT NULL,
+        Category TEXT    NOT NULL,
+        Price    TEXT    NOT NULL,
+        Stock    INTEGER NOT NULL,
+        Note     TEXT
+    );
+    CREATE TABLE IF NOT EXISTS StockHistories (
+        Id        INTEGER PRIMARY KEY AUTOINCREMENT,
+        ProductId INTEGER NOT NULL,
+        Quantity  INTEGER NOT NULL,
+        ChangedAt TEXT    NOT NULL
+    );
+    &quot;&quot;&quot;;</code></pre></div>
+<p>日時の <code>ChangedAt</code> は、第2部の2-8で学んだ「保存はUTC」のルールに従い、UTCの日時を <code>ToString(&quot;O&quot;)</code> の形式の文字列で保存します。</p>
+<h3 id="トランザクションを使って出荷する">トランザクションを使って出荷する</h3>
+<p><code>ProductDatabase</code> に、複数の商品をまとめて出荷するメソッドを追加します。どの商品を何個出荷するかは、第4部の4-1で学んだ <code>Dictionary</code>（キーが商品ID、値が数量）で受け取ります。ファイルの先頭に <code>using System.Globalization;</code> を追加してください。</p>
+<div class="code"><div class="code-bar"><span>C#</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-csharp">/// &lt;summary&gt;
+/// 複数の商品をまとめて出荷する（在庫を減らし、履歴を追加する）。
+/// 1つでも出荷できない商品があれば、すべて取り消して例外を起こす。
+/// &lt;/summary&gt;
+/// &lt;param name=&quot;items&quot;&gt;キーが商品ID、値が出荷する数量&lt;/param&gt;
+public void Ship(Dictionary&lt;int, int&gt; items)
+{
+    using var connection = Open();
+    using var transaction = connection.BeginTransaction();
+
+    // 保存する日時の文字列は、パソコンの地域の設定に左右されない書式（InvariantCulture）で作る
+    string now = DateTime.UtcNow.ToString(&quot;O&quot;, CultureInfo.InvariantCulture);
+
+    foreach (var item in items)
+    {
+        // 1. 在庫を減らす（在庫が足りるときだけ）
+        using var update = connection.CreateCommand();
+        update.Transaction = transaction;
+        update.CommandText = &quot;UPDATE Products SET Stock = Stock - $quantity WHERE Id = $id AND Stock &gt;= $quantity&quot;;
+        update.Parameters.AddWithValue(&quot;$quantity&quot;, item.Value);
+        update.Parameters.AddWithValue(&quot;$id&quot;, item.Key);
+
+        if (update.ExecuteNonQuery() == 0)
+        {
+            // 更新された行がない ＝ 商品がないか、在庫が足りない
+            // Commit しないまま例外でメソッドを抜けると、ここまでの変更はすべて取り消される
+            throw new InvalidOperationException($&quot;ID {item.Key} の商品がないか、在庫が足りません。&quot;);
+        }
+
+        // 2. 履歴を追加する（出荷はマイナスの数量で記録する）
+        using var insert = connection.CreateCommand();
+        insert.Transaction = transaction;
+        insert.CommandText = &quot;INSERT INTO StockHistories (ProductId, Quantity, ChangedAt) VALUES ($productId, $quantity, $changedAt)&quot;;
+        insert.Parameters.AddWithValue(&quot;$productId&quot;, item.Key);
+        insert.Parameters.AddWithValue(&quot;$quantity&quot;, -item.Value);
+        insert.Parameters.AddWithValue(&quot;$changedAt&quot;, now);
+        insert.ExecuteNonQuery();
+    }
+
+    // すべて成功したので、変更を確定する
+    transaction.Commit();
+}</code></pre></div>
+<div class="table-wrap"><table><thead><tr><th>部分</th><th>意味</th></tr></thead><tbody><tr><td><code>connection.BeginTransaction()</code></td><td>トランザクションを始める。戻り値も <code>IDisposable</code> なので <code>using</code> で受け取る</td></tr><tr><td><code>update.Transaction = transaction;</code></td><td>このコマンドを、トランザクションの中で実行する</td></tr><tr><td><code>transaction.Commit()</code></td><td>すべての変更を確定する</td></tr><tr><td><code>WHERE Id = $id AND Stock &gt;= $quantity</code></td><td>在庫が足りるときだけ減らす。足りなければ0行の更新になる</td></tr></tbody></table></div>
+<h3 id="cultureinfo-invariantculture-とは">CultureInfo.InvariantCulture とは</h3>
+<p><code>ToString</code> や <code>Parse</code> で、数値や日時と文字列を変換するときの書式は、国や地域によって違います。たとえば、日付の並びは日本では「年/月/日」ですが、アメリカでは「月/日/年」です。小数点も、日本では <code>1.5</code> ですが、ドイツなどでは <code>1,5</code> と書きます。このような国や地域ごとの書式の決まりを<strong>カルチャ</strong>と呼び、C#では <code>System.Globalization</code> 名前空間の <strong><code>CultureInfo</code></strong> クラスで表します。</p>
+<p><code>ToString</code> や <code>Parse</code> は、何も指定しないと、<strong>そのプログラムを動かしているパソコンの地域の設定</strong>のカルチャを使います。日本のパソコンで保存した日時の文字列を、別の地域の設定のパソコンで読み込むと、読み取れなかったり、別の日時として読み取られたりするおそれがあります。</p>
+<p><strong><code>CultureInfo.InvariantCulture</code></strong> は、特定の国や地域によらない、いつも同じ書式のカルチャです。データベースやファイルに<strong>保存する</strong>文字列や、<strong>保存した文字列を読み取る</strong>ときは、どのパソコンで動かしても同じ結果になるよう、<code>InvariantCulture</code> を指定します。</p>
+<div class="table-wrap"><table><thead><tr><th>使う場面</th><th>指定するカルチャ</th></tr></thead><tbody><tr><td>データベース・ファイル・通信でやり取りする文字列を作る、読み取る</td><td><code>CultureInfo.InvariantCulture</code></td></tr><tr><td>画面に表示する文字列を作る</td><td>指定しない（利用者のパソコンの設定に合わせる）</td></tr></tbody></table></div>
+<p>ここで使っている <code>&quot;O&quot;</code> の書式は、もともとカルチャによらない形の書式ですが、「保存する文字列には <code>InvariantCulture</code> を指定する」と決めておくと、書式を変えたときにも間違いが起きません。後で出てくる <code>GetHistories</code> の <code>DateTime.Parse</code> でも、同じ理由で <code>InvariantCulture</code> を指定しています。</p>
+<div class="alert alert-note"><div class="alert-title">補足</div><p>6-4で、<code>decimal</code> の価格をパラメータに入れると <code>TEXT</code> として保存されると説明しました。このとき Microsoft.Data.Sqlite は、内部で <code>InvariantCulture</code> を使って文字列にしているので、小数点はどのパソコンでも <code>.</code> になります。</p></div>
+<p><strong>ロールバックを書いていない</strong>ことに注目してください。<code>using var transaction</code> で受け取ったトランザクションは、<strong><code>Commit()</code> されないまま後片付けされると、自動でロールバック</strong>されます。途中で例外が起きてメソッドを抜けたときも、<code>using</code> によって後片付けされるので、変更はすべて取り消されます。</p>
+<div class="alert alert-note"><div class="alert-title">補足</div><p><code>Rollback()</code> というメソッドもあり、<code>try</code>～<code>catch</code> の中で自分で呼ぶこともできます。ただし、上のように「最後に <code>Commit()</code>、途中で失敗したら例外で抜ける」と書けば、呼び忘れの心配がありません。</p></div>
+<div class="alert alert-caution"><div class="alert-title">つまずきポイント</div><p><code>BeginTransaction()</code> の後に作るコマンドには、<code>Transaction</code> プロパティにトランザクションを設定しましょう。設定し忘れると、ライブラリやデータベースの種類によっては、エラーになったり、トランザクションの外で実行されたりします。</p></div>
+<h3 id="履歴を取得する">履歴を取得する</h3>
+<p><code>ProductDatabase</code> に、在庫の履歴を新しい順に取得するメソッドを追加します。</p>
+<div class="code"><div class="code-bar"><span>C#</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-csharp">/// &lt;summary&gt;在庫の履歴を新しい順に取得する&lt;/summary&gt;
+public List&lt;StockHistory&gt; GetHistories()
+{
+    List&lt;StockHistory&gt; histories = new List&lt;StockHistory&gt;();
+
+    using var connection = Open();
+    using var command = connection.CreateCommand();
+    command.CommandText = &quot;SELECT Id, ProductId, Quantity, ChangedAt FROM StockHistories ORDER BY Id DESC&quot;;
+
+    using var reader = command.ExecuteReader();
+    while (reader.Read())
+    {
+        // 保存した UTC の文字列を、UTC の DateTime として読み取る（2-8）
+        DateTime changedAt = DateTime.Parse(reader.GetString(3), CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind);
+        histories.Add(new StockHistory(reader.GetInt32(0), reader.GetInt32(1), reader.GetInt32(2), changedAt));
+    }
+    return histories;
+}</code></pre></div>
+<h3 id="成功と失敗を試す">成功と失敗を試す</h3>
+<p><code>Program</code> クラスに、トランザクションを試すサンプルを書きます。</p>
+<div class="code"><div class="code-bar"><span>C#</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-csharp">/// &lt;summary&gt;トランザクションを使った出荷を試す&lt;/summary&gt;
+static void TransactionSample()
+{
+    ProductDatabase db = new ProductDatabase(&quot;shop.db&quot;);
+    db.Initialize();
+
+    ShowStocks(db, &quot;出荷前&quot;);
+
+    // 1回目：どちらも在庫が足りるので成功する
+    try
+    {
+        db.Ship(new Dictionary&lt;int, int&gt; { { 1, 10 }, { 6, 4 } });
+        Console.WriteLine(&quot;1回目の出荷：成功しました。&quot;);
+    }
+    catch (InvalidOperationException ex)
+    {
+        Console.WriteLine($&quot;1回目の出荷：失敗しました。{ex.Message}&quot;);
+    }
+    ShowStocks(db, &quot;1回目の後&quot;);
+
+    // 2回目：ID 3 の在庫は 0 なので失敗する。先に処理した ID 1 の出荷も取り消される
+    try
+    {
+        db.Ship(new Dictionary&lt;int, int&gt; { { 1, 10 }, { 3, 5 } });
+        Console.WriteLine(&quot;2回目の出荷：成功しました。&quot;);
+    }
+    catch (InvalidOperationException ex)
+    {
+        Console.WriteLine($&quot;2回目の出荷：失敗しました。{ex.Message}&quot;);
+    }
+    ShowStocks(db, &quot;2回目の後&quot;);
+
+    Console.WriteLine(&quot;--- 在庫の履歴（新しい順に5件）---&quot;);
+    foreach (StockHistory history in db.GetHistories().Take(5))
+    {
+        // 表示するときだけ日本時間にする
+        Console.WriteLine($&quot;{history.ChangedAt.ToLocalTime():yyyy/MM/dd HH:mm:ss} ID {history.ProductId}：{history.Quantity}&quot;);
+    }
+}
+
+/// &lt;summary&gt;ID 1・3・6 の在庫を表示する&lt;/summary&gt;
+static void ShowStocks(ProductDatabase db, string label)
+{
+    Console.WriteLine($&quot;[{label}] ID 1：{db.FindById(1)?.Stock}　ID 3：{db.FindById(3)?.Stock}　ID 6：{db.FindById(6)?.Stock}&quot;);
+}</code></pre></div>
+<p><code>db.GetHistories().Take(5)</code> の <code>Take(5)</code> は、先頭から5件だけを取り出すLINQのメソッドです。</p>
+<p><code>new Dictionary&lt;int, int&gt; { { 1, 10 }, { 6, 4 } }</code> は、「ID 1 を10個、ID 6 を4個」という <code>Dictionary</code> を、作るのと同時に中身を入れる書き方です。<code>{ キー, 値 }</code> を <code>,</code> で区切って並べます。</p>
+<p>実行結果（最初の状態から1回目に実行したとき）</p>
+<div class="code"><div class="code-bar"><span></span><button type="button" class="copy">コピー</button></div><pre><code class="lang-text">[出荷前] ID 1：240　ID 3：0　ID 6：64
+1回目の出荷：成功しました。
+[1回目の後] ID 1：230　ID 3：0　ID 6：60
+2回目の出荷：失敗しました。ID 3 の商品がないか、在庫が足りません。
+[2回目の後] ID 1：230　ID 3：0　ID 6：60
+--- 在庫の履歴（新しい順に5件）---
+2026/12/02 19:30:15 ID 6：-4
+2026/12/02 19:30:15 ID 1：-10</code></pre></div>
+<p>2回目は、ID 1 の在庫を減らした後で ID 3 の在庫が足りずに失敗しました。ID 1 の在庫は 230 のままで、履歴も増えていません。<strong>ID 1 の変更も、まとめて取り消された</strong>ことが分かります。</p>
+<div class="alert alert-tip"><div class="alert-title">ヒント</div><p><code>Ship</code> メソッドの <code>using var transaction = …</code> の行と、<code>update.Transaction = transaction;</code>、<code>insert.Transaction = transaction;</code>、<code>transaction.Commit();</code> の4行をコメントにして（トランザクションを使わない形にして）実行してみましょう。2回目の出荷が失敗しても、ID 1 の在庫は減ったままになり、つじつまが合わなくなることが確かめられます。確かめたら元に戻し、メニューの「データベースを最初の状態に戻す」を実行しておきましょう。</p></div>
+<div class="alert alert-important"><div class="alert-title">重要</div><p>「複数の <code>INSERT</code>・<code>UPDATE</code>・<code>DELETE</code> を、セットで行わないとつじつまが合わなくなる」処理には、トランザクションを使います。業務では、在庫と履歴、注文と注文明細、口座の出金と入金など、トランザクションが必要な場面がたくさんあります。</p></div>
+<h2 id="演習問題">演習問題</h2>
+<p>解答例は「サンプルコード/06_データベースの基礎」フォルダの <code>Chapter06Answers.slnx</code> です。番号を選んで実行できます。解答例では、本文の <code>ProductDatabase</code> に、演習で使うメソッドを追加しています。</p>
+<h3 id="基本">基本</h3>
+<h4 id="演習1-カテゴリで絞り込む">演習1 カテゴリで絞り込む</h4>
+<p>キーボードからカテゴリ（例：<code>stationery</code>）を入力すると、そのカテゴリの商品を、<strong>価格の安い順</strong>に「ID：商品名 価格」の形で表示してください。1件もないときは「そのカテゴリの商品はありません」と表示します。</p>
+<div class="alert alert-tip"><div class="alert-title">ヒント</div><p>入力はパラメータで渡しましょう。価格の順に並べるときは、6-2のつまずきポイントを思い出してください。</p></div>
+<h4 id="演習2-在庫の状況を集計する">演習2 在庫の状況を集計する</h4>
+<p><code>ExecuteScalar</code> を使って、次の2つを表示してください。</p>
+<ul><li>在庫が0の商品の数</li><li>すべての商品の在庫数の合計</li></ul>
+<h4 id="演習3-商品を登録する">演習3 商品を登録する</h4>
+<p>キーボードから商品名・カテゴリ・価格・在庫数を入力して、<code>ProductDatabase</code> の <code>Add</code> で登録し、登録した商品を <code>FindById</code> で取得して表示してください。</p>
+<ul><li>商品名・カテゴリが空のときは「商品名（カテゴリ）を入力してください」と表示して登録しない</li><li>価格が <code>decimal</code> に、在庫数が <code>int</code> に変換できないとき、または0より小さいときは、メッセージを表示して登録しない</li><li>備考は入力しない（null で登録する）</li></ul>
+<h3 id="応用">応用</h3>
+<h4 id="演習4-まとめて入荷する">演習4 まとめて入荷する</h4>
+<p><code>ProductDatabase</code> に、複数の商品をまとめて入荷する <code>Receive</code> メソッドを追加し、使ってみてください。</p>
+<ul><li>引数は <code>Ship</code> と同じく <code>Dictionary&lt;int, int&gt;</code>（キーが商品ID、値が数量）</li><li>在庫を増やし、履歴にプラスの数量を記録する</li><li>存在しない商品IDが1つでもあれば、すべて取り消して例外を起こす</li><li>数量が1より小さいものがあれば、データベースに触る前に <code>ArgumentOutOfRangeException</code> を起こす</li></ul>
+<h4 id="演習5-web-apiの商品をデータベースに保存する">演習5 Web APIの商品をデータベースに保存する</h4>
+<p>第5部で使ったDummyJSONから商品を30件取得し、<code>Products</code> テーブルの中身を、取得した商品に<strong>入れ替えて</strong>ください（インターネットが必要です）。</p>
+<ul><li>入れ替えは、「すべての行を削除」と「取得した商品の追加」を、1つのトランザクションで行う（途中で失敗したら、元のデータが残るようにする）</li><li>商品のIDは、DummyJSONのIDをそのまま使う（<code>INSERT</code> で <code>Id</code> も指定する）</li><li>入れ替えた後、件数と、価格の高い順に5件を表示する</li></ul>
+<div class="alert alert-tip"><div class="alert-title">ヒント</div><p>DummyJSONの商品に備考はないので、<code>Note</code> は <code>NULL</code> にします。第5部の5-5で作った <code>Product</code> と <code>ProductPage</code> のレコード型を参考に、受け取るための型を用意しましょう。この部の <code>Product</code> と名前がぶつからないように、<code>ApiProduct</code> などの名前にします。</p></div>
+<h2 id="セルフチェック">セルフチェック</h2>
+<ul class="tasks"><li><label class="task"><input type="checkbox"> テーブル・列・行・主キー・NULL の意味を説明できる</label></li><li><label class="task"><input type="checkbox"> <code>CREATE TABLE</code>・<code>INSERT</code>・<code>SELECT</code>（<code>WHERE</code>・<code>ORDER BY</code>）・<code>UPDATE</code>・<code>DELETE</code> を書ける</label></li><li><label class="task"><input type="checkbox"> <code>UPDATE</code> と <code>DELETE</code> で <code>WHERE</code> を忘れると何が起きるか説明できる</label></li><li><label class="task"><input type="checkbox"> <code>ExecuteNonQuery</code>・<code>ExecuteScalar</code>・<code>ExecuteReader</code> を使い分けられる</label></li><li><label class="task"><input type="checkbox"> <code>IDisposable</code> と <code>using</code> の関係を説明でき、接続を確実に閉じられる</label></li><li><label class="task"><input type="checkbox"> SQLインジェクションの仕組みと、パラメータ化クエリで防げる理由を説明できる</label></li><li><label class="task"><input type="checkbox"> <code>IsDBNull</code> と <code>DBNull.Value</code> を使って、NULL の列を読み書きできる</label></li><li><label class="task"><input type="checkbox"> データリーダーの値をレコード型に詰め替え、データベースの処理をクラスにまとめられる</label></li><li><label class="task"><input type="checkbox"> トランザクションのコミット・ロールバックの意味を説明し、<code>BeginTransaction</code> を使って書ける</label></li><li><label class="task"><input type="checkbox"> <code>decimal</code> を <code>TEXT</code> で保存する理由と、並べ替えるときの注意点を説明できる</label></li></ul>
+<div class="pager"><a class="prev" href="05.html">← 第5部 非同期処理とAPI通信</a><a class="next" href="07.html">第7部 WPF入門 →</a></div>
+</main>
+</div>
+<script src="../html/script.js"></script>
+</body>
+</html>

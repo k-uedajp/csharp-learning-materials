@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>付録A .NET Framework と .NET 10 の違い | C#学習用教材</title>
+<link rel="stylesheet" href="../html/style.css">
+</head>
+<body>
+<header class="top"><a href="../はじめに開く.html">C#学習用教材</a></header>
+<div class="layout">
+<nav class="side">
+<div class="side-title">目次</div>
+<ul class="chapters"><li><a href="00.html">第0部 はじめに</a></li><li><a href="01.html">第1部 環境構築とVisual Studioの基本</a></li><li><a href="02.html">第2部 C#の基本文法</a></li><li><a href="03.html">第3部 オブジェクト指向</a></li><li><a href="04.html">第4部 実践的なC#</a></li><li><a href="05.html">第5部 非同期処理とAPI通信</a></li><li><a href="06.html">第6部 データベースの基礎</a></li><li><a href="07.html">第7部 WPF入門</a></li><li><a href="08.html">第8部 総合演習</a></li><li><a href="08s.html">総合演習 仕様書：商品管理クライアント</a></li><li class="current"><a href="A.html">付録A .NET Framework と .NET 10 の違い</a></li><li><a href="B.html">付録B MVVM の考え方</a></li><li><a href="C.html">付録C Dapper と Entity Framework Core の紹介</a></li><li><a href="D.html">付録D SQL Server への接続</a></li><li><a href="E.html">付録E APIキー・トークンの管理</a></li><li><a href="F.html">付録F よくあるエラー集</a></li><li><a href="G.html">付録G 用語集</a></li></ul>
+<div class="side-title">この章の内容</div><ul class="toc"><li class="lv2"><a href="#a-1-2つの-net-の関係">A-1 2つの .NET の関係</a></li><li class="lv2"><a href="#a-2-c-のバージョンの違い">A-2 C# のバージョンの違い</a></li><li class="lv2"><a href="#a-3-プロジェクトファイルの形式">A-3 プロジェクトファイルの形式</a></li><li class="lv2"><a href="#a-4-packages-config-と-packagereference">A-4 packages.config と PackageReference</a></li><li class="lv2"><a href="#a-5-設定ファイル-app-config-と-appsettings-json">A-5 設定ファイル：App.config と appsettings.json</a></li><li class="lv2"><a href="#a-6-entity-framework-6-と-entity-framework-core">A-6 Entity Framework 6 と Entity Framework Core</a></li><li class="lv2"><a href="#a-7-移行の考え方">A-7 移行の考え方</a></li></ul>
+</nav>
+<main>
+<h1>付録A .NET Framework と .NET 10 の違い</h1>
+<p>この付録では、.NET Framework と .NET 10（新しい .NET）の違いを、本編で扱わなかったものも含めて整理します。本編の8-7で、実際に同じアプリを両方で動かしました。ここでは、その背景にある違いを知識として押さえます。</p>
+<h2 id="a-1-2つの-net-の関係">A-1 2つの .NET の関係</h2>
+<div class="table-wrap"><table><thead><tr><th></th><th>.NET Framework</th><th>.NET（.NET 10 など）</th></tr></thead><tbody><tr><td>動く場所</td><td>Windows だけ</td><td>Windows・macOS・Linux</td></tr><tr><td>最新のバージョン</td><td>4.8.1（これ以降の大きな更新はない）</td><td>毎年11月に新しいバージョンが出る</td></tr><tr><td>サポート</td><td>Windows の一部として、Windows のサポートが続く間はサポートされる</td><td>バージョンごとに期限がある。.NET 10 は長期サポート（LTS）版</td></tr><tr><td>C# のバージョン</td><td>既定では C# 7.3 まで</td><td>.NET 10 では C# 14</td></tr><tr><td>新しいアプリ</td><td>作らない</td><td>作る</td></tr></tbody></table></div>
+<p>.NET Framework は「これ以上は大きく変わらないが、すぐになくなるわけでもない」製品です。業務では、.NET Framework で作られた既存のアプリを保守しながら、新しいアプリは .NET で作る、という状況がしばらく続きます。</p>
+<h2 id="a-2-c-のバージョンの違い">A-2 C# のバージョンの違い</h2>
+<p>本編で使った書き方のうち、.NET Framework（C# 7.3）で使えないものをまとめます。本文では【Framework不可】の囲みで説明してきたものです。</p>
+<div class="table-wrap"><table><thead><tr><th>書き方</th><th>追加された C# のバージョン</th><th>本文</th><th>.NET Framework での書き方</th></tr></thead><tbody><tr><td><code>switch</code> 式</td><td>C# 8</td><td>2-3</td><td><code>switch</code> 文</td></tr><tr><td>null 許容参照型（<code>string?</code>）</td><td>C# 8</td><td>3-7</td><td><code>?</code> を付けない</td></tr><tr><td><code>using var 変数 = …;</code></td><td>C# 8</td><td>4-5、6-2</td><td><code>using (…) { … }</code></td></tr><tr><td>レコード型</td><td>C# 9</td><td>3-7、5-4</td><td>コンストラクタと読み取り専用のプロパティを持つクラス</td></tr><tr><td><code>is not null</code></td><td>C# 9</td><td>5-6</td><td><code>!= null</code> または <code>!(x is null)</code></td></tr><tr><td>ファイルスコープ名前空間（<code>namespace X;</code>）</td><td>C# 10</td><td>7-0</td><td><code>namespace X { … }</code></td></tr><tr><td>暗黙の <code>using</code>（よく使う <code>using</code> の自動読み込み）</td><td>C# 10</td><td>7-7</td><td>各ファイルに <code>using</code> を書く</td></tr><tr><td>生文字列リテラル（<code>&quot;&quot;&quot;</code>）</td><td>C# 11</td><td>6-2</td><td><code>@&quot;…&quot;</code></td></tr></tbody></table></div>
+<div class="alert alert-note"><div class="alert-title">補足</div><p>.NET Framework のプロジェクトでも、プロジェクトファイルに <code>&lt;LangVersion&gt;</code> を書くと、新しい C# の書き方の一部を使えるようにできます。ただし、.NET Framework に必要な仕組みがないために動かない書き方もあり、チームの決まりで禁止されていることも多いので、この教材では扱いません。</p></div>
+<h2 id="a-3-プロジェクトファイルの形式">A-3 プロジェクトファイルの形式</h2>
+<p>.NET 10 のプロジェクトファイル（<code>.csproj</code>）は、<strong>SDK 形式</strong>と呼ばれる短い形式です。</p>
+<div class="code"><div class="code-bar"><span>XAML</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-xml">&lt;Project Sdk=&quot;Microsoft.NET.Sdk&quot;&gt;
+  &lt;PropertyGroup&gt;
+    &lt;OutputType&gt;WinExe&lt;/OutputType&gt;
+    &lt;TargetFramework&gt;net10.0-windows&lt;/TargetFramework&gt;
+    &lt;UseWPF&gt;true&lt;/UseWPF&gt;
+  &lt;/PropertyGroup&gt;
+&lt;/Project&gt;</code></pre></div>
+<p>.NET Framework のテンプレートが作るプロジェクトファイルは、<strong>旧形式</strong>と呼ばれる長い形式です。8-7の完成コードの <code>ProductManager.csproj</code> を開いてみると、次のような違いがあります。</p>
+<div class="table-wrap"><table><thead><tr><th></th><th>SDK 形式（.NET 10）</th><th>旧形式（.NET Framework）</th></tr></thead><tbody><tr><td>ソースファイル</td><td>フォルダにあるファイルが自動でプロジェクトに含まれる</td><td>1つずつ <code>&lt;Compile Include=&quot;…&quot; /&gt;</code> で書く必要がある</td></tr><tr><td>参照するアセンブリ</td><td>自動</td><td><code>&lt;Reference Include=&quot;System.Net.Http&quot; /&gt;</code> のように書く</td></tr><tr><td>長さ</td><td>十数行</td><td>100行を超えることも多い</td></tr></tbody></table></div>
+<div class="alert alert-tip"><div class="alert-title">ヒント</div><p>.NET Framework 4.8.1 を対象にしたプロジェクトも、SDK 形式で書けます（<code>&lt;TargetFramework&gt;net481&lt;/TargetFramework&gt;</code>）。新しく .NET Framework のプロジェクトを作る必要があるときや、古いプロジェクトを整理するときは、SDK 形式にすると管理しやすくなります。</p></div>
+<h2 id="a-4-packages-config-と-packagereference">A-4 packages.config と PackageReference</h2>
+<p>NuGet パッケージを管理する方法には、2つの形式があります。</p>
+<div class="table-wrap"><table><thead><tr><th></th><th>packages.config</th><th>PackageReference</th></tr></thead><tbody><tr><td>書く場所</td><td>プロジェクトのフォルダの <code>packages.config</code> というファイル</td><td>プロジェクトファイルの中</td></tr><tr><td>ダウンロードしたパッケージの置き場所</td><td>ソリューションのフォルダの <code>packages</code> フォルダ</td><td>パソコン全体で共有する場所</td></tr><tr><td>依存するパッケージ</td><td>すべて <code>packages.config</code> に書かれる</td><td>直接使うものだけを書けば、依存するものは自動で解決される</td></tr><tr><td>使えるプロジェクト</td><td>.NET Framework の旧形式のプロジェクト</td><td>すべて</td></tr></tbody></table></div>
+<p>古い .NET Framework のアプリでは、<code>packages.config</code> がよく使われています。Visual Studio には、<code>packages.config</code> を右クリックして「packages.config を PackageReference に移行する」というメニューがあり、移行できます。</p>
+<h2 id="a-5-設定ファイル-app-config-と-appsettings-json">A-5 設定ファイル：App.config と appsettings.json</h2>
+<p>アプリの設定（接続文字列など）を、コードの外のファイルに書いておく方法も違います。</p>
+<div class="table-wrap"><table><thead><tr><th></th><th>.NET Framework</th><th>.NET 10</th></tr></thead><tbody><tr><td>ファイル</td><td><code>App.config</code>（XML）</td><td><code>appsettings.json</code>（JSON）が一般的</td></tr><tr><td>読み取り方</td><td><code>System.Configuration</code> の <code>ConfigurationManager</code></td><td><code>Microsoft.Extensions.Configuration</code> のライブラリ</td></tr></tbody></table></div>
+<div class="code"><div class="code-bar"><span>XAML</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-xml">&lt;!-- App.config の例 --&gt;
+&lt;configuration&gt;
+  &lt;connectionStrings&gt;
+    &lt;add name=&quot;Shop&quot; connectionString=&quot;Data Source=shop.db&quot; /&gt;
+  &lt;/connectionStrings&gt;
+&lt;/configuration&gt;</code></pre></div>
+<div class="code"><div class="code-bar"><span>JSON</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-json">// appsettings.json の例
+{
+  &quot;ConnectionStrings&quot;: {
+    &quot;Shop&quot;: &quot;Data Source=shop.db&quot;
+  }
+}</code></pre></div>
+<p>.NET 10 でも <code>App.config</code> を使うことはできますが、新しいアプリでは <code>appsettings.json</code> を使うのが一般的です。パスワードやAPIキーのように秘密にすべき値を設定ファイルに書くときの注意は、<a href="E.html">付録E</a>で説明します。</p>
+<h2 id="a-6-entity-framework-6-と-entity-framework-core">A-6 Entity Framework 6 と Entity Framework Core</h2>
+<p>データベースを、SQLを書かずにクラスとして扱えるようにするライブラリ（O/Rマッパー）として、Microsoft は Entity Framework を作っています。</p>
+<div class="table-wrap"><table><thead><tr><th></th><th>Entity Framework 6（EF6）</th><th>Entity Framework Core（EF Core）</th></tr></thead><tbody><tr><td>主に使う場所</td><td>.NET Framework のアプリ</td><td>.NET のアプリ</td></tr><tr><td>開発の状況</td><td>保守のみ（新しい機能は追加されない）</td><td>新しい機能が追加され続けている</td></tr></tbody></table></div>
+<p>名前は似ていますが、別の製品で、書き方にも違いがあります。古いアプリで EF6 が使われているときは、移行に手間がかかることを覚えておきましょう。EF Core の使い方は、<a href="C.html">付録C</a>で紹介します。</p>
+<h2 id="a-7-移行の考え方">A-7 移行の考え方</h2>
+<p>.NET Framework のアプリを .NET に移行するときは、次の順で調べます。</p>
+<ol><li><strong>使っているライブラリが .NET に対応しているか</strong>：NuGet のページで、対応しているフレームワークを確認する。対応していないものは、代わりのライブラリを探す</li><li><strong>.NET にない機能を使っていないか</strong>：ASP.NET Web Forms、WCF のサーバー機能、.NET Remoting などは、.NET にはない</li><li><strong>プロジェクトファイルを SDK 形式にする</strong>：<code>packages.config</code> も PackageReference にする</li><li><strong>ビルドして、テストする</strong>：動きが変わっていないかを、テストや画面の操作で確かめる</li></ol>
+<p>Microsoft は、移行を手伝うツールや資料を公開しています。実際に移行するときは、Microsoft Learn の「.NET Framework から .NET への移植」に関する資料を確認しましょう。</p>
+<div class="alert alert-important"><div class="alert-title">重要</div><p>移行は、「動いているアプリを、動きを変えずに作り直す」作業です。8-7のように小さなアプリでも、書き換える箇所は思ったより多くなります。いきなり全部を移行するのではなく、ライブラリ部分から少しずつ移す、新しい機能だけを .NET で作る、などの進め方も検討します。</p></div>
+<div class="pager"><a class="prev" href="08s.html">← 総合演習 仕様書：商品管理クライアント</a><a class="next" href="B.html">付録B MVVM の考え方 →</a></div>
+</main>
+</div>
+<script src="../html/script.js"></script>
+</body>
+</html>

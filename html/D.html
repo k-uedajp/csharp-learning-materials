@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>付録D SQL Server への接続 | C#学習用教材</title>
+<link rel="stylesheet" href="../html/style.css">
+</head>
+<body>
+<header class="top"><a href="../はじめに開く.html">C#学習用教材</a></header>
+<div class="layout">
+<nav class="side">
+<div class="side-title">目次</div>
+<ul class="chapters"><li><a href="00.html">第0部 はじめに</a></li><li><a href="01.html">第1部 環境構築とVisual Studioの基本</a></li><li><a href="02.html">第2部 C#の基本文法</a></li><li><a href="03.html">第3部 オブジェクト指向</a></li><li><a href="04.html">第4部 実践的なC#</a></li><li><a href="05.html">第5部 非同期処理とAPI通信</a></li><li><a href="06.html">第6部 データベースの基礎</a></li><li><a href="07.html">第7部 WPF入門</a></li><li><a href="08.html">第8部 総合演習</a></li><li><a href="08s.html">総合演習 仕様書：商品管理クライアント</a></li><li><a href="A.html">付録A .NET Framework と .NET 10 の違い</a></li><li><a href="B.html">付録B MVVM の考え方</a></li><li><a href="C.html">付録C Dapper と Entity Framework Core の紹介</a></li><li class="current"><a href="D.html">付録D SQL Server への接続</a></li><li><a href="E.html">付録E APIキー・トークンの管理</a></li><li><a href="F.html">付録F よくあるエラー集</a></li><li><a href="G.html">付録G 用語集</a></li></ul>
+<div class="side-title">この章の内容</div><ul class="toc"><li class="lv2"><a href="#d-1-sqlite-と-sql-server-の違い">D-1 SQLite と SQL Server の違い</a></li><li class="lv2"><a href="#d-2-練習用の-sql-server-を用意する-localdb">D-2 練習用の SQL Server を用意する：LocalDB</a></li><li class="lv2"><a href="#d-3-c-から-sql-server-を使う">D-3 C# から SQL Server を使う</a></li><li class="lv2"><a href="#d-4-sql-の方言">D-4 SQL の方言</a></li></ul>
+</nav>
+<main>
+<h1>付録D SQL Server への接続</h1>
+<p>第6部では、ファイル1つで動く SQLite を使いました。会社の業務システムでは、<strong>SQL Server</strong> のようなサーバー型のデータベースが多く使われています。この付録では、C# から SQL Server を使う方法と、SQLite との違いを紹介します。</p>
+<h2 id="d-1-sqlite-と-sql-server-の違い">D-1 SQLite と SQL Server の違い</h2>
+<div class="table-wrap"><table><thead><tr><th></th><th>SQLite</th><th>SQL Server</th></tr></thead><tbody><tr><td>動き方</td><td>アプリの中で動く。データベースは1つのファイル</td><td>サーバーのプログラムとして動き、アプリはネットワーク越しにつなぐ</td></tr><tr><td>同時に使う人数</td><td>少人数向け</td><td>大人数が同時に使える</td></tr><tr><td>使うライブラリ</td><td>Microsoft.Data.Sqlite</td><td><strong>Microsoft.Data.SqlClient</strong></td></tr><tr><td>接続・コマンド・リーダーのクラス</td><td><code>SqliteConnection</code>、<code>SqliteCommand</code>、<code>SqliteDataReader</code></td><td><code>SqlConnection</code>、<code>SqlCommand</code>、<code>SqlDataReader</code></td></tr><tr><td>パラメータの書き方</td><td><code>$name</code> または <code>@name</code></td><td><code>@name</code></td></tr><tr><td>自動で振られる ID</td><td><code>INTEGER PRIMARY KEY AUTOINCREMENT</code></td><td><code>INT IDENTITY(1,1) PRIMARY KEY</code></td></tr><tr><td>追加した行の ID を受け取る</td><td><code>SELECT last_insert_rowid();</code></td><td><code>OUTPUT INSERTED.Id</code> または <code>SELECT SCOPE_IDENTITY();</code></td></tr><tr><td>お金などの小数</td><td>型がないので <code>TEXT</code> で保存した</td><td><code>DECIMAL(10, 2)</code> のような正確な型がある</td></tr><tr><td>日時</td><td>型がないので <code>TEXT</code> で保存した</td><td><code>DATETIME2</code> 型がある</td></tr><tr><td>非同期のメソッド</td><td>中身は同期と同じ</td><td>通信があるので、<code>OpenAsync</code> などの非同期のメソッドを使うのが一般的</td></tr></tbody></table></div>
+<p>C# のコードの形（接続を開く → コマンドを作る → パラメータを入れて実行する → <code>using</code> で後片付けする）は、SQLite とほぼ同じです。</p>
+<h2 id="d-2-練習用の-sql-server-を用意する-localdb">D-2 練習用の SQL Server を用意する：LocalDB</h2>
+<p><strong>SQL Server Express LocalDB</strong> は、開発者が自分のパソコンで SQL Server を試すための、小さな SQL Server です。Visual Studio Installer で、「<strong>データの保存と処理</strong>」または「<strong>ASP.NET と Web 開発</strong>」のワークロードを選ぶか、「個別のコンポーネント」から追加すると入ります。</p>
+<p>LocalDB が入ると、<code>MSSQLLocalDB</code> という名前のインスタンス（SQL Server の実体）が自動で使えるようになります。接続文字列は次のとおりです。</p>
+<div class="code"><div class="code-bar"><span></span><button type="button" class="copy">コピー</button></div><pre><code class="lang-text">Server=(localdb)\MSSQLLocalDB;Database=ShopDb;Integrated Security=true;TrustServerCertificate=true</code></pre></div>
+<div class="table-wrap"><table><thead><tr><th>部分</th><th>意味</th></tr></thead><tbody><tr><td><code>Server=(localdb)\MSSQLLocalDB</code></td><td>LocalDB の <code>MSSQLLocalDB</code> インスタンスにつなぐ</td></tr><tr><td><code>Database=ShopDb</code></td><td>使うデータベースの名前</td></tr><tr><td><code>Integrated Security=true</code></td><td>Windows にサインインしているユーザーで接続する（パスワードを書かない）</td></tr><tr><td><code>TrustServerCertificate=true</code></td><td>通信の暗号化に使うサーバーの証明書を確かめない。<strong>自分のパソコンの LocalDB で練習するときだけ</strong>使う</td></tr></tbody></table></div>
+<p>データベースは、Visual Studio の「表示」→「SQL Server オブジェクト エクスプローラー」から作れます。<code>(localdb)\MSSQLLocalDB</code> を開き、「データベース」を右クリックして「新しいデータベースの追加」で <code>ShopDb</code> を作ります。</p>
+<div class="alert alert-caution"><div class="alert-title">つまずきポイント</div><p>会社の SQL Server につなぐときの接続文字列（サーバー名、認証の方法、暗号化の設定）は、必ずデータベースの管理者に確認してください。<code>TrustServerCertificate=true</code> を本番の接続で使うと、通信を盗み見られる危険が高まります。</p></div>
+<h2 id="d-3-c-から-sql-server-を使う">D-3 C# から SQL Server を使う</h2>
+<p>NuGet で <strong>Microsoft.Data.SqlClient</strong> を追加します。第6部の <code>ProductDatabase</code> の一部を、SQL Server 用に書き換えると次のようになります。<code>Product</code> は、第7部と同じ <code>public record Product(int Id, string Title, string Category, decimal Price, int Stock);</code> とします。</p>
+<div class="code"><div class="code-bar"><span>C#</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-csharp">using Microsoft.Data.SqlClient;
+
+public class SqlServerProductDatabase
+{
+    private readonly string _connectionString;
+
+    public SqlServerProductDatabase(string connectionString)
+    {
+        _connectionString = connectionString;
+    }
+
+    /// &lt;summary&gt;テーブルがなければ作る&lt;/summary&gt;
+    public async Task InitializeAsync()
+    {
+        using var connection = new SqlConnection(_connectionString);
+        await connection.OpenAsync();
+
+        using var command = connection.CreateCommand();
+        command.CommandText = &quot;&quot;&quot;
+            IF OBJECT_ID(&#x27;Products&#x27;) IS NULL
+            CREATE TABLE Products (
+                Id       INT IDENTITY(1,1) PRIMARY KEY,
+                Title    NVARCHAR(200)  NOT NULL,
+                Category NVARCHAR(100)  NOT NULL,
+                Price    DECIMAL(10, 2) NOT NULL,
+                Stock    INT            NOT NULL
+            )
+            &quot;&quot;&quot;;
+        await command.ExecuteNonQueryAsync();
+    }
+
+    /// &lt;summary&gt;商品を追加し、振られた ID を返す&lt;/summary&gt;
+    public async Task&lt;int&gt; AddAsync(string title, string category, decimal price, int stock)
+    {
+        using var connection = new SqlConnection(_connectionString);
+        await connection.OpenAsync();
+
+        using var command = connection.CreateCommand();
+        command.CommandText = &quot;&quot;&quot;
+            INSERT INTO Products (Title, Category, Price, Stock)
+            OUTPUT INSERTED.Id
+            VALUES (@title, @category, @price, @stock)
+            &quot;&quot;&quot;;
+        command.Parameters.AddWithValue(&quot;@title&quot;, title);
+        command.Parameters.AddWithValue(&quot;@category&quot;, category);
+        command.Parameters.AddWithValue(&quot;@price&quot;, price);
+        command.Parameters.AddWithValue(&quot;@stock&quot;, stock);
+
+        return Convert.ToInt32(await command.ExecuteScalarAsync());
+    }
+
+    /// &lt;summary&gt;カテゴリで商品を探す&lt;/summary&gt;
+    public async Task&lt;List&lt;Product&gt;&gt; FindByCategoryAsync(string category)
+    {
+        List&lt;Product&gt; products = new List&lt;Product&gt;();
+
+        using var connection = new SqlConnection(_connectionString);
+        await connection.OpenAsync();
+
+        using var command = connection.CreateCommand();
+        command.CommandText = &quot;SELECT Id, Title, Category, Price, Stock FROM Products WHERE Category = @category ORDER BY Price&quot;;
+        command.Parameters.AddWithValue(&quot;@category&quot;, category);
+
+        using var reader = await command.ExecuteReaderAsync();
+        while (await reader.ReadAsync())
+        {
+            products.Add(new Product(
+                reader.GetInt32(0),
+                reader.GetString(1),
+                reader.GetString(2),
+                reader.GetDecimal(3),   // DECIMAL 型なので、そのまま decimal で取り出せる
+                reader.GetInt32(4)));
+        }
+        return products;
+    }
+}</code></pre></div>
+<p>SQLite のときとの違いは、次のとおりです。</p>
+<ul><li><code>NVARCHAR(200)</code>：日本語を含む文字列の型。( ) の中は最大の文字数</li><li><code>DECIMAL(10, 2)</code>：全体で10桁、小数点以下2桁の正確な数値。第6部のように <code>TEXT</code> にしなくてよく、<code>ORDER BY Price</code> で正しく並ぶ</li><li><code>OUTPUT INSERTED.Id</code>：追加した行の <code>Id</code> を、結果として返す</li><li><code>OpenAsync</code>、<code>ExecuteReaderAsync</code>、<code>ReadAsync</code>：サーバーとの通信を待つので、第5部と同じように <code>await</code> で待つ</li></ul>
+<div class="alert alert-note"><div class="alert-title">補足</div><p>.NET Framework には、<code>System.Data.SqlClient</code> という、標準で使える SQL Server 用のライブラリもあります。古いアプリでよく使われていますが、新しい機能は <code>Microsoft.Data.SqlClient</code> にだけ追加されています。新しく書くときは <code>Microsoft.Data.SqlClient</code> を使いましょう（.NET Framework でも NuGet で使えます）。</p></div>
+<h2 id="d-4-sql-の方言">D-4 SQL の方言</h2>
+<p>SQL は、データベースの種類ごとに少しずつ書き方が違います（<strong>方言</strong>と呼びます）。よく出合う違いです。</p>
+<div class="table-wrap"><table><thead><tr><th>やりたいこと</th><th>SQLite</th><th>SQL Server</th></tr></thead><tbody><tr><td>先頭から5件だけ</td><td><code>SELECT … LIMIT 5</code></td><td><code>SELECT TOP 5 …</code></td></tr><tr><td>10件飛ばして5件</td><td><code>LIMIT 5 OFFSET 10</code></td><td><code>ORDER BY … OFFSET 10 ROWS FETCH NEXT 5 ROWS ONLY</code></td></tr><tr><td>文字列をつなぐ</td><td><code>&#x27;A&#x27; || &#x27;B&#x27;</code></td><td><code>&#x27;A&#x27; + &#x27;B&#x27;</code></td></tr><tr><td>今の日時</td><td><code>datetime(&#x27;now&#x27;)</code></td><td><code>SYSDATETIME()</code></td></tr><tr><td>NULL を別の値にする</td><td><code>COALESCE(x, 0)</code> または <code>IFNULL(x, 0)</code></td><td><code>COALESCE(x, 0)</code> または <code>ISNULL(x, 0)</code></td></tr></tbody></table></div>
+<p><code>SELECT</code>・<code>INSERT</code>・<code>UPDATE</code>・<code>DELETE</code> や <code>WHERE</code>・<code>ORDER BY</code> のような基本は、ほぼ同じです。第6部で学んだことは、そのまま役に立ちます。</p>
+<div class="pager"><a class="prev" href="C.html">← 付録C Dapper と Entity Framework Core の紹介</a><a class="next" href="E.html">付録E APIキー・トークンの管理 →</a></div>
+</main>
+</div>
+<script src="../html/script.js"></script>
+</body>
+</html>

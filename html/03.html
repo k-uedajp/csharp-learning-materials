@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第3部 オブジェクト指向 | C#学習用教材</title>
+<link rel="stylesheet" href="../html/style.css">
+</head>
+<body>
+<header class="top"><a href="../はじめに開く.html">C#学習用教材</a></header>
+<div class="layout">
+<nav class="side">
+<div class="side-title">目次</div>
+<ul class="chapters"><li><a href="00.html">第0部 はじめに</a></li><li><a href="01.html">第1部 環境構築とVisual Studioの基本</a></li><li><a href="02.html">第2部 C#の基本文法</a></li><li class="current"><a href="03.html">第3部 オブジェクト指向</a></li><li><a href="04.html">第4部 実践的なC#</a></li><li><a href="05.html">第5部 非同期処理とAPI通信</a></li><li><a href="06.html">第6部 データベースの基礎</a></li><li><a href="07.html">第7部 WPF入門</a></li><li><a href="08.html">第8部 総合演習</a></li><li><a href="08s.html">総合演習 仕様書：商品管理クライアント</a></li><li><a href="A.html">付録A .NET Framework と .NET 10 の違い</a></li><li><a href="B.html">付録B MVVM の考え方</a></li><li><a href="C.html">付録C Dapper と Entity Framework Core の紹介</a></li><li><a href="D.html">付録D SQL Server への接続</a></li><li><a href="E.html">付録E APIキー・トークンの管理</a></li><li><a href="F.html">付録F よくあるエラー集</a></li><li><a href="G.html">付録G 用語集</a></li></ul>
+<div class="side-title">この章の内容</div><ul class="toc"><li class="lv2"><a href="#この部のゴール">この部のゴール</a></li><li class="lv2"><a href="#3-1-クラスとインスタンス">3-1 クラスとインスタンス</a></li><li class="lv2"><a href="#3-2-プロパティとコンストラクタ">3-2 プロパティとコンストラクタ</a></li><li class="lv2"><a href="#3-3-カプセル化とアクセス修飾子">3-3 カプセル化とアクセス修飾子</a></li><li class="lv2"><a href="#3-4-static-メンバー">3-4 static メンバー</a></li><li class="lv2"><a href="#3-5-継承と-override">3-5 継承と override</a></li><li class="lv2"><a href="#3-6-インターフェース">3-6 インターフェース</a></li><li class="lv2"><a href="#3-7-値型と参照型-null">3-7 値型と参照型、null</a></li><li class="lv2"><a href="#3-8-良いコードとsolid原則">3-8 良いコードとSOLID原則</a></li><li class="lv2"><a href="#演習問題">演習問題</a></li><li class="lv2"><a href="#セルフチェック">セルフチェック</a></li></ul>
+</nav>
+<main>
+<h1>第3部 オブジェクト指向</h1>
+<h2 id="この部のゴール">この部のゴール</h2>
+<ul><li>クラスとインスタンスの違いを説明できる</li><li>プロパティとコンストラクタを持つクラスを作れる</li><li>カプセル化の考え方で、値が壊れないクラスを作れる</li><li>継承とインターフェースを読んで、動きを説明できる</li><li>値型と参照型、null の違いを説明できる</li><li>良いコードの考え方と、SOLID原則の概要を説明できる</li></ul>
+<p>目安の時間：8時間</p>
+<div class="alert alert-tip"><div class="alert-title">ヒント</div><p>この部を最後まで進めたときの完成形は、「サンプルコード/03_オブジェクト指向」フォルダの <code>Chapter03.slnx</code> です。クラスは本文の最後の形になっていて、本文のサンプルを節を選んで実行できます。</p></div>
+<div class="alert alert-tip"><div class="alert-title">ヒント</div><p>この部では、<code>Chapter03</code> という名前の .NET 10 のコンソールアプリを作って進めます。クラスは、ソリューションエクスプローラーでプロジェクトを右クリックし、「追加」→「クラス」で、クラスごとに別のファイルとして作ります。</p></div>
+<div class="alert alert-note"><div class="alert-title">補足</div><p>この部では「商品（Product）」クラスを、節ごとに少しずつ育てていきます。</p></div>
+<h2 id="3-1-クラスとインスタンス">3-1 クラスとインスタンス</h2>
+<h3 id="なぜクラスが必要なのか">なぜクラスが必要なのか</h3>
+<p>第2部では、商品の情報を変数で扱いました。</p>
+<div class="code"><div class="code-bar"><span>C#</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-csharp">string title1 = &quot;ボールペン&quot;;
+decimal price1 = 1.20m;
+int stock1 = 240;
+
+string title2 = &quot;ノート&quot;;
+decimal price2 = 2.40m;
+int stock2 = 95;</code></pre></div>
+<p>商品が2つならまだしも、100個になったらどうでしょう。どの名前とどの価格が組なのかが分かりにくく、間違いのもとになります。</p>
+<p>そこで、「商品名・価格・在庫」をひとまとめにした <strong>型</strong> を自分で作ります。これが<strong>クラス</strong>です。</p>
+<h3 id="クラスを作る">クラスを作る</h3>
+<p>プロジェクトに <code>Product.cs</code> というクラスを追加し、次のように書きます。</p>
+<div class="code"><div class="code-bar"><span>C#</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-csharp">namespace Chapter03
+{
+    internal class Product
+    {
+        public string Title = &quot;&quot;;
+        public decimal Price;
+        public int Stock;
+    }
+}</code></pre></div>
+<p>クラスの中に書いた変数を<strong>フィールド</strong>と呼びます。<code>public</code> は「クラスの外から使ってよい」という意味です（3-3で詳しく学びます）。</p>
+<h3 id="インスタンスを作る">インスタンスを作る</h3>
+<p>クラスは<strong>設計図</strong>です。設計図から <code>new</code> で作った実物を<strong>インスタンス</strong>（または<strong>オブジェクト</strong>）と呼びます。</p>
+<div class="code"><div class="code-bar"><span>C#</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-csharp">static void Main(string[] args)
+{
+    Product pen = new Product();   // 設計図から、実物を1つ作る
+    pen.Title = &quot;ボールペン&quot;;
+    pen.Price = 1.20m;
+    pen.Stock = 240;
+
+    Product note = new Product();  // 同じ設計図から、別の実物を作る
+    note.Title = &quot;ノート&quot;;
+    note.Price = 2.40m;
+    note.Stock = 95;
+
+    Console.WriteLine($&quot;{pen.Title}：{pen.Price}ドル&quot;);
+    Console.WriteLine($&quot;{note.Title}：{note.Price}ドル&quot;);
+}</code></pre></div>
+<div class="table-wrap"><table><thead><tr><th>用語</th><th>たとえると</th><th>この例では</th></tr></thead><tbody><tr><td>クラス</td><td>たい焼きの「型」</td><td><code>Product</code></td></tr><tr><td>インスタンス</td><td>型から焼いた「たい焼き」1つ1つ</td><td><code>pen</code>、<code>note</code></td></tr></tbody></table></div>
+<p>同じ <code>Product</code> クラスから作っても、<code>pen</code> と <code>note</code> は別々の値を持つ、別のものです。</p>
+<p>クラスは型なので、<code>List&lt;T&gt;</code> にも入れられます。</p>
+<div class="code"><div class="code-bar"><span>C#</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-csharp">List&lt;Product&gt; products = new List&lt;Product&gt; { pen, note };
+foreach (Product p in products)
+{
+    Console.WriteLine($&quot;{p.Title}（在庫 {p.Stock}）&quot;);
+}</code></pre></div>
+<h2 id="3-2-プロパティとコンストラクタ">3-2 プロパティとコンストラクタ</h2>
+<h3 id="プロパティ">プロパティ</h3>
+<p>C#では、クラスの外から使う値は、フィールドではなく<strong>プロパティ</strong>にするのが基本です。</p>
+<div class="code"><div class="code-bar"><span>C#</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-csharp">internal class Product
+{
+    public string Title { get; set; } = &quot;&quot;;
+    public decimal Price { get; set; }
+    public int Stock { get; set; }
+}</code></pre></div>
+<p><code>{ get; set; }</code> は「値を読み取れる（get）、値を書き込める（set）」という意味です。使う側から見ると、フィールドと同じように <code>pen.Price = 1.20m;</code> と書けます。</p>
+<div class="alert alert-note"><div class="alert-title">補足</div><p>プロパティ名は、大文字で始めるのが一般的です（例：<code>Title</code>、<code>Price</code>）。第0部で見たとおり、Javaの getter／setter メソッドにあたるものを、C#ではプロパティで書きます。</p></div>
+<h3 id="値をチェックするプロパティ">値をチェックするプロパティ</h3>
+<p>プロパティの良いところは、値を入れるときにチェックを挟めることです。価格がマイナスにならないようにしてみましょう。</p>
+<div class="code"><div class="code-bar"><span>C#</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-csharp">internal class Product
+{
+    private decimal _price;  // 実際の値をしまっておく、外からは見えないフィールド
+
+    public decimal Price
+    {
+        get { return _price; }
+        set
+        {
+            if (value &lt; 0)
+            {
+                throw new ArgumentOutOfRangeException(nameof(value), &quot;価格は0以上にしてください。&quot;);
+            }
+            _price = value;  // value には、代入しようとした値が入っている
+        }
+    }
+}</code></pre></div>
+<p><code>throw</code> は、例外を<strong>自分で起こす</strong>命令です。おかしな値が入りそうになったら、その場で止めて知らせます。</p>
+<ul><li><code>new ArgumentOutOfRangeException(…)</code> は、「引数や値が、許される範囲の外にある」ことを表す例外を作っています。</li><li>1つ目の <code>nameof(value)</code> は、問題のあった値の名前です。<code>nameof(…)</code> と書くと、かっこの中の名前を文字列（ここでは <code>&quot;value&quot;</code>）にしてくれます。</li><li>2つ目は、何が問題なのかを伝える<strong>メッセージ</strong>です。</li></ul>
+<h4 id="起こした例外を受け止めて-メッセージを使う">起こした例外を受け止めて、メッセージを使う</h4>
+<p>第2部の 2-9 で学んだ <code>try-catch</code> を使うと、この例外を受け止められます。<code>catch (例外の種類 ex)</code> のように、例外の種類の後ろに変数名を書くと、受け止めた例外の中身をその変数で使えます。</p>
+<div class="code"><div class="code-bar"><span>C#</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-csharp">Product pen = new Product();
+try
+{
+    pen.Price = -1m;  // マイナスの価格を入れようとする
+}
+catch (ArgumentOutOfRangeException ex)
+{
+    // ex.Message には、throw するときに渡したメッセージが入っている
+    Console.WriteLine($&quot;エラー：{ex.Message}&quot;);
+}</code></pre></div>
+<div class="code"><div class="code-bar"><span></span><button type="button" class="copy">コピー</button></div><pre><code class="lang-text">エラー：価格は0以上にしてください。 (Parameter &#x27;value&#x27;)</code></pre></div>
+<p>メッセージの後ろに付いている <code>(Parameter &#x27;value&#x27;)</code> は、<code>nameof(value)</code> で渡した名前を、.NETが自動で付け加えたものです。</p>
+<div class="table-wrap"><table><thead><tr><th>よく使うもの</th><th>中身</th></tr></thead><tbody><tr><td><code>ex.Message</code></td><td>例外のメッセージ（何が起きたか）</td></tr><tr><td><code>ex.GetType().Name</code></td><td>例外の種類の名前（例：<code>ArgumentOutOfRangeException</code>）</td></tr></tbody></table></div>
+<div class="alert alert-tip"><div class="alert-title">ヒント</div><p>例外を起こす側（<code>throw</code>）は「何がおかしいのか」をメッセージで伝え、受け止める側（<code>catch</code>）はそのメッセージを画面に出したり記録したりする、という役割分担になっています。メッセージは、受け取った人が次に何をすればよいか分かるように書きましょう。</p></div>
+<h3 id="読み取り専用のプロパティ">読み取り専用のプロパティ</h3>
+<p><code>set</code> を書かない、または <code>private set</code> にすると、外からは書き換えられないプロパティになります。</p>
+<div class="code"><div class="code-bar"><span>C#</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-csharp">public int Id { get; }                 // 作った後は、誰も書き換えられない
+public int Stock { get; private set; } // クラスの中からだけ書き換えられる</code></pre></div>
+<h3 id="コンストラクタ">コンストラクタ</h3>
+<p>インスタンスを作るときに、必ず決めておきたい値があります。商品なら、IDや商品名がない商品は困ります。</p>
+<p><strong>コンストラクタ</strong>は、<code>new</code> したときに最初に1回だけ実行される、特別なメソッドです。クラスと同じ名前で、戻り値の型を書きません。</p>
+<div class="code"><div class="code-bar"><span>C#</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-csharp">internal class Product
+{
+    public int Id { get; }
+    public string Title { get; }
+    public decimal Price { get; set; }
+    public int Stock { get; private set; }
+
+    public Product(int id, string title, decimal price, int stock)
+    {
+        Id = id;
+        Title = title;
+        Price = price;
+        Stock = stock;
+    }
+}</code></pre></div>
+<div class="code"><div class="code-bar"><span>C#</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-csharp">Product pen = new Product(1, &quot;ボールペン&quot;, 1.20m, 240);
+// Product empty = new Product(); // 引数のないコンストラクタはないので、エラーになる</code></pre></div>
+<p>コンストラクタを書くと、「必要な値をそろえないとインスタンスを作れない」状態にできます。作り忘れの値がなくなるので、安全です。</p>
+<h3 id="自動実装プロパティ初期化子">自動実装プロパティ初期化子</h3>
+<p>クラス定義時にプロパティの宣言と同時に<code> = 値;</code> で初期値を設定する機能を<strong>自動実装プロパティ初期化子</strong>といいます。</p>
+<div class="code"><div class="code-bar"><span>C#</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-csharp">internal class SearchCondition
+{
+    public string Keyword { get; set; } = &quot;&quot;;
+    public int Limit { get; set; } = 20;
+}</code></pre></div>
+<div class="code"><div class="code-bar"><span>C#</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-csharp">var condition = new SearchCondition();
+Console.WriteLine(condition.Limit); // 「20」が出力</code></pre></div>
+<p>初期化子で設定された値はコンストラクタでの設定やインスタンスを生成した後に値を入れたりする前から、初期値として設定されています。</p>
+<h3 id="オブジェクト初期化子">オブジェクト初期化子</h3>
+<p><code>set</code> できるプロパティは、<code>new</code> の後ろの <code>{ }</code> でまとめて値を入れることもできます。これを<strong>オブジェクト初期化子</strong>と呼びます。</p>
+<div class="code"><div class="code-bar"><span>C#</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-csharp">internal class SearchCondition
+{
+    public string Keyword { get; set; } = &quot;&quot;;
+    public int Limit { get; set; } = 20;
+}</code></pre></div>
+<div class="code"><div class="code-bar"><span>C#</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-csharp">var condition = new SearchCondition { Keyword = &quot;ペン&quot;, Limit = 10 };</code></pre></div>
+<p>コンストラクタは「必ず必要な値」、オブジェクト初期化子は「必要に応じて変えたい値」と使い分けると、分かりやすいクラスになります。</p>
+<h2 id="3-3-カプセル化とアクセス修飾子">3-3 カプセル化とアクセス修飾子</h2>
+<h3 id="カプセル化とは">カプセル化とは</h3>
+<p><strong>カプセル化</strong>とは、クラスの中身を外から勝手にいじれないようにして、決められた方法でだけ操作させる考え方です。</p>
+<p>たとえば在庫を考えてみましょう。在庫が誰からでも <code>Stock = -5;</code> と書き換えられると、マイナスの在庫という、ありえない状態になってしまいます。そこで、在庫は直接書き換えさせず、「入荷する」「出荷する」というメソッドを通して変えさせます。</p>
+<div class="code"><div class="code-bar"><span>C#</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-csharp">internal class Product
+{
+    public int Id { get; }
+    public string Title { get; }
+    public decimal Price { get; set; }
+    public int Stock { get; private set; }  // 外からは読み取りだけ
+
+    public Product(int id, string title, decimal price, int stock)
+    {
+        Id = id;
+        Title = title;
+        Price = price;
+        Stock = stock;
+    }
+
+    /// &lt;summary&gt;入荷する&lt;/summary&gt;
+    public void AddStock(int quantity)
+    {
+        if (quantity &lt;= 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(quantity), &quot;入荷数は1以上にしてください。&quot;);
+        }
+        Stock += quantity;
+    }
+
+    /// &lt;summary&gt;出荷する。在庫が足りないときは出荷せずに false を返す。&lt;/summary&gt;
+    public bool RemoveStock(int quantity)
+    {
+        if (quantity &lt;= 0 || quantity &gt; Stock)
+        {
+            return false;
+        }
+        Stock -= quantity;
+        return true;
+    }
+}</code></pre></div>
+<div class="code"><div class="code-bar"><span>C#</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-csharp">Product pen = new Product(1, &quot;ボールペン&quot;, 1.20m, 10);
+pen.AddStock(5);                       // 15
+bool ok = pen.RemoveStock(20);         // 在庫が足りないので false、在庫は15のまま
+// pen.Stock = -5;                     // private set なので、エラーになって書けない</code></pre></div>
+<p>こうしておくと、<strong>在庫がおかしな値になることは絶対にない</strong>と、クラス自身が保証できます。</p>
+<h3 id="アクセス修飾子">アクセス修飾子</h3>
+<div class="table-wrap"><table><thead><tr><th>修飾子</th><th>使える範囲</th></tr></thead><tbody><tr><td><code>public</code></td><td>どこからでも</td></tr><tr><td><code>internal</code></td><td>同じプロジェクトの中から（クラスに何も書かないときの既定）</td></tr><tr><td><code>protected</code></td><td>自分のクラスと、それを継承したクラスから（3-5）</td></tr><tr><td><code>private</code></td><td>自分のクラスの中だけ（クラスの中のメンバーに何も書かないときの既定）</td></tr></tbody></table></div>
+<div class="alert alert-tip"><div class="alert-title">ヒント</div><p>迷ったら、まず <code>private</code> にしておき、外から使う必要が出たものだけを <code>public</code> にします。公開する部分が少ないほど、クラスの使い方を間違えにくくなります。</p></div>
+<h2 id="3-4-static-メンバー">3-4 static メンバー</h2>
+<p>これまでのプロパティやメソッドは、インスタンスごとに別々の値を持つものでした（<code>pen.Stock</code> と <code>note.Stock</code> は別の値）。これに対して <code>static</code> を付けたメンバーは、<strong>インスタンスを作らずに、クラスそのものから使う</strong>ものです。</p>
+<div class="code"><div class="code-bar"><span>C#</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-csharp">internal static class PriceCalculator
+{
+    public const decimal TaxRate = 0.10m;
+
+    /// &lt;summary&gt;ドルの価格を円に換算する&lt;/summary&gt;
+    public static decimal ConvertToYen(decimal priceUsd, decimal usdJpy)
+    {
+        return Math.Round(priceUsd * usdJpy, 0, MidpointRounding.AwayFromZero);
+    }
+}</code></pre></div>
+<div class="code"><div class="code-bar"><span>C#</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-csharp">decimal yen = PriceCalculator.ConvertToYen(1.20m, 159.74m); // new せずに使える</code></pre></div>
+<ul><li>計算だけをするメソッドのように、<strong>インスタンスごとの値を使わない処理</strong>は <code>static</code> にします。<code>Math.Round</code> や <code>Console.WriteLine</code> も <code>static</code> メソッドです。</li><li><code>static class</code> にすると、そのクラスは <code>new</code> できず、<code>static</code> メンバーだけを持つクラスになります。</li><li>第2部で <code>Main</code> から呼ぶメソッドに <code>static</code> を付けていたのは、<code>Main</code> 自体が <code>static</code> で、インスタンスを作らずに呼び出していたからです。</li></ul>
+<div class="alert alert-caution"><div class="alert-title">つまずきポイント</div><p><code>static</code> なプロパティやフィールドは、アプリ全体で1つしかない値になります。便利ですが、どこからでも書き換えられる値が増えると、どこで値が変わったのか追いにくくなります。使うのは「本当にアプリ全体で1つでよいもの」だけにしましょう。</p></div>
+<h2 id="3-5-継承と-override">3-5 継承と override</h2>
+<h3 id="継承とは">継承とは</h3>
+<p><strong>継承</strong>は、あるクラスの中身を受け継いで、新しいクラスを作る仕組みです。受け継がれる側を<strong>基底クラス</strong>（親）、受け継ぐ側を<strong>派生クラス</strong>（子）と呼びます。C#では <code>:</code>（コロン）で書きます。</p>
+<p>例として、送料の計算を考えます。通常の商品は送料が一律ですが、家具のような大型の商品は、重さによって送料が変わることにします。</p>
+<p>まず、3-3で作った <code>Product</code> クラスに、送料を計算するメソッドを追加します。</p>
+<div class="code"><div class="code-bar"><span>C#</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-csharp">// 基底クラス：すべての商品に共通する部分
+internal class Product
+{
+    // （3-3で作ったプロパティ、コンストラクタ、AddStock、RemoveStock はそのまま）
+
+    /// &lt;summary&gt;送料を計算する（通常の商品は一律5ドル）&lt;/summary&gt;
+    public virtual decimal GetShippingFee()
+    {
+        return 5m;
+    }
+}</code></pre></div>
+<p>次に、<code>Product</code> を継承した <code>LargeProduct</code> クラスを、新しいファイルに作ります。</p>
+<div class="code"><div class="code-bar"><span>C#</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-csharp">// 派生クラス：大型の商品（家具など）
+internal class LargeProduct : Product
+{
+    public decimal WeightKg { get; }
+
+    public LargeProduct(int id, string title, decimal price, int stock, decimal weightKg)
+        : base(id, title, price, stock)   // 基底クラスのコンストラクタを呼ぶ
+    {
+        WeightKg = weightKg;
+    }
+
+    /// &lt;summary&gt;大型商品は、重さによって送料が変わる&lt;/summary&gt;
+    public override decimal GetShippingFee()
+    {
+        return 20m + WeightKg * 0.5m;
+    }
+}</code></pre></div>
+<ul><li><code>LargeProduct</code> は、<code>Title</code> や <code>Price</code>、<code>AddStock</code> などを自分で書いていませんが、<code>Product</code> から受け継いでいるので使えます。</li><li><code>: base(...)</code> は、「基底クラス（<code>Product</code>）のコンストラクタに、この値を渡して呼ぶ」という意味です。共通部分の初期化は <code>Product</code> に任せ、<code>LargeProduct</code> は自分だけが持つ <code>WeightKg</code> を設定します。</li><li>基底クラスで <code>virtual</code> を付けたメソッドは、派生クラスで <code>override</code> を付けて<strong>中身を書き換え</strong>られます。</li></ul>
+<div class="code"><div class="code-bar"><span>C#</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-csharp">List&lt;Product&gt; items = new List&lt;Product&gt;
+{
+    new Product(1, &quot;ボールペン&quot;, 1.20m, 240),
+    new LargeProduct(2, &quot;昇降デスク&quot;, 459m, 5, 30m),
+};
+
+foreach (Product item in items)
+{
+    // 同じ GetShippingFee() でも、実際のクラスによって中身が変わる
+    Console.WriteLine($&quot;{item.Title}：送料 {item.GetShippingFee()}ドル&quot;);
+}
+// ボールペン：送料 5ドル
+// 昇降デスク：送料 35.0ドル</code></pre></div>
+<p><code>List&lt;Product&gt;</code> に <code>LargeProduct</code> を入れられるのは、<code>LargeProduct</code> も <code>Product</code> の一種だからです。</p>
+<p>このように、同じメソッドを呼んでも、実際のインスタンスの種類によって動きが変わることを<strong>ポリモーフィズム</strong>（多態性）と呼びます。</p>
+<h3 id="tostring-の-override">ToString の override</h3>
+<p>継承の考え方を、実務でいちばんよく使うのが <code>ToString</code> の override です。C#のクラスはすべて、<code>object</code> というクラスを自動的に継承していて、<code>ToString()</code> というメソッドを持っています。これを override すると、インスタンスを文字列にしたときの表示を決められます。</p>
+<div class="code"><div class="code-bar"><span>C#</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-csharp">internal class Product
+{
+    // （プロパティとコンストラクタは省略）
+
+    public override string ToString()
+    {
+        return $&quot;【ID:{Id}】{Title} {Price:N2}ドル（在庫 {Stock}）&quot;;
+    }
+}</code></pre></div>
+<div class="code"><div class="code-bar"><span>C#</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-csharp">Product pen = new Product(1, &quot;ボールペン&quot;, 1.20m, 240);
+Console.WriteLine(pen); // 【ID:1】ボールペン 1.20ドル（在庫 240）</code></pre></div>
+<p>デバッグ中に変数の中身を見るときにも、この表示が使われるので便利です。</p>
+<h3 id="既存のクラスを読むための継承">既存のクラスを読むための継承</h3>
+<p>自分で継承を使ったクラスを設計する機会は、実はそれほど多くありません。それよりも、<strong>.NETが用意しているクラスを継承して使う</strong>場面の方がずっと多くあります。第7部で学ぶWPFの画面は、次のように書かれています。</p>
+<div class="code"><div class="code-bar"><span>C#</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-csharp">public partial class MainWindow : Window
+{
+    // Window クラスを継承しているので、
+    // Title、Width、Show()、Close() などを最初から使える
+}</code></pre></div>
+<p><code>: Window</code> を見たら、「画面の基本的な機能は <code>Window</code> から受け継いでいるんだな」と読めれば十分です。</p>
+<div class="alert alert-caution"><div class="alert-title">つまずきポイント</div><p>継承を何段も重ねると、どこに何が書いてあるのかを追うのが大変になります。「共通部分をまとめたいから」というだけで継承を使うのは避け、次に学ぶインターフェースを使えないか、まず考えましょう。</p></div>
+<h2 id="3-6-インターフェース">3-6 インターフェース</h2>
+<h3 id="インターフェースとは">インターフェースとは</h3>
+<p><strong>インターフェース</strong>は、「このメソッドを持っていること」という<strong>約束（契約）</strong>だけを決めたものです。中身の処理は書きません。名前は <code>I</code> で始めるのが決まりです。</p>
+<p>例として、商品の値引きのルールを考えます。値引きのルールは、「値引きなし」「全品10%引き」「10個以上で5%引き」など、いろいろあります。</p>
+<div class="code"><div class="code-bar"><span>C#</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-csharp">/// &lt;summary&gt;値引きのルール&lt;/summary&gt;
+internal interface IDiscountPolicy
+{
+    /// &lt;summary&gt;値引き後の金額を計算する&lt;/summary&gt;
+    decimal Apply(decimal unitPrice, int quantity);
+}</code></pre></div>
+<p>この約束を守るクラスを、いくつか作ります。インターフェースを実装するときも <code>:</code> を使います。</p>
+<div class="code"><div class="code-bar"><span>C#</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-csharp">/// &lt;summary&gt;値引きなし&lt;/summary&gt;
+internal class NoDiscount : IDiscountPolicy
+{
+    public decimal Apply(decimal unitPrice, int quantity)
+    {
+        return unitPrice * quantity;
+    }
+}
+
+/// &lt;summary&gt;全品◯%引き&lt;/summary&gt;
+internal class PercentDiscount : IDiscountPolicy
+{
+    private readonly decimal _rate;
+
+    public PercentDiscount(decimal rate)
+    {
+        _rate = rate;
+    }
+
+    public decimal Apply(decimal unitPrice, int quantity)
+    {
+        return unitPrice * quantity * (1 - _rate);
+    }
+}</code></pre></div>
+<p>使う側は、<code>IDiscountPolicy</code> という約束だけを知っていれば、中身がどのクラスかを気にせずに使えます。</p>
+<div class="code"><div class="code-bar"><span>C#</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-csharp">static void ShowTotal(IDiscountPolicy policy)
+{
+    decimal total = policy.Apply(1.20m, 10);
+    Console.WriteLine($&quot;合計：{total:N2}ドル&quot;);
+}
+
+ShowTotal(new NoDiscount());             // 合計：12.00ドル
+ShowTotal(new PercentDiscount(0.10m));   // 合計：10.80ドル</code></pre></div>
+<div class="alert alert-note"><div class="alert-title">補足</div><p><code>readonly</code> は「コンストラクタの中でしか値を入れられないフィールド」です。作った後に変わらない値に付けておくと安全です。</p></div>
+<h3 id="継承とインターフェースの使い分け">継承とインターフェースの使い分け</h3>
+<div class="table-wrap"><table><thead><tr><th></th><th>継承</th><th>インターフェース</th></tr></thead><tbody><tr><td>受け継ぐもの</td><td>中身（データと処理）ごと</td><td>約束（メソッドの形）だけ</td></tr><tr><td>いくつ付けられるか</td><td>1つのクラスだけ</td><td>いくつでも</td></tr><tr><td>向いている場面</td><td>.NETのクラス（<code>Window</code> など）を使うとき</td><td>「同じように使えるが、中身が違うもの」を切り替えたいとき</td></tr></tbody></table></div>
+<h2 id="3-7-値型と参照型-null">3-7 値型と参照型、null</h2>
+<h3 id="値型と参照型">値型と参照型</h3>
+<p>C#の型は、大きく<strong>値型</strong>と<strong>参照型</strong>に分かれます。この違いは、変数を別の変数に代入したときに現れます。</p>
+<div class="table-wrap"><table><thead><tr><th>種類</th><th>主な型</th><th>代入したとき</th></tr></thead><tbody><tr><td>値型</td><td><code>int</code>、<code>decimal</code>、<code>bool</code>、<code>DateTime</code> など</td><td><strong>値そのもの</strong>がコピーされる</td></tr><tr><td>参照型</td><td>クラス（<code>Product</code> など）、<code>List&lt;T&gt;</code>、配列</td><td><strong>置き場所（参照）</strong>がコピーされ、同じものを指す</td></tr></tbody></table></div>
+<div class="code"><div class="code-bar"><span>C#</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-csharp">// 値型：コピーなので、b を変えても a は変わらない
+int a = 10;
+int b = a;
+b = 20;
+Console.WriteLine(a); // 10
+
+// 参照型：同じものを指しているので、p2 を変えると p1 も変わる
+Product p1 = new Product(1, &quot;ボールペン&quot;, 1.20m, 240);
+Product p2 = p1;
+p2.Price = 1.50m;
+Console.WriteLine(p1.Price); // 1.50</code></pre></div>
+<div class="alert alert-caution"><div class="alert-title">つまずきポイント</div><p>参照型の値をメソッドに渡すと、メソッドの中での変更が、呼び出し元にも反映されます。「コピーを渡したつもりで中身を書き換えてしまった」というバグはよく起きるので、参照型を扱うときは、どこで値が変わるかを意識しましょう。</p></div>
+<div class="alert alert-note"><div class="alert-title">補足</div><p><code>string</code> は参照型ですが、中身を書き換えることができない（新しい文字列を作る）ように作られているため、値型のような感覚で使えます。</p></div>
+<h3 id="null">null</h3>
+<p>参照型の変数には、「何も指していない」ことを表す <strong>null</strong> を入れられます。null の変数のプロパティやメソッドを使おうとすると、<code>NullReferenceException</code> というエラーで止まります。業務のプログラムで最も多いエラーの1つです。</p>
+<p>試してみましょう。IDで商品を探し、見つからなければ null を返すメソッド <code>FindProduct</code> を <code>Program</code> クラスに作ります。</p>
+<div class="code"><div class="code-bar"><span>C#</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-csharp">internal class Program
+{
+    static void Main(string[] args)
+    {
+        List&lt;Product&gt; products = new List&lt;Product&gt;
+        {
+            new Product(1, &quot;ボールペン&quot;, 1.20m, 240),
+            new Product(2, &quot;リングノート B5&quot;, 2.40m, 95),
+        };
+
+        Product? found = FindProduct(products, 999); // ID 999 の商品はないので null が返る
+        Console.WriteLine(found.Title);              // found が null なので、ここで止まる
+    }
+
+    /// &lt;summary&gt;IDで商品を探す。見つからなければ null を返す。&lt;/summary&gt;
+    static Product? FindProduct(List&lt;Product&gt; products, int id)
+    {
+        foreach (Product product in products)
+        {
+            if (product.Id == id)
+            {
+                return product;  // 見つかったら、その商品を返して終わる
+            }
+        }
+        return null;  // 最後まで見つからなかった
+    }
+}</code></pre></div>
+<p>実行すると、<code>Console.WriteLine(found.Title);</code> の行で <code>NullReferenceException</code> が起きて止まります。<code>Product?</code> の <code>?</code> の意味は、次で説明します。</p>
+<p>.NET 10 のプロジェクトでは、<strong>null 許容参照型</strong>という仕組みが有効になっています。型名の後ろに <code>?</code> を付けた変数（<code>Product?</code>）だけが null を入れてよい変数になり、null のまま使おうとすると、Visual Studioが緑の波線で警告してくれます。</p>
+<p>null を安全に扱う書き方を覚えておきましょう。</p>
+<div class="code"><div class="code-bar"><span>C#</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-csharp">Product? found = FindProduct(products, 999);
+
+// 1. null かどうかを調べてから使う
+if (found is null)
+{
+    Console.WriteLine(&quot;商品が見つかりません&quot;);
+}
+else
+{
+    Console.WriteLine(found.Title);
+}
+
+// 2. ?. を使う：found が null なら、全体が null になる（エラーにならない）
+string? title = found?.Title;
+
+// 3. ?? を使う：左が null なら、右の値を使う
+string display = found?.Title ?? &quot;（見つかりません）&quot;;</code></pre></div>
+<div class="alert alert-warning"><div class="alert-title">【Framework不可】</div><p>null 許容参照型（<code>Product?</code> のように参照型に <code>?</code> を付ける書き方）は C# 8 で追加されました。.NET Framework のプロジェクトでは、既定では使えません。</p></div>
+<p>値型に <code>?</code> を付けた <code>int?</code> や <code>decimal?</code> は、「値がない」ことを表せる値型です。こちらは .NET Framework でも使えます。</p>
+<div class="code"><div class="code-bar"><span>C#</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-csharp">decimal? discountRate = null; // 割引率が「まだ決まっていない」</code></pre></div>
+<h3 id="中身で比べたいときはレコード型">中身で比べたいときはレコード型</h3>
+<p>クラスのインスタンスを <code>==</code> で比べると、<strong>中身ではなく、同じものを指しているか</strong>で比べられます。</p>
+<div class="code"><div class="code-bar"><span>C#</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-csharp">var a = new Product(1, &quot;ボールペン&quot;, 1.20m, 240);
+var b = new Product(1, &quot;ボールペン&quot;, 1.20m, 240);
+Console.WriteLine(a == b); // False（中身は同じでも、別々に作ったもの）</code></pre></div>
+<p>APIから受け取ったデータのように「中身が同じなら同じものとして扱いたい」データには、<strong>レコード型</strong>が便利です。1行で定義でき、中身で比べられます。</p>
+<div class="code"><div class="code-bar"><span>C#</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-csharp">public record ExchangeRate(string Base, string Quote, decimal Rate);
+
+var r1 = new ExchangeRate(&quot;USD&quot;, &quot;JPY&quot;, 159.74m);
+var r2 = new ExchangeRate(&quot;USD&quot;, &quot;JPY&quot;, 159.74m);
+Console.WriteLine(r1 == r2); // True（中身が同じ）
+Console.WriteLine(r1);       // ExchangeRate { Base = USD, Quote = JPY, Rate = 159.74 }</code></pre></div>
+<p>レコード型は、第5部でAPIのデータを受け取るときに本格的に使います。</p>
+<div class="alert alert-warning"><div class="alert-title">【Framework不可】</div><p>レコード型は C# 9 で追加されました。.NET Framework では使えないので、プロパティとコンストラクタを持つクラスで書きます。</p></div>
+<h2 id="3-8-良いコードとsolid原則">3-8 良いコードとSOLID原則</h2>
+<h3 id="良いコードとは">良いコードとは</h3>
+<p>プログラムは、書く時間よりも<strong>読まれる時間</strong>の方がずっと長いものです。自分が数か月後に読み返すときや、他の人が修正するときに、すぐに理解できるコードが「良いコード」です。まずは次の5つを意識しましょう。</p>
+<div class="table-wrap"><table><thead><tr><th>ポイント</th><th>悪い例</th><th>良い例</th></tr></thead><tbody><tr><td>中身がわかる名前を付ける</td><td><code>int n;</code>、<code>void Proc1()</code></td><td><code>int stockCount;</code>、<code>void ShowStockStatus()</code></td></tr><tr><td>意味のある数字には名前を付ける</td><td><code>price * 0.1m</code></td><td><code>price * TaxRate</code>（<code>const decimal TaxRate = 0.10m;</code>）</td></tr><tr><td>メソッドは短く、1つの仕事だけ</td><td>100行ある <code>Main</code></td><td>処理ごとに分けたメソッド</td></tr><tr><td>条件が合わないときは先に抜ける</td><td>if の中に if が何段も重なる</td><td>先頭で <code>if (…) return;</code> してから本題を書く</td></tr><tr><td>コメントには「なぜ」を書く</td><td><code>i++; // i を1増やす</code></td><td><code>// APIの上限が100件なので、100件ずつ取得する</code></td></tr></tbody></table></div>
+<p>4つ目の「先に抜ける」書き方（<strong>早期リターン</strong>）の例です。</p>
+<div class="code"><div class="code-bar"><span>C#</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-csharp">// 悪い例：入れ子が深くて読みにくい
+static void Ship(Product? product, int quantity)
+{
+    if (product != null)
+    {
+        if (quantity &gt; 0)
+        {
+            if (product.RemoveStock(quantity))
+            {
+                Console.WriteLine(&quot;出荷しました&quot;);
+            }
+        }
+    }
+}
+
+// 良い例：おかしな場合を先に片付けてから、本題を書く
+static void Ship(Product? product, int quantity)
+{
+    if (product is null || quantity &lt;= 0)
+    {
+        return;
+    }
+    if (!product.RemoveStock(quantity))
+    {
+        Console.WriteLine(&quot;在庫が足りません&quot;);
+        return;
+    }
+    Console.WriteLine(&quot;出荷しました&quot;);
+}</code></pre></div>
+<h3 id="solid原則">SOLID原則</h3>
+<p>オブジェクト指向で「変更しやすいクラス」を作るための、代表的な5つの原則の頭文字を取って<strong>SOLID原則</strong>と呼びます。最初からすべてを守る必要はありません。ここでは「こういう考え方がある」と知っておき、コードを書くときの道しるべにしてください。</p>
+<h4 id="s-単一責任の原則-single-responsibility-principle">S：単一責任の原則（Single Responsibility Principle）</h4>
+<p><strong>1つのクラス（メソッド）には、1つの役割だけを持たせる</strong>という原則です。第2部の2-6で、「足し算する」と「表示する」をメソッドに分けたのが、まさにこの考え方です。</p>
+<p>クラスでも同じです。たとえば「商品のデータ」「APIとの通信」「画面への表示」を1つのクラスに詰め込むと、通信の方法を変えたいだけなのに、画面のコードまで触ることになります。役割ごとにクラスを分けておけば、変更の影響がそのクラスだけで済みます。</p>
+<p>総合演習のアプリも、<code>Product</code>（データ）、<code>DummyJsonApi</code>（通信）、<code>AppDatabase</code>（保存）、<code>MainWindow</code>（画面）のように、役割ごとにクラスを分けています。</p>
+<h4 id="o-開放閉鎖の原則-open-closed-principle">O：開放閉鎖の原則（Open-Closed Principle）</h4>
+<p><strong>機能を追加するときは、既存のコードを書き換えずに、新しいコードを足すだけで済むようにする</strong>という原則です。</p>
+<p>3-6の値引きのルールがよい例です。新しく「会員は15%引き」というルールが増えても、<code>IDiscountPolicy</code> を実装したクラスを1つ追加するだけで済み、<code>ShowTotal</code> などの既存のコードは変える必要がありません。</p>
+<h4 id="l-リスコフの置換原則-liskov-substitution-principle">L：リスコフの置換原則（Liskov Substitution Principle）</h4>
+<p><strong>基底クラスの代わりに派生クラスを使っても、おかしな動きをしないようにする</strong>という原則です。3-5で <code>Product</code> のリストに <code>LargeProduct</code> を入れても、問題なく送料を計算できたのは、この原則が守られているからです。逆に、派生クラスで override したメソッドが、基底クラスでは起きない例外を投げるような作りにすると、使う側が困ります。</p>
+<h4 id="i-インターフェース分離の原則-interface-segregation-principle">I：インターフェース分離の原則（Interface Segregation Principle）</h4>
+<p><strong>インターフェースは、使う側に必要なメソッドだけを持つ、小さなものにする</strong>という原則です。何でもできる巨大なインターフェースを作ると、実装するクラスが使わないメソッドまで書かなければならなくなります。</p>
+<h4 id="d-依存性逆転の原則-dependency-inversion-principle">D：依存性逆転の原則（Dependency Inversion Principle）</h4>
+<p><strong>具体的なクラスではなく、インターフェース（約束）に頼って書く</strong>という原則です。総合演習で、画面が <code>DummyJsonApi</code> を直接使わず、<code>IProductApi</code> という約束だけを使っているのがこの例です。そのおかげで、本物のAPIとオフライン用のデータを、画面のコードを変えずに切り替えられます。</p>
+<div class="alert alert-tip"><div class="alert-title">ヒント</div><p>SOLID原則は、守ること自体が目的ではありません。「この変更をするとき、触るべき場所はどこか」を考えたときに、それが少なくて済むように作るための道具です。まずはS（単一責任）から意識してみましょう。</p></div>
+<h2 id="演習問題">演習問題</h2>
+<p>解答例は「サンプルコード/03_オブジェクト指向」フォルダにあります。<code>Chapter03Answers.slnx</code> を開いて実行すると、演習の番号を選んで解答例を動かせます。</p>
+<h3 id="基本">基本</h3>
+<h4 id="演習1-商品クラスを作る">演習1 商品クラスを作る</h4>
+<p>次の条件を満たす <code>Product</code> クラスを作ってください。</p>
+<ul><li>プロパティ：<code>Id</code>（int、読み取り専用）、<code>Title</code>（string、読み取り専用）、<code>Price</code>（decimal）、<code>Stock</code>（int、外からは読み取りのみ）</li><li>コンストラクタで、4つの値をすべて受け取る</li><li><code>Price</code> にマイナスの値を入れようとしたら、<code>ArgumentOutOfRangeException</code> を起こす</li></ul>
+<p><code>Main</code> で商品を2つ作り、それぞれの商品名と価格を表示してください。</p>
+<p>また、 <code>try-catch</code> を使用してマイナスの価格を入れた時に、例外のメッセージを表示してください。</p>
+<h4 id="演習2-入荷と出荷">演習2 入荷と出荷</h4>
+<p>演習1の <code>Product</code> クラスに、3-3の <code>AddStock</code>（入荷）と <code>RemoveStock</code>（出荷）を追加してください。<code>Main</code> で次の順に操作し、そのたびに在庫を表示します。</p>
+<ol><li>在庫10個の商品を作る</li><li>5個入荷する（15個になる）</li><li>20個出荷しようとする（在庫が足りないので「在庫が足りません」と表示し、15個のまま）</li><li>12個出荷する（3個になる）</li></ol>
+<h4 id="演習3-表示を整える">演習3 表示を整える</h4>
+<p><code>Product</code> クラスで <code>ToString</code> を override し、<code>Console.WriteLine(product)</code> で次の形で表示されるようにしてください。在庫が0のときは、在庫の代わりに「在庫切れ」と表示します。</p>
+<div class="code"><div class="code-bar"><span></span><button type="button" class="copy">コピー</button></div><pre><code class="lang-text">【ID:1】ボールペン 1.20ドル（在庫 240）
+【ID:2】蛍光ペン 6色セット 5.60ドル（在庫切れ）</code></pre></div>
+<h3 id="応用">応用</h3>
+<h4 id="演習4-値引きのルールを追加する">演習4 値引きのルールを追加する</h4>
+<p>3-6の <code>IDiscountPolicy</code> を使い、「数量が10個以上なら5%引き、10個未満なら値引きなし」という <code>BulkDiscount</code> クラスを追加してください。<code>NoDiscount</code>、<code>PercentDiscount(0.10m)</code>、<code>BulkDiscount</code> の3つについて、単価1.20ドルで数量5個と10個の合計を表示します。既存のクラスを書き換えずに追加できること（開放閉鎖の原則）を確かめましょう。</p>
+<h4 id="演習5-在庫一覧クラス">演習5 在庫一覧クラス</h4>
+<p>複数の商品をまとめて管理する <code>Inventory</code> クラスを作ってください。</p>
+<ul><li><code>List&lt;Product&gt;</code> を private なフィールドとして持つ</li><li><code>Add(Product product)</code>：商品を追加する</li><li><code>FindById(int id)</code>：IDで商品を探して返す。見つからなければ <code>null</code> を返す（戻り値の型は <code>Product?</code>）</li><li><code>GetTotalValue()</code>：すべての商品の「価格 × 在庫」の合計を返す</li></ul>
+<p><code>Main</code> で商品を3つ追加し、在庫金額の合計と、ID 2 と ID 99 を探した結果を表示してください。見つからなかったときは「見つかりません」と表示します。</p>
+<h2 id="セルフチェック">セルフチェック</h2>
+<ul class="tasks"><li><label class="task"><input type="checkbox"> クラスとインスタンスの違いを、たとえを使って説明できる</label></li><li><label class="task"><input type="checkbox"> プロパティとコンストラクタを持つクラスを作れる</label></li><li><label class="task"><input type="checkbox"> プロパティやメソッドで値をチェックし、おかしな値が入らないようにできる</label></li><li><label class="task"><input type="checkbox"> <code>public</code> と <code>private</code> を使い分ける理由を説明できる</label></li><li><label class="task"><input type="checkbox"> <code>static</code> を付けるメンバーと付けないメンバーの違いを説明できる</label></li><li><label class="task"><input type="checkbox"> <code>override</code> されたメソッドを読んで、どちらの処理が動くか説明できる</label></li><li><label class="task"><input type="checkbox"> インターフェースを使うと、中身を切り替えられる理由を説明できる</label></li><li><label class="task"><input type="checkbox"> 値型と参照型で、代入したときの動きの違いを説明できる</label></li><li><label class="task"><input type="checkbox"> null を安全に扱う書き方（<code>is null</code>、<code>?.</code>、<code>??</code>）を使える</label></li></ul>
+<div class="pager"><a class="prev" href="02.html">← 第2部 C#の基本文法</a><a class="next" href="04.html">第4部 実践的なC# →</a></div>
+</main>
+</div>
+<script src="../html/script.js"></script>
+</body>
+</html>

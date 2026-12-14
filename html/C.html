@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>付録C Dapper と Entity Framework Core の紹介 | C#学習用教材</title>
+<link rel="stylesheet" href="../html/style.css">
+</head>
+<body>
+<header class="top"><a href="../はじめに開く.html">C#学習用教材</a></header>
+<div class="layout">
+<nav class="side">
+<div class="side-title">目次</div>
+<ul class="chapters"><li><a href="00.html">第0部 はじめに</a></li><li><a href="01.html">第1部 環境構築とVisual Studioの基本</a></li><li><a href="02.html">第2部 C#の基本文法</a></li><li><a href="03.html">第3部 オブジェクト指向</a></li><li><a href="04.html">第4部 実践的なC#</a></li><li><a href="05.html">第5部 非同期処理とAPI通信</a></li><li><a href="06.html">第6部 データベースの基礎</a></li><li><a href="07.html">第7部 WPF入門</a></li><li><a href="08.html">第8部 総合演習</a></li><li><a href="08s.html">総合演習 仕様書：商品管理クライアント</a></li><li><a href="A.html">付録A .NET Framework と .NET 10 の違い</a></li><li><a href="B.html">付録B MVVM の考え方</a></li><li class="current"><a href="C.html">付録C Dapper と Entity Framework Core の紹介</a></li><li><a href="D.html">付録D SQL Server への接続</a></li><li><a href="E.html">付録E APIキー・トークンの管理</a></li><li><a href="F.html">付録F よくあるエラー集</a></li><li><a href="G.html">付録G 用語集</a></li></ul>
+<div class="side-title">この章の内容</div><ul class="toc"><li class="lv2"><a href="#c-1-第6部のコードのおさらい">C-1 第6部のコードのおさらい</a></li><li class="lv2"><a href="#c-2-dapper">C-2 Dapper</a></li><li class="lv2"><a href="#c-3-entity-framework-core">C-3 Entity Framework Core</a></li><li class="lv2"><a href="#c-4-どれを選ぶか">C-4 どれを選ぶか</a></li></ul>
+</nav>
+<main>
+<h1>付録C Dapper と Entity Framework Core の紹介</h1>
+<p>第6部では、<code>SqliteCommand</code> と <code>SqliteDataReader</code> を使って、SQLを実行し、結果をレコード型に詰め替えるコードを自分で書きました。業務では、この「詰め替え」を自動で行ってくれるライブラリを使うことがよくあります。この付録では、よく使われる2つのライブラリを紹介します。</p>
+<div class="table-wrap"><table><thead><tr><th>ライブラリ</th><th>特徴</th><th>向いている場面</th></tr></thead><tbody><tr><td><strong>Dapper</strong></td><td>SQLは自分で書く。結果をクラスに詰め替える部分だけを自動にする</td><td>SQLを細かく制御したい。既存のデータベースを使う</td></tr><tr><td><strong>Entity Framework Core</strong>（EF Core）</td><td>SQLを書かずに、LINQでデータベースを操作できる。テーブルもクラスから作れる</td><td>新しくデータベースから作る。SQLを書く量を減らしたい</td></tr></tbody></table></div>
+<p>どちらも NuGet で追加して使います（第4部の4-5）。</p>
+<h2 id="c-1-第6部のコードのおさらい">C-1 第6部のコードのおさらい</h2>
+<p>第6部の <code>ProductDatabase</code> では、カテゴリで商品を探すとき、次のように書きました（第6部の演習1）。</p>
+<div class="code"><div class="code-bar"><span>C#</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-csharp">List&lt;Product&gt; products = new List&lt;Product&gt;();
+
+using var connection = Open();
+using var command = connection.CreateCommand();
+command.CommandText = &quot;SELECT Id, Title, Category, Price, Stock, Note FROM Products WHERE Category = $category&quot;;
+command.Parameters.AddWithValue(&quot;$category&quot;, category);
+
+using var reader = command.ExecuteReader();
+while (reader.Read())
+{
+    products.Add(ReadProduct(reader));   // 1行ずつ Product に詰め替える
+}
+return products;</code></pre></div>
+<p>SQLを実行するたびに、パラメータを入れる、データリーダーで1行ずつ読む、列の番号を指定して詰め替える、という同じような処理を書く必要がありました。</p>
+<h2 id="c-2-dapper">C-2 Dapper</h2>
+<p>NuGet で <strong>Dapper</strong> を追加すると、<code>SqliteConnection</code> などの接続に、SQLを実行して結果を詰め替えるメソッドが増えます。</p>
+<div class="code"><div class="code-bar"><span>C#</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-csharp">using Dapper;
+
+public List&lt;ProductItem&gt; FindByCategory(string category)
+{
+    using var connection = Open();
+    // SQL の結果の列名と同じ名前のプロパティに、自動で値が入る
+    return connection.Query&lt;ProductItem&gt;(
+        &quot;SELECT Id, Title, Category, Stock FROM Products WHERE Category = @Category&quot;,
+        new { Category = category }).ToList();
+}</code></pre></div>
+<div class="code"><div class="code-bar"><span>C#</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-csharp">/// &lt;summary&gt;Dapper で受け取るためのクラス（列名と同じ名前のプロパティを持つ）&lt;/summary&gt;
+public class ProductItem
+{
+    public int Id { get; set; }
+    public string Title { get; set; } = &quot;&quot;;
+    public string Category { get; set; } = &quot;&quot;;
+    public int Stock { get; set; }
+}</code></pre></div>
+<div class="table-wrap"><table><thead><tr><th>部分</th><th>意味</th></tr></thead><tbody><tr><td><code>connection.Query&lt;ProductItem&gt;(SQL, パラメータ)</code></td><td>SQLを実行し、結果の各行を <code>ProductItem</code> に詰め替えて返す</td></tr><tr><td><code>@Category</code></td><td>パラメータ。Dapper では <code>@名前</code> の形がよく使われる（SQLite は <code>$名前</code> も <code>@名前</code> も使える）</td></tr><tr><td><code>new { Category = category }</code></td><td><strong>匿名型</strong>。名前を付けずにその場で作るクラスで、<code>Category</code> というプロパティを持つ。このプロパティの値が、SQLの <code>@Category</code> に入る</td></tr></tbody></table></div>
+<p>ほかにも、1つの値を返す <code>ExecuteScalar&lt;int&gt;(…)</code>、<code>INSERT</code> や <code>UPDATE</code> を実行する <code>Execute(…)</code> などがあります。</p>
+<div class="alert alert-caution"><div class="alert-title">つまずきポイント</div><p>Dapper はSQLを書く量を減らしてくれますが、<strong>パラメータを使う</strong>ことは変わりません（第6部の6-3）。SQLに入力をつなげて書けば、Dapper を使っても SQL インジェクションの危険があります。</p></div>
+<div class="alert alert-note"><div class="alert-title">補足</div><p>第6部で <code>Price</code> を <code>TEXT</code> で保存したように、SQLite には <code>decimal</code> の型がありません。Dapper で <code>decimal</code> のプロパティに受け取るときは、型の変換でエラーになることがあるので、データベースの型とクラスの型をそろえるように注意します。SQL Server（<a href="D.html">付録D</a>）には <code>DECIMAL</code> 型があるので、この問題は起きにくくなります。</p></div>
+<h2 id="c-3-entity-framework-core">C-3 Entity Framework Core</h2>
+<p>EF Core では、テーブルに対応するクラス（<strong>エンティティ</strong>）と、データベース全体を表すクラス（<strong>DbContext</strong>）を作ります。SQLite を使うときは、NuGet で <strong>Microsoft.EntityFrameworkCore.Sqlite</strong> を追加します。</p>
+<div class="code"><div class="code-bar"><span>C#</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-csharp">using Microsoft.EntityFrameworkCore;
+
+/// &lt;summary&gt;Products テーブルに対応するクラス（エンティティ）&lt;/summary&gt;
+public class ProductEntity
+{
+    public int Id { get; set; }                 // Id という名前のプロパティは、自動で主キーになる
+    public string Title { get; set; } = &quot;&quot;;
+    public string Category { get; set; } = &quot;&quot;;
+    public decimal Price { get; set; }
+    public int Stock { get; set; }
+}
+
+/// &lt;summary&gt;データベース全体を表すクラス&lt;/summary&gt;
+public class ShopContext : DbContext
+{
+    /// &lt;summary&gt;Products テーブル&lt;/summary&gt;
+    public DbSet&lt;ProductEntity&gt; Products { get; set; } = null!;
+
+    protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
+    {
+        optionsBuilder.UseSqlite(&quot;Data Source=shop_ef.db&quot;);
+    }
+}</code></pre></div>
+<p>使う側では、SQLを書かずに、第4部の4-2で学んだ LINQ でデータを探します。EF Core が、LINQ を SQL に変換して実行してくれます。</p>
+<div class="code"><div class="code-bar"><span>C#</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-csharp">using (ShopContext db = new ShopContext())
+{
+    // テーブルがなければ作る（練習用。本格的には「マイグレーション」という仕組みを使う）
+    db.Database.EnsureCreated();
+
+    // 追加
+    db.Products.Add(new ProductEntity { Title = &quot;付せん 75mm 10冊&quot;, Category = &quot;stationery&quot;, Price = 5.40m, Stock = 30 });
+    db.SaveChanges();   // ここで INSERT が実行される
+
+    // 検索（WHERE Category = &#x27;stationery&#x27; ORDER BY Id の SQL に変換される）
+    List&lt;ProductEntity&gt; items = db.Products
+        .Where(p =&gt; p.Category == &quot;stationery&quot;)
+        .OrderBy(p =&gt; p.Id)
+        .ToList();
+
+    // 更新
+    ProductEntity first = items[0];
+    first.Stock = 25;
+    db.SaveChanges();   // 変更したプロパティだけを UPDATE してくれる
+}</code></pre></div>
+<div class="table-wrap"><table><thead><tr><th>部分</th><th>意味</th></tr></thead><tbody><tr><td><code>DbContext</code></td><td>EF Core の中心になるクラス。これを継承して、自分のデータベース用のクラスを作る</td></tr><tr><td><code>DbSet&lt;ProductEntity&gt;</code></td><td>テーブル。LINQ で探したり、<code>Add</code> で追加したりできる</td></tr><tr><td><code>SaveChanges()</code></td><td>それまでの追加・変更・削除を、まとめてデータベースに反映する（1つのトランザクションで行われる）</td></tr><tr><td><code>= null!;</code></td><td>「ここは後で必ず値が入るので、null の警告を出さないで」という書き方（<code>!</code> は null 許容の警告を消す演算子）。<code>DbSet</code> は EF Core が値を入れてくれる</td></tr></tbody></table></div>
+<div class="alert alert-caution"><div class="alert-title">つまずきポイント</div><p>EF Core は便利ですが、どんなSQLが実行されているかが見えにくくなります。データが多くなると、思ったより遅いSQLが実行されていることがあります。EF Core を使うときも、第6部で学んだ SQL の基礎は欠かせません。</p></div>
+<div class="alert alert-note"><div class="alert-title">補足</div><p>.NET Framework の古いアプリでは、EF Core ではなく <strong>Entity Framework 6</strong> が使われていることがあります。名前は似ていますが別の製品です（<a href="A.html">付録A</a>）。</p></div>
+<h2 id="c-4-どれを選ぶか">C-4 どれを選ぶか</h2>
+<div class="table-wrap"><table><thead><tr><th>方法</th><th>長所</th><th>短所</th></tr></thead><tbody><tr><td>第6部のように自分で書く</td><td>追加のライブラリがいらない。何が起きているか全部分かる</td><td>詰め替えのコードが多くなる</td></tr><tr><td>Dapper</td><td>SQLはそのまま書けて、詰め替えだけが楽になる</td><td>SQLは自分で書く必要がある</td></tr><tr><td>EF Core</td><td>SQLをほとんど書かずに済む。テーブルの作成や変更も管理できる</td><td>覚えることが多い。実行されるSQLが見えにくい</td></tr></tbody></table></div>
+<p>既存のシステムに合わせることが多いので、職場でどれが使われているかを確認しましょう。どれを使うにしても、<strong>SQLの基礎、パラメータ、トランザクション</strong>の考え方は共通です。</p>
+<div class="pager"><a class="prev" href="B.html">← 付録B MVVM の考え方</a><a class="next" href="D.html">付録D SQL Server への接続 →</a></div>
+</main>
+</div>
+<script src="../html/script.js"></script>
+</body>
+</html>

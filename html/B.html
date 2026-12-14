@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>付録B MVVM の考え方 | C#学習用教材</title>
+<link rel="stylesheet" href="../html/style.css">
+</head>
+<body>
+<header class="top"><a href="../はじめに開く.html">C#学習用教材</a></header>
+<div class="layout">
+<nav class="side">
+<div class="side-title">目次</div>
+<ul class="chapters"><li><a href="00.html">第0部 はじめに</a></li><li><a href="01.html">第1部 環境構築とVisual Studioの基本</a></li><li><a href="02.html">第2部 C#の基本文法</a></li><li><a href="03.html">第3部 オブジェクト指向</a></li><li><a href="04.html">第4部 実践的なC#</a></li><li><a href="05.html">第5部 非同期処理とAPI通信</a></li><li><a href="06.html">第6部 データベースの基礎</a></li><li><a href="07.html">第7部 WPF入門</a></li><li><a href="08.html">第8部 総合演習</a></li><li><a href="08s.html">総合演習 仕様書：商品管理クライアント</a></li><li><a href="A.html">付録A .NET Framework と .NET 10 の違い</a></li><li class="current"><a href="B.html">付録B MVVM の考え方</a></li><li><a href="C.html">付録C Dapper と Entity Framework Core の紹介</a></li><li><a href="D.html">付録D SQL Server への接続</a></li><li><a href="E.html">付録E APIキー・トークンの管理</a></li><li><a href="F.html">付録F よくあるエラー集</a></li><li><a href="G.html">付録G 用語集</a></li></ul>
+<div class="side-title">この章の内容</div><ul class="toc"><li class="lv2"><a href="#b-1-mvvm-とは">B-1 MVVM とは</a></li><li class="lv2"><a href="#b-2-なぜ分けるのか">B-2 なぜ分けるのか</a></li><li class="lv2"><a href="#b-3-ボタンの処理を-viewmodel-に書く-icommand">B-3 ボタンの処理を ViewModel に書く：ICommand</a></li><li class="lv2"><a href="#b-4-第7部の商品ビューアを-mvvm-にすると">B-4 第7部の商品ビューアを MVVM にすると</a></li><li class="lv2"><a href="#b-5-communitytoolkit-mvvm-で短く書く">B-5 CommunityToolkit.Mvvm で短く書く</a></li><li class="lv2"><a href="#b-6-総合演習のアプリを-mvvm-にすると">B-6 総合演習のアプリを MVVM にすると</a></li></ul>
+</nav>
+<main>
+<h1>付録B MVVM の考え方</h1>
+<p>この付録では、WPFのアプリでよく使われる設計の考え方「<strong>MVVM</strong>」を紹介します。本編の第7部・第8部では、分かりやすさを優先して、画面の処理をコードビハインド（<code>MainWindow.xaml.cs</code> など）に書きました。業務の大きなWPFアプリでは、MVVM で作られていることが多いので、考え方を知っておきましょう。</p>
+<p>この付録では、第7部の商品ビューアの「キーワードで検索」を例に、同じ処理を次の3つの書き方で見比べます。後になるほど、書くコードが短くなっていきます。</p>
+<ol><li><strong>コードビハインド</strong>で書く（第7部の書き方）：B-4</li><li><strong>MVVM</strong> で、必要なクラスを自分で書く：B-4</li><li><strong>CommunityToolkit.Mvvm</strong>（Microsoft が公開している NuGet パッケージ）を使って MVVM で書く：B-5</li></ol>
+<h2 id="b-1-mvvm-とは">B-1 MVVM とは</h2>
+<p>MVVM は、アプリを次の3つに分けて作る考え方です。</p>
+<div class="table-wrap"><table><thead><tr><th>部分</th><th>役割</th><th>総合演習のアプリでは</th></tr></thead><tbody><tr><td><strong>Model</strong>（モデル）</td><td>データと、業務の処理（APIやデータベースとのやり取り）</td><td><code>Models</code>、<code>Services</code>、<code>Data</code> フォルダのクラス</td></tr><tr><td><strong>View</strong>（ビュー）</td><td>画面の見た目</td><td><code>Views</code> フォルダの XAML</td></tr><tr><td><strong>ViewModel</strong>（ビューモデル）</td><td>画面に表示する値と、画面の操作で行う処理をまとめたクラス。View とはバインディングだけでつながる</td><td><code>MainState</code> が近い（ただし、操作の処理はコードビハインドにある）</td></tr></tbody></table></div>
+<p>ポイントは、<strong>View（XAML）と ViewModel を、バインディングだけでつなぐ</strong>ことです。コードビハインドには、ほとんど何も書きません。</p>
+<h2 id="b-2-なぜ分けるのか">B-2 なぜ分けるのか</h2>
+<div class="table-wrap"><table><thead><tr><th>理由</th><th>説明</th></tr></thead><tbody><tr><td>画面を変えても処理が変わらない</td><td>画面のデザインを大きく変えても、ViewModel はそのまま使える</td></tr><tr><td>テストしやすい</td><td>ViewModel は画面がなくても動くので、「検索ボタンを押したら、一覧が絞り込まれるか」を自動テストで確かめられる</td></tr><tr><td>分担しやすい</td><td>画面を作る人と、処理を作る人が、別々に作業できる</td></tr></tbody></table></div>
+<p>第3部の3-8で学んだ「1つのクラスには1つの役割」（単一責任の原則）を、画面に当てはめたものと考えられます。</p>
+<h2 id="b-3-ボタンの処理を-viewmodel-に書く-icommand">B-3 ボタンの処理を ViewModel に書く：ICommand</h2>
+<p>第7部では、ボタンの処理を <code>Click=&quot;SearchButton_Click&quot;</code> のようにイベントハンドラーで書きました。MVVM では、ボタンの処理も ViewModel のプロパティにし、バインディングでつなぎます。そのために、WPFの <strong><code>ICommand</code></strong> というインターフェースを使います。</p>
+<p><code>ICommand</code> を実装する、よく使われる形のクラスです。</p>
+<div class="code"><div class="code-bar"><span>C#</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-csharp">using System.Windows.Input;
+
+/// &lt;summary&gt;ボタンなどから呼ばれる処理を、メソッドとして受け取って持つ&lt;/summary&gt;
+public class RelayCommand : ICommand
+{
+    private readonly Action _execute;
+
+    public RelayCommand(Action execute)
+    {
+        _execute = execute;
+    }
+
+    // ボタンを押せるかどうかが変わったことを知らせるイベント（この例では使わない）
+    public event EventHandler? CanExecuteChanged;
+
+    // ボタンを押せるかどうか（この例では、いつでも押せる）
+    public bool CanExecute(object? parameter)
+    {
+        return true;
+    }
+
+    // ボタンが押されたときに呼ばれる
+    public void Execute(object? parameter)
+    {
+        _execute();
+    }
+}</code></pre></div>
+<p><code>Action</code> は、「引数も戻り値もないメソッド」を入れておける型です。コンストラクタでメソッドを受け取って持っておき、ボタンが押されたら呼びます。</p>
+<h2 id="b-4-第7部の商品ビューアを-mvvm-にすると">B-4 第7部の商品ビューアを MVVM にすると</h2>
+<h3 id="1-コードビハインドの書き方-第7部">1. コードビハインドの書き方（第7部）</h3>
+<p>第7部では、XAML の部品に <code>x:Name</code> を付け、コードビハインドから部品を直接読み書きしました（カテゴリの絞り込みは省いています）。</p>
+<div class="code"><div class="code-bar"><span>C#</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-csharp">private void SearchButton_Click(object sender, RoutedEventArgs e)
+{
+    ShowProducts();
+}
+
+private void ShowProducts()
+{
+    string keyword = KeywordBox.Text.Trim();                        // 画面の部品から値を読む
+    ProductGrid.ItemsSource = _allProducts.Where(p =&gt; p.Title.Contains(keyword)).ToList();   // 画面の部品に値を入れる
+}</code></pre></div>
+<p>短くて分かりやすい一方、処理が <code>KeywordBox</code> や <code>ProductGrid</code> という<strong>画面の部品に直接つながっている</strong>ので、画面がないと動かせません。</p>
+<h3 id="2-mvvm-の書き方-自分でクラスを書く">2. MVVM の書き方（自分でクラスを書く）</h3>
+<p>同じ処理を、MVVM で書くと次のようになります。</p>
+<div class="code"><div class="code-bar"><span>C#</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-csharp">using System.Collections.ObjectModel;
+using System.ComponentModel;
+using System.Windows.Input;
+
+/// &lt;summary&gt;商品ビューアの ViewModel&lt;/summary&gt;
+public class ProductListViewModel : INotifyPropertyChanged
+{
+    public event PropertyChangedEventHandler? PropertyChanged;
+
+    private void OnPropertyChanged(string propertyName)
+    {
+        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+    }
+
+    private readonly List&lt;Product&gt; _allProducts;
+
+    public ProductListViewModel(List&lt;Product&gt; products)
+    {
+        _allProducts = products;
+        SearchCommand = new RelayCommand(Search);   // 「検索」のときに Search メソッドを呼ぶ
+        Search();
+    }
+
+    /// &lt;summary&gt;一覧に表示する商品&lt;/summary&gt;
+    public ObservableCollection&lt;Product&gt; Products { get; } = new ObservableCollection&lt;Product&gt;();
+
+    private string _keyword = &quot;&quot;;
+
+    /// &lt;summary&gt;キーワード（画面の TextBox と双方向でつながる）&lt;/summary&gt;
+    public string Keyword
+    {
+        get { return _keyword; }
+        set
+        {
+            _keyword = value;
+            OnPropertyChanged(nameof(Keyword));
+        }
+    }
+
+    /// &lt;summary&gt;「検索」ボタンの処理&lt;/summary&gt;
+    public ICommand SearchCommand { get; }
+
+    private void Search()
+    {
+        Products.Clear();
+        foreach (Product product in _allProducts.Where(p =&gt; p.Title.Contains(Keyword.Trim())))
+        {
+            Products.Add(product);
+        }
+    }
+}</code></pre></div>
+<p>XAML は、次のようにバインディングだけでつなぎます。</p>
+<div class="code"><div class="code-bar"><span>XAML</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-xml">&lt;TextBox Text=&quot;{Binding Keyword, UpdateSourceTrigger=PropertyChanged}&quot; Width=&quot;160&quot; /&gt;
+&lt;Button Content=&quot;検索&quot; Command=&quot;{Binding SearchCommand}&quot; /&gt;
+&lt;DataGrid ItemsSource=&quot;{Binding Products}&quot; AutoGenerateColumns=&quot;False&quot; IsReadOnly=&quot;True&quot;&gt;
+    &lt;!-- 列は第7部と同じ --&gt;
+&lt;/DataGrid&gt;</code></pre></div>
+<div class="table-wrap"><table><thead><tr><th>部分</th><th>意味</th></tr></thead><tbody><tr><td><code>Text=&quot;{Binding Keyword, UpdateSourceTrigger=PropertyChanged}&quot;</code></td><td>TextBox の文字と <code>Keyword</code> を双方向でつなぐ。<code>UpdateSourceTrigger=PropertyChanged</code> で、1文字入力するたびに <code>Keyword</code> に入る</td></tr><tr><td><code>Command=&quot;{Binding SearchCommand}&quot;</code></td><td>ボタンが押されたら、<code>SearchCommand</code> の <code>Execute</code> が呼ばれる</td></tr><tr><td><code>ItemsSource=&quot;{Binding Products}&quot;</code></td><td>一覧に <code>Products</code> を表示する</td></tr></tbody></table></div>
+<p>コードビハインドに書くのは、<code>DataContext</code> に ViewModel を入れる1行だけです。</p>
+<div class="code"><div class="code-bar"><span>C#</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-csharp">public MainWindow()
+{
+    InitializeComponent();
+    DataContext = new ProductListViewModel(CreateSampleProducts());
+}</code></pre></div>
+<p>コードビハインドから <code>KeywordBox.Text</code> や <code>ProductGrid.ItemsSource</code> を直接触っていないことに注目してください。ViewModel は画面の部品を一切知らないので、画面がなくてもテストできます。</p>
+<p>ただし、<code>INotifyPropertyChanged</code> の実装（<code>PropertyChanged</code> と <code>OnPropertyChanged</code>）、プロパティごとの <code>get</code>・<code>set</code>、<code>RelayCommand</code> クラスなど、<strong>どの ViewModel にも同じ形で出てくるコード</strong>が多くなりました。</p>
+<h2 id="b-5-communitytoolkit-mvvm-で短く書く">B-5 CommunityToolkit.Mvvm で短く書く</h2>
+<p>B-4 で増えた「決まった形のコード」は、<strong>CommunityToolkit.Mvvm</strong> という NuGet パッケージを使うと、自分で書かずに済みます。Microsoft が中心になって公開している、MVVM 用のライブラリです。</p>
+<h3 id="ライブラリを追加する">ライブラリを追加する</h3>
+<p>第4部の4-5と同じ手順で、NuGet から <strong>CommunityToolkit.Mvvm</strong> を追加します。執筆時点の安定版は <strong>8.4.2</strong> です。</p>
+<h3 id="3-communitytoolkit-mvvm-を使った書き方">3. CommunityToolkit.Mvvm を使った書き方</h3>
+<p>B-4 の <code>ProductListViewModel</code> を書き直すと、次のようになります。B-3 の <code>RelayCommand</code> クラスは、もう必要ありません。</p>
+<div class="code"><div class="code-bar"><span>C#</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-csharp">using System.Collections.ObjectModel;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+
+/// &lt;summary&gt;商品ビューアの ViewModel（CommunityToolkit.Mvvm 版）&lt;/summary&gt;
+public partial class ProductListViewModel : ObservableObject
+{
+    private readonly List&lt;Product&gt; _allProducts;
+
+    public ProductListViewModel(List&lt;Product&gt; products)
+    {
+        _allProducts = products;
+        Keyword = &quot;&quot;;
+        Search();
+    }
+
+    /// &lt;summary&gt;一覧に表示する商品&lt;/summary&gt;
+    public ObservableCollection&lt;Product&gt; Products { get; } = new ObservableCollection&lt;Product&gt;();
+
+    /// &lt;summary&gt;キーワード（変わったことを画面に知らせるコードは、自動で作られる）&lt;/summary&gt;
+    [ObservableProperty]
+    public partial string Keyword { get; set; }
+
+    /// &lt;summary&gt;「検索」ボタンの処理（SearchCommand というプロパティが自動で作られる）&lt;/summary&gt;
+    [RelayCommand]
+    private void Search()
+    {
+        Products.Clear();
+        foreach (Product product in _allProducts.Where(p =&gt; p.Title.Contains(Keyword.Trim())))
+        {
+            Products.Add(product);
+        }
+    }
+}</code></pre></div>
+<p>XAML とコードビハインドは、B-4 とまったく同じです。<code>Keyword</code> と <code>SearchCommand</code> という名前のプロパティが、B-4 と同じようにできているからです。</p>
+<div class="table-wrap"><table><thead><tr><th>部分</th><th>意味</th></tr></thead><tbody><tr><td><code>: ObservableObject</code></td><td><code>INotifyPropertyChanged</code> を実装済みのクラス。これを継承すると、<code>PropertyChanged</code> イベントと <code>OnPropertyChanged</code> を自分で書かなくてよい</td></tr><tr><td><code>partial class</code></td><td>「このクラスの続きが、別の場所にもある」という意味。ライブラリがビルドのときにコードを自動で作り、このクラスの続きとして付け足す。第4部の4-5で見た CsvHelper の <code>[CsvRecord]</code> と同じ仕組み</td></tr><tr><td><code>[ObservableProperty]</code> と <code>public partial string Keyword { get; set; }</code></td><td>値が変わったら <code>OnPropertyChanged(nameof(Keyword))</code> を呼ぶ <code>get</code>・<code>set</code> が、自動で作られる</td></tr><tr><td><code>[RelayCommand]</code></td><td><code>Search</code> メソッドを呼ぶ <code>SearchCommand</code> プロパティ（<code>ICommand</code>）が、自動で作られる。名前は「メソッド名＋Command」</td></tr></tbody></table></div>
+<h3 id="3つの書き方を比べる">3つの書き方を比べる</h3>
+<div class="table-wrap"><table><thead><tr><th></th><th>1. コードビハインド</th><th>2. MVVM（自分で書く）</th><th>3. CommunityToolkit.Mvvm</th></tr></thead><tbody><tr><td>画面の部品とのつながり</td><td>コードから部品を直接読み書きする</td><td>バインディングだけ</td><td>バインディングだけ</td></tr><tr><td>画面がなくてもテストできるか</td><td>できない</td><td>できる</td><td>できる</td></tr><tr><td>自分で書く「決まった形のコード」</td><td>なし</td><td>多い（<code>INotifyPropertyChanged</code>、<code>get</code>・<code>set</code>、<code>RelayCommand</code>）</td><td>ほとんどない</td></tr><tr><td>向いている場面</td><td>小さなアプリ、学習の最初</td><td>仕組みを理解するとき</td><td>業務で MVVM のアプリを作るとき</td></tr></tbody></table></div>
+<p>2 の書き方で「何が自動で作られているのか」を理解しておくと、3 のライブラリで困ったときにも原因を探せます。いきなり 3 から覚えるより、本編と B-4 の順に進めてきたことが役に立ちます。</p>
+<h3 id="非同期の処理をコマンドにする">非同期の処理をコマンドにする</h3>
+<p><code>[RelayCommand]</code> は、<code>async Task</code> のメソッドにも付けられます。</p>
+<div class="code"><div class="code-bar"><span>C#</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-csharp">[RelayCommand]
+private async Task LoadAsync()
+{
+    // 第5部と同じように、await で API を呼ぶ
+}</code></pre></div>
+<p>このときにできるプロパティの名前は、末尾の <code>Async</code> を除いた <code>LoadCommand</code> です。このコマンドは、<strong>処理が終わるまで、もう一度実行できない</strong>（ボタンを押せない）ようになっています。第7部の7-7では、通信中は <code>IsNotBusy</code> と <code>IsEnabled</code> のバインディングで部品を操作できなくしました。コマンドを使うと、そのボタンについては同じことを自分で書かずに済みます。</p>
+<div class="alert alert-warning"><div class="alert-title">【Framework不可】</div><p><code>public partial string Keyword { get; set; }</code> のような <strong>partial プロパティ</strong>は、C# 13 以降の書き方で、さらにこのライブラリでは C# 14 の機能も使われます。.NET Framework（C# 7.3）では使えません。古い書き方として、フィールドに <code>[ObservableProperty]</code> を付ける方法（<code>[ObservableProperty] private string _keyword = &quot;&quot;;</code> と書くと、<code>Keyword</code> プロパティが作られる）もあります。ネットの記事の多くはこの古い書き方なので、見かけたら同じ意味だと考えてください。</p></div>
+<div class="alert alert-caution"><div class="alert-title">つまずきポイント</div><p><code>[ObservableProperty]</code> や <code>[RelayCommand]</code> を付けたのに「<code>partial</code> がない」というエラーが出たときは、クラスに <code>partial</code> を付け忘れていないか確かめます。ビルドのたびにコードが自動で作られるので、付け足した直後は、一度ビルドしないと <code>SearchCommand</code> などが入力候補に出てこないこともあります。</p></div>
+<h2 id="b-6-総合演習のアプリを-mvvm-にすると">B-6 総合演習のアプリを MVVM にすると</h2>
+<p>総合演習の商品管理クライアントを MVVM にするなら、次のように分けます。</p>
+<div class="table-wrap"><table><thead><tr><th>今の作り</th><th>MVVM にしたとき</th></tr></thead><tbody><tr><td><code>MainWindow.xaml.cs</code> の検索・ページ送り・読み込みの処理</td><td><code>MainViewModel</code> の <code>SearchCommand</code>、<code>NextPageCommand</code> などと、<code>Products</code>、<code>IsBusy</code> などのプロパティ</td></tr><tr><td><code>MainState</code></td><td><code>MainViewModel</code> に統合する</td></tr><tr><td><code>ProductEditWindow.xaml.cs</code> の入力チェックと保存</td><td><code>ProductEditViewModel</code> の <code>Price</code>、<code>Stock</code>、<code>SaveCommand</code></td></tr><tr><td>画面を開く処理（<code>new ProductEditWindow(…)</code>）</td><td>「画面を開く役割」のクラスやインターフェースを作り、ViewModel から呼ぶ（ViewModel が画面のクラスを直接知らないようにする）</td></tr><tr><td><code>IProductApi</code>、<code>AppDatabase</code> など</td><td>そのまま（Model として使う）</td></tr></tbody></table></div>
+<p>非同期の処理を呼ぶコマンドや、「通信中はボタンを押せない」（<code>CanExecute</code>）の扱いなど、MVVM には決まった書き方がいくつもあります。実際の開発では、それらをまとめたライブラリを使うのが一般的です。</p>
+<div class="alert alert-tip"><div class="alert-title">ヒント</div><p>総合演習のアプリを MVVM にするときも、B-5 の <strong>CommunityToolkit.Mvvm</strong> を使うのがおすすめです。<code>IsBusy</code> のような「通信中かどうか」は <code>[ObservableProperty]</code> で、検索やページ送りは <code>[RelayCommand]</code> を付けた <code>async Task</code> のメソッドで書けます。</p></div>
+<div class="alert alert-note"><div class="alert-title">補足</div><p>MVVM はとても便利ですが、小さなアプリや、画面の数が少ないツールでは、コードビハインドで書く方が分かりやすいこともあります。チームの決まりや、アプリの大きさに合わせて選びましょう。</p></div>
+<div class="pager"><a class="prev" href="A.html">← 付録A .NET Framework と .NET 10 の違い</a><a class="next" href="C.html">付録C Dapper と Entity Framework Core の紹介 →</a></div>
+</main>
+</div>
+<script src="../html/script.js"></script>
+</body>
+</html>

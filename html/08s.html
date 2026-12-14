@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>総合演習 仕様書：商品管理クライアント | C#学習用教材</title>
+<link rel="stylesheet" href="../html/style.css">
+</head>
+<body>
+<header class="top"><a href="../はじめに開く.html">C#学習用教材</a></header>
+<div class="layout">
+<nav class="side">
+<div class="side-title">目次</div>
+<ul class="chapters"><li><a href="00.html">第0部 はじめに</a></li><li><a href="01.html">第1部 環境構築とVisual Studioの基本</a></li><li><a href="02.html">第2部 C#の基本文法</a></li><li><a href="03.html">第3部 オブジェクト指向</a></li><li><a href="04.html">第4部 実践的なC#</a></li><li><a href="05.html">第5部 非同期処理とAPI通信</a></li><li><a href="06.html">第6部 データベースの基礎</a></li><li><a href="07.html">第7部 WPF入門</a></li><li><a href="08.html">第8部 総合演習</a></li><li class="current"><a href="08s.html">総合演習 仕様書：商品管理クライアント</a></li><li><a href="A.html">付録A .NET Framework と .NET 10 の違い</a></li><li><a href="B.html">付録B MVVM の考え方</a></li><li><a href="C.html">付録C Dapper と Entity Framework Core の紹介</a></li><li><a href="D.html">付録D SQL Server への接続</a></li><li><a href="E.html">付録E APIキー・トークンの管理</a></li><li><a href="F.html">付録F よくあるエラー集</a></li><li><a href="G.html">付録G 用語集</a></li></ul>
+<div class="side-title">この章の内容</div><ul class="toc"><li class="lv2"><a href="#概要">概要</a></li><li class="lv2"><a href="#使うapi">使うAPI</a></li><li class="lv2"><a href="#画面">画面</a></li><li class="lv2"><a href="#為替レートの扱い">為替レートの扱い</a></li><li class="lv2"><a href="#データベース-sqlite">データベース（SQLite）</a></li><li class="lv2"><a href="#エラー処理">エラー処理</a></li><li class="lv2"><a href="#オフライン代替モード">オフライン代替モード</a></li><li class="lv2"><a href="#フォルダとクラスの構成">フォルダとクラスの構成</a></li></ul>
+</nav>
+<main>
+<h1>総合演習 仕様書：商品管理クライアント</h1>
+<div class="alert alert-tip"><div class="alert-title">ヒント</div><p>この仕様書は、第8部「総合演習」で作るアプリの仕様です。作り方の順番やヒントは、<a href="08.html">第8部の本文</a>を見てください。</p></div>
+<h2 id="概要">概要</h2>
+<p>練習用の商品データAPI（DummyJSON）にログインし、商品を一覧・検索・編集できるWPFアプリを作ります。価格はドルで登録されているので、為替レートAPI（Frankfurter）で取得したレートを使って円に換算して表示します。変更した内容は、自分のパソコンのデータベース（SQLite）に履歴として残します。</p>
+<h2 id="使うapi">使うAPI</h2>
+<div class="table-wrap"><table><thead><tr><th>API</th><th>用途</th><th>使うURL</th></tr></thead><tbody><tr><td>DummyJSON</td><td>ログイン</td><td>POST <code>https://dummyjson.com/auth/login</code></td></tr><tr><td>DummyJSON</td><td>ログイン中のユーザー取得（トークンが必要）</td><td>GET <code>https://dummyjson.com/auth/me</code></td></tr><tr><td>DummyJSON</td><td>商品一覧</td><td>GET <code>https://dummyjson.com/products?limit=20&amp;skip=0</code></td></tr><tr><td>DummyJSON</td><td>キーワード検索</td><td>GET <code>https://dummyjson.com/products/search?q=キーワード&amp;limit=20&amp;skip=0</code></td></tr><tr><td>DummyJSON</td><td>カテゴリで絞り込み</td><td>GET <code>https://dummyjson.com/products/category/カテゴリ?limit=20&amp;skip=0</code></td></tr><tr><td>DummyJSON</td><td>カテゴリ一覧</td><td>GET <code>https://dummyjson.com/products/categories</code></td></tr><tr><td>DummyJSON</td><td>商品の更新</td><td>PUT <code>https://dummyjson.com/products/{id}</code></td></tr><tr><td>Frankfurter</td><td>ドル円の為替レート</td><td>GET <code>https://api.frankfurter.dev/v2/rate/usd/jpy</code></td></tr></tbody></table></div>
+<div class="alert alert-note"><div class="alert-title">補足</div><p>DummyJSONは練習用のAPIなので、PUTで送った変更は「更新されたかのような結果」を返しますが、サーバーには保存されません。そのため、このアプリでは変更内容を自分のデータベースにも記録します。</p></div>
+<h2 id="画面">画面</h2>
+<h3 id="ログイン画面">ログイン画面</h3>
+<ul><li>ユーザー名とパスワードを入力して「ログイン」を押すと、メイン画面が開く。</li><li>練習用アカウント（<code>emilys</code> / <code>emilyspass</code>）を最初から入力しておく。</li><li>ユーザー名かパスワードが違うときは「ユーザー名またはパスワードが違います。」と表示する。</li><li>「オフライン代替モード」にチェックを入れると、通信せずにサンプルデータを使う。</li></ul>
+<h3 id="メイン画面">メイン画面</h3>
+<ul><li>上部に、ログイン中のユーザー名と、ドル円の為替レート（何日のレートか）を表示する。</li><li>キーワードとカテゴリで商品を絞り込める。キーワードを入力したときは、キーワード検索を優先する。</li><li>商品一覧に、ID・商品名・カテゴリ・価格（ドル）・価格（円）・在庫を表示する。</li><li>1ページ20件で、「前へ」「次へ」でページを切り替える。「1～20件目 ／ 全194件」のように表示する。</li><li>一覧の行をダブルクリックするか、「詳細・編集」を押すと、商品の編集画面が開く。</li><li>「変更履歴」を押すと、変更履歴の画面が開く。</li><li>通信中は「読み込み中…」を表示し、ボタンを押せないようにする。</li><li>画面の下に、データの出典（DummyJSON、Frankfurter）を表示する。</li></ul>
+<h3 id="商品の詳細-編集画面">商品の詳細・編集画面</h3>
+<ul><li>商品名、ID、カテゴリ、ブランド、説明を表示する。</li><li>価格（ドル）と在庫を編集できる。価格を入力すると、円に換算した金額をその場で表示する。</li><li>価格が0以上の数値でない、在庫が0以上の整数でない、何も変更していない、のいずれかのときは保存しない。</li><li>保存すると、APIで更新し、変更した項目を変更履歴に記録して画面を閉じる。一覧の該当行も更新後の内容に変わる。</li></ul>
+<h3 id="変更履歴画面">変更履歴画面</h3>
+<ul><li>日時、商品ID、商品名、項目、変更前、変更後、変更した人を、新しい順に表示する。</li></ul>
+<h2 id="為替レートの扱い">為替レートの扱い</h2>
+<ul><li>1日に1回だけAPIから取得し、データベースに保存する。同じ日にもう一度起動したときは、保存した値を使う。</li><li>APIから取得できなかったときは、前回保存した値を使い、「前回の値を表示しています」と表示する。</li><li>一度も取得できていないときは、円の価格を空欄にし、商品一覧は表示する。</li></ul>
+<h2 id="データベース-sqlite">データベース（SQLite）</h2>
+<p>ファイル名：<code>productmanager.db</code>（実行ファイルと同じフォルダ）</p>
+<div class="table-wrap"><table><thead><tr><th>テーブル</th><th>中身</th><th>主な列</th></tr></thead><tbody><tr><td>ExchangeRates</td><td>取得した為替レート</td><td>Base、Quote、Rate、RateDate、FetchedAt</td></tr><tr><td>ChangeHistories</td><td>商品の変更履歴</td><td>ProductId、ProductTitle、FieldName、OldValue、NewValue、ChangedAt、ChangedBy</td></tr></tbody></table></div>
+<p>価格と在庫を同時に変更したときは履歴が2件になるので、トランザクションでまとめて保存する。</p>
+<h2 id="エラー処理">エラー処理</h2>
+<div class="table-wrap"><table><thead><tr><th>起きること</th><th>画面の表示</th></tr></thead><tbody><tr><td>通信できない</td><td>「通信エラーが発生しました。」とエラーの内容</td></tr><tr><td>応答が15秒以上ない</td><td>「通信がタイムアウトしました。」</td></tr><tr><td>データベースに書き込めない</td><td>「データベースのエラーが発生しました。」とエラーの内容</td></tr></tbody></table></div>
+<h2 id="オフライン代替モード">オフライン代替モード</h2>
+<p>ログイン画面で「オフライン代替モード」にチェックを入れると、通信の代わりに、実行ファイルのフォルダの <code>SampleData</code> フォルダにあるJSONファイルを使う。ファイルは、教材の「リソース/08_総合演習/SampleData」フォルダに入っているものを使う。</p>
+<div class="table-wrap"><table><thead><tr><th>ファイル</th><th>中身</th><th>本物のAPIとの対応</th></tr></thead><tbody><tr><td><code>products.json</code></td><td>商品の一覧（練習用に作った架空の商品）</td><td>DummyJSON の GET <code>products</code> と同じ形</td></tr><tr><td><code>categories.json</code></td><td>カテゴリの一覧</td><td>DummyJSON の GET <code>products/categories</code> と同じ形</td></tr><tr><td><code>rate.json</code></td><td>ドル円の為替レート（2026-12-01 時点の値）</td><td>Frankfurter の GET <code>v2/rate/usd/jpy</code> と同じ形</td></tr></tbody></table></div>
+<p>JSONの形（項目名と入れ子の構造）が本物のAPIと同じなので、同じレコード型でそのまま読み込める。</p>
+<ul><li>ログインは、どのユーザー名・パスワードでも成功する。</li><li>検索・カテゴリでの絞り込み・ページ送りは、<code>products.json</code> の中から行う。</li><li>商品の更新は、アプリを動かしている間だけ有効（終了すると元に戻る）。変更履歴はデータベースに保存する。</li></ul>
+<h2 id="フォルダとクラスの構成">フォルダとクラスの構成</h2>
+<div class="table-wrap"><table><thead><tr><th>フォルダ</th><th>クラス</th><th>役割</th></tr></thead><tbody><tr><td>Models</td><td><code>Product</code>、<code>ProductPage</code>、<code>ExchangeRate</code> など</td><td>APIやDBとやり取りするデータ（レコード型）</td></tr><tr><td>Services</td><td><code>IProductApi</code>、<code>DummyJsonApi</code>、<code>OfflineProductApi</code></td><td>商品APIの窓口と、その2つの実装</td></tr><tr><td>Services</td><td><code>IExchangeRateApi</code>、<code>FrankfurterApi</code>、<code>OfflineExchangeRateApi</code></td><td>為替レートAPIの窓口と、その2つの実装</td></tr><tr><td>Services</td><td><code>ExchangeRateService</code></td><td>為替レートのキャッシュと取得の判断</td></tr><tr><td>Data</td><td><code>AppDatabase</code></td><td>SQLiteへの保存と読み出し</td></tr><tr><td>Views</td><td><code>LoginWindow</code>、<code>MainWindow</code>、<code>ProductEditWindow</code>、<code>HistoryWindow</code></td><td>画面</td></tr><tr><td>（直下）</td><td><code>AppSession</code>、<code>MainState</code></td><td>アプリ全体で共有するもの、メイン画面の表示内容</td></tr></tbody></table></div>
+<div class="pager"><a class="prev" href="08.html">← 第8部 総合演習</a><a class="next" href="A.html">付録A .NET Framework と .NET 10 の違い →</a></div>
+</main>
+</div>
+<script src="../html/script.js"></script>
+</body>
+</html>

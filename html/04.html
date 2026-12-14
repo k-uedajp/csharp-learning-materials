@@ -327,7 +327,7 @@ Console.WriteLine(found.Title);  // ここでは null でないことがわか�
 <ol><li>ソリューションエクスプローラーでプロジェクトを右クリックし、「NuGet パッケージの管理」を選びます。</li><li>「参照」タブで <code>CsvHelper</code> を検索します。</li><li>一覧から CsvHelper を選び、右側の「バージョン」で <strong>34.1.0</strong> を選んでから、「インストール」を押します。</li><li>「インストール済み」タブに CsvHelper（34.1.0）が表示されれば完了です。</li></ol>
 <div class="alert alert-important"><div class="alert-title">重要</div><p>この教材は、作成した時点の安定版である <strong>CsvHelper 34.1.0</strong> で動作を確認しています。研修を受ける時点では、もっと新しいバージョンが最初から選ばれていることがありますが、使い方が変わっていて本文のとおりに動かない可能性があるので、<strong>必ず 34.1.0 を選んでください</strong>。</p></div>
 <p>追加したライブラリは、プロジェクトファイル（<code>.csproj</code>）に次のように記録されます。ソリューションエクスプローラーでプロジェクトをダブルクリックすると確認できます。</p>
-<div class="code"><div class="code-bar"><span>XAML</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-xml">&lt;ItemGroup&gt;
+<div class="code"><div class="code-bar"><span>XML</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-xml">&lt;ItemGroup&gt;
   &lt;PackageReference Include=&quot;CsvHelper&quot; Version=&quot;34.1.0&quot; /&gt;
 &lt;/ItemGroup&gt;</code></pre></div>
 <div class="alert alert-important"><div class="alert-title">重要</div><p>業務でライブラリを使う前には、次の点を確認しましょう。</p>

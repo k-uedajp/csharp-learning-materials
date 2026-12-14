@@ -27,7 +27,7 @@
 <p>C#からSQLiteを使うためのライブラリ <strong>Microsoft.Data.Sqlite</strong> を、第4部の4-5と同じ手順でNuGetから追加します。</p>
 <ol><li>ソリューションエクスプローラーでプロジェクトを右クリックし、「NuGet パッケージの管理」を選びます。</li><li>「参照」タブで <code>Microsoft.Data.Sqlite</code> を検索します。</li><li>一覧から Microsoft.Data.Sqlite を選び、右側の「バージョン」で <strong>10.0.15</strong> を選んでから、「インストール」を押します。</li><li>「インストール済み」タブに Microsoft.Data.Sqlite（10.0.15）が表示されれば完了です。</li></ol>
 <div class="alert alert-important"><div class="alert-title">重要</div><p>この教材は、作成した時点で .NET 10 向けの最新版である <strong>Microsoft.Data.Sqlite 10.0.15</strong> で動作を確認しています。一覧では、もっと新しい 11.0.0 などが最初から選ばれていることがありますが、11 は .NET 11 に合わせたバージョンです。この教材は .NET 10 を使うので、<strong>必ず 10.0.15 を選んでください</strong>。</p></div>
-<div class="code"><div class="code-bar"><span>XAML</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-xml">&lt;ItemGroup&gt;
+<div class="code"><div class="code-bar"><span>XML</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-xml">&lt;ItemGroup&gt;
   &lt;PackageReference Include=&quot;Microsoft.Data.Sqlite&quot; Version=&quot;10.0.15&quot; /&gt;
 &lt;/ItemGroup&gt;</code></pre></div>
 <p>Microsoft.Data.Sqlite は、Microsoftが作っているライブラリで、ライセンスはMITです（業務でも無料で使えます）。</p>
@@ -320,6 +320,7 @@ static void SearchByKeyword(string keyword)
     }
 }</code></pre></div>
 <p><code>SearchByKeyword(&quot;ペン&quot;)</code> と呼ぶと、「ゲルインクボールペン 0.5mm 黒」と「蛍光ペン 6色セット」が見つかります。</p>
+<div class="alert alert-note"><div class="alert-title">補足</div><p><code>LIKE</code> では、<code>%</code> のほかに <code>_</code>（ちょうど1文字の何か）も特別な意味を持ちます。そのため、検索する言葉そのものに <code>%</code> や <code>_</code> が入っていると、その文字も「何かの文字」として扱われ、思ったより多くの行が見つかります。パラメータを使っているので SQL インジェクションの心配はありませんが、こうした記号を文字どおりに探したいときは、<code>ESCAPE</code> という書き方で特別な意味を打ち消します。この教材の範囲では、記号を含まない言葉で検索すれば問題ありません。</p></div>
 <h2 id="6-4-データベースの処理をクラスにまとめる">6-4 データベースの処理をクラスにまとめる</h2>
 <h3 id="なぜクラスにまとめるのか">なぜクラスにまとめるのか</h3>
 <p>ここまでは、<code>Program</code> クラスに、SQLを実行するメソッドを直接書いてきました。しかし、画面の処理とSQLが同じ場所に混ざっていると、どこで何をしているか分かりにくくなります。第3部の3-8で学んだ「1つのクラスには、1つの役割」の考え方で、<strong>データベースを読み書きする処理を、専用のクラスにまとめましょう</strong>。</p>

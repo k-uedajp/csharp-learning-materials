@@ -128,22 +128,43 @@ public int Stock { get; private set; } // クラスの中からだけ書き換�
 <p><strong>コンストラクタ</strong>は、<code>new</code> したときに最初に1回だけ実行される、特別なメソッドです。クラスと同じ名前で、戻り値の型を書きません。</p>
 <div class="code"><div class="code-bar"><span>C#</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-csharp">internal class Product
 {
+    private decimal _price;
+
     public int Id { get; }
     public string Title { get; }
-    public decimal Price { get; set; }
+
+    public decimal Price
+    {
+        get { return _price; }
+        set
+        {
+            if (value &lt; 0)
+            {
+                throw new ArgumentOutOfRangeException(nameof(value), &quot;価格は0以上にしてください。&quot;);
+            }
+            _price = value;
+        }
+    }
     public int Stock { get; private set; }
 
     public Product(int id, string title, decimal price, int stock)
     {
+        if (stock &lt; 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(stock), &quot;在庫は0以上にしてください。&quot;);
+        }
         Id = id;
         Title = title;
-        Price = price;
+        Price = price;   // プロパティ経由で代入するので、ここでも価格のチェックが働く
         Stock = stock;
     }
 }</code></pre></div>
 <div class="code"><div class="code-bar"><span>C#</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-csharp">Product pen = new Product(1, &quot;ボールペン&quot;, 1.20m, 240);
-// Product empty = new Product(); // 引数のないコンストラクタはないので、エラーになる</code></pre></div>
+// Product empty = new Product(); // 引数のないコンストラクタはないので、エラーになる
+// Product bad = new Product(2, &quot;消しゴム&quot;, -1m, 10); // 価格がマイナスなので、例外が起きる</code></pre></div>
 <p>コンストラクタを書くと、「必要な値をそろえないとインスタンスを作れない」状態にできます。作り忘れの値がなくなるので、安全です。</p>
+<p><code>Price</code> は、さきほど作った「値をチェックするプロパティ」のままです。コンストラクタの中でも <code>_price = price;</code> ではなく <code>Price = price;</code> とプロパティを通して代入しているので、<code>new</code> するときにもマイナスの価格は入りません。在庫（<code>Stock</code>）は外から書き換えられないので、コンストラクタで受け取るときに直接チェックしています。</p>
+<div class="alert alert-tip"><div class="alert-title">ヒント</div><p>チェックを書いたプロパティには、コンストラクタの中でもプロパティを通して代入しましょう。フィールドに直接入れると、せっかくのチェックを素通りしてしまいます。</p></div>
 <h3 id="自動実装プロパティ初期化子">自動実装プロパティ初期化子</h3>
 <p>クラス定義時にプロパティの宣言と同時に<code> = 値;</code> で初期値を設定する機能を<strong>自動実装プロパティ初期化子</strong>といいます。</p>
 <div class="code"><div class="code-bar"><span>C#</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-csharp">internal class SearchCondition
@@ -169,16 +190,34 @@ Console.WriteLine(condition.Limit); // 「20」が出力</code></pre></div>
 <p>たとえば在庫を考えてみましょう。在庫が誰からでも <code>Stock = -5;</code> と書き換えられると、マイナスの在庫という、ありえない状態になってしまいます。そこで、在庫は直接書き換えさせず、「入荷する」「出荷する」というメソッドを通して変えさせます。</p>
 <div class="code"><div class="code-bar"><span>C#</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-csharp">internal class Product
 {
+    private decimal _price;
+
     public int Id { get; }
     public string Title { get; }
-    public decimal Price { get; set; }
+
+    public decimal Price
+    {
+        get { return _price; }
+        set
+        {
+            if (value &lt; 0)
+            {
+                throw new ArgumentOutOfRangeException(nameof(value), &quot;価格は0以上にしてください。&quot;);
+            }
+            _price = value;
+        }
+    }
     public int Stock { get; private set; }  // 外からは読み取りだけ
 
     public Product(int id, string title, decimal price, int stock)
     {
+        if (stock &lt; 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(stock), &quot;在庫は0以上にしてください。&quot;);
+        }
         Id = id;
         Title = title;
-        Price = price;
+        Price = price;   // プロパティ経由で代入するので、ここでも価格のチェックが働く
         Stock = stock;
     }
 
@@ -207,7 +246,7 @@ Console.WriteLine(condition.Limit); // 「20」が出力</code></pre></div>
 pen.AddStock(5);                       // 15
 bool ok = pen.RemoveStock(20);         // 在庫が足りないので false、在庫は15のまま
 // pen.Stock = -5;                     // private set なので、エラーになって書けない</code></pre></div>
-<p>こうしておくと、<strong>在庫がおかしな値になることは絶対にない</strong>と、クラス自身が保証できます。</p>
+<p>在庫を変えられるのは、コンストラクタ（マイナスならエラー）と <code>AddStock</code>・<code>RemoveStock</code> だけで、どれもおかしな値を受け付けません。こうしておくと、<strong>在庫がおかしな値になることは絶対にない</strong>と、クラス自身が保証できます。</p>
 <h3 id="アクセス修飾子">アクセス修飾子</h3>
 <div class="table-wrap"><table><thead><tr><th>修飾子</th><th>使える範囲</th></tr></thead><tbody><tr><td><code>public</code></td><td>どこからでも</td></tr><tr><td><code>internal</code></td><td>同じプロジェクトの中から（クラスに何も書かないときの既定）</td></tr><tr><td><code>protected</code></td><td>自分のクラスと、それを継承したクラスから（3-5）</td></tr><tr><td><code>private</code></td><td>自分のクラスの中だけ（クラスの中のメンバーに何も書かないときの既定）</td></tr></tbody></table></div>
 <div class="alert alert-tip"><div class="alert-title">ヒント</div><p>迷ったら、まず <code>private</code> にしておき、外から使う必要が出たものだけを <code>public</code> にします。公開する部分が少ないほど、クラスの使い方を間違えにくくなります。</p></div>
@@ -234,7 +273,7 @@ bool ok = pen.RemoveStock(20);         // 在庫が足りないので false、�
 <div class="code"><div class="code-bar"><span>C#</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-csharp">// 基底クラス：すべての商品に共通する部分
 internal class Product
 {
-    // （3-3で作ったプロパティ、コンストラクタ、AddStock、RemoveStock はそのまま）
+    // （3-3で作ったプロパティ（チェック付きの Price を含む）、コンストラクタ、AddStock、RemoveStock はそのまま）
 
     /// &lt;summary&gt;送料を計算する（通常の商品は一律5ドル）&lt;/summary&gt;
     public virtual decimal GetShippingFee()

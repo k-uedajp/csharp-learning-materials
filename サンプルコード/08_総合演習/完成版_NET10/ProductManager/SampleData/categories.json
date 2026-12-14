@@ -1,0 +1,18 @@
+[
+  {
+    "slug": "stationery",
+    "name": "文房具（Stationery）"
+  },
+  {
+    "slug": "office-furniture",
+    "name": "オフィス家具（Office Furniture）"
+  },
+  {
+    "slug": "pc-accessories",
+    "name": "PC周辺機器（PC Accessories）"
+  },
+  {
+    "slug": "drinks",
+    "name": "飲料（Drinks）"
+  }
+]

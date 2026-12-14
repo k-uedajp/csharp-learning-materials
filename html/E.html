@@ -44,6 +44,9 @@ if (string.IsNullOrEmpty(token))
 <p>第5部の5-7で学んだ <code>HttpRequestMessage</code> と <code>Authorization</code> ヘッダーを使います。</p>
 <div class="code"><div class="code-bar"><span>C#</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-csharp">using System.Net.Http.Headers;
 
+// Http は、第5部の5-3と同じく、クラスの中で使い回す HttpClient
+// private static readonly HttpClient Http = new HttpClient();
+
 using var request = new HttpRequestMessage(HttpMethod.Get, &quot;https://api.github.com/user&quot;);
 request.Headers.Authorization = new AuthenticationHeaderValue(&quot;Bearer&quot;, token);
 // GitHub の API は、どのアプリからのアクセスかを示す User-Agent ヘッダーを必要とする

@@ -125,7 +125,7 @@ public class ProductListViewModel : INotifyPropertyChanged
     }
 }</code></pre></div>
 <p>XAML は、次のようにバインディングだけでつなぎます。</p>
-<div class="code"><div class="code-bar"><span>XAML</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-xml">&lt;TextBox Text=&quot;{Binding Keyword, UpdateSourceTrigger=PropertyChanged}&quot; Width=&quot;160&quot; /&gt;
+<div class="code"><div class="code-bar"><span>XAML</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-xaml">&lt;TextBox Text=&quot;{Binding Keyword, UpdateSourceTrigger=PropertyChanged}&quot; Width=&quot;160&quot; /&gt;
 &lt;Button Content=&quot;検索&quot; Command=&quot;{Binding SearchCommand}&quot; /&gt;
 &lt;DataGrid ItemsSource=&quot;{Binding Products}&quot; AutoGenerateColumns=&quot;False&quot; IsReadOnly=&quot;True&quot;&gt;
     &lt;!-- 列は第7部と同じ --&gt;

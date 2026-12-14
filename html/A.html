@@ -26,7 +26,7 @@
 <div class="alert alert-note"><div class="alert-title">補足</div><p>.NET Framework のプロジェクトでも、プロジェクトファイルに <code>&lt;LangVersion&gt;</code> を書くと、新しい C# の書き方の一部を使えるようにできます。ただし、.NET Framework に必要な仕組みがないために動かない書き方もあり、チームの決まりで禁止されていることも多いので、この教材では扱いません。</p></div>
 <h2 id="a-3-プロジェクトファイルの形式">A-3 プロジェクトファイルの形式</h2>
 <p>.NET 10 のプロジェクトファイル（<code>.csproj</code>）は、<strong>SDK 形式</strong>と呼ばれる短い形式です。</p>
-<div class="code"><div class="code-bar"><span>XAML</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-xml">&lt;Project Sdk=&quot;Microsoft.NET.Sdk&quot;&gt;
+<div class="code"><div class="code-bar"><span>XML</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-xml">&lt;Project Sdk=&quot;Microsoft.NET.Sdk&quot;&gt;
   &lt;PropertyGroup&gt;
     &lt;OutputType&gt;WinExe&lt;/OutputType&gt;
     &lt;TargetFramework&gt;net10.0-windows&lt;/TargetFramework&gt;
@@ -43,7 +43,7 @@
 <h2 id="a-5-設定ファイル-app-config-と-appsettings-json">A-5 設定ファイル：App.config と appsettings.json</h2>
 <p>アプリの設定（接続文字列など）を、コードの外のファイルに書いておく方法も違います。</p>
 <div class="table-wrap"><table><thead><tr><th></th><th>.NET Framework</th><th>.NET 10</th></tr></thead><tbody><tr><td>ファイル</td><td><code>App.config</code>（XML）</td><td><code>appsettings.json</code>（JSON）が一般的</td></tr><tr><td>読み取り方</td><td><code>System.Configuration</code> の <code>ConfigurationManager</code></td><td><code>Microsoft.Extensions.Configuration</code> のライブラリ</td></tr></tbody></table></div>
-<div class="code"><div class="code-bar"><span>XAML</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-xml">&lt;!-- App.config の例 --&gt;
+<div class="code"><div class="code-bar"><span>XML</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-xml">&lt;!-- App.config の例 --&gt;
 &lt;configuration&gt;
   &lt;connectionStrings&gt;
     &lt;add name=&quot;Shop&quot; connectionString=&quot;Data Source=shop.db&quot; /&gt;

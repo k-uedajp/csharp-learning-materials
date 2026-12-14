@@ -70,7 +70,7 @@
 <div class="alert alert-tip"><div class="alert-title">ヒント</div><p><strong>3-4のおさらい</strong>：<code>static</code> のクラスやプロパティは、インスタンスを作らずに <code>AppSession.ProductApi</code> のように、どの画面からでも使えます。ログイン画面で使った <code>DummyJsonApi</code>（の中のトークン）を、メイン画面でもそのまま使うために、<code>AppSession</code> に持たせます。</p></div>
 <div class="alert alert-tip"><div class="alert-title">ヒント</div><p><strong>7-6・7-7のおさらい</strong>：画面は <code>new</code> で作って開きます。ログイン中はボタンの <code>IsEnabled</code> を <code>false</code> にし、<code>finally</code> で戻します。</p></div>
 <p>パスワードの入力には、入力した文字が「●」で表示される <strong><code>PasswordBox</code></strong> を使います。入力された文字は、<code>Text</code> ではなく <code>Password</code> プロパティで取り出します。</p>
-<div class="code"><div class="code-bar"><span>XAML</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-xml">&lt;PasswordBox x:Name=&quot;PasswordInput&quot; Password=&quot;emilyspass&quot; Height=&quot;28&quot; /&gt;</code></pre></div>
+<div class="code"><div class="code-bar"><span>XAML</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-xaml">&lt;PasswordBox x:Name=&quot;PasswordInput&quot; Password=&quot;emilyspass&quot; Height=&quot;28&quot; /&gt;</code></pre></div>
 <p>ログイン画面からメイン画面に切り替えるところは、次のように書きます。</p>
 <div class="code"><div class="code-bar"><span>C#</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-csharp">MainWindow main = new MainWindow();
 Application.Current.MainWindow = main;   // アプリの「メインの画面」を、ログイン画面からメイン画面に切り替える
@@ -163,7 +163,7 @@ private void ShowError(Exception ex)
 <div class="alert alert-tip"><div class="alert-title">ヒント</div><p><strong>2-8のおさらい</strong>：履歴の日時は <code>DateTime.UtcNow</code> で作って UTC で保存し、<code>GetHistories</code> で読み取るときに <code>ToLocalTime()</code> で日本時間に直します。変更履歴の画面の日時の列は、<code>StringFormat={}{0:yyyy/MM/dd HH:mm:ss}</code> で表示します。</p></div>
 <div class="alert alert-tip"><div class="alert-title">ヒント</div><p><strong>7-7のおさらい</strong>：保存の処理は通信をするので、保存ボタンのイベントハンドラーを <code>async void</code> にし、保存中はボタンを押せないようにします。<code>SqliteException</code> のときは、「商品は更新されたが、履歴を保存できなかった」ことが分かるメッセージにします。</p></div>
 <p>価格を入力するたびに円の金額を表示するには、<code>TextBox</code> の <strong><code>TextChanged</code></strong> イベントを使います。入力欄の文字が変わるたびに呼ばれます。</p>
-<div class="code"><div class="code-bar"><span>XAML</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-xml">&lt;TextBox x:Name=&quot;PriceBox&quot; Height=&quot;28&quot; TextChanged=&quot;PriceBox_TextChanged&quot; /&gt;</code></pre></div>
+<div class="code"><div class="code-bar"><span>XAML</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-xaml">&lt;TextBox x:Name=&quot;PriceBox&quot; Height=&quot;28&quot; TextChanged=&quot;PriceBox_TextChanged&quot; /&gt;</code></pre></div>
 <div class="code"><div class="code-bar"><span>C#</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-csharp">private void PriceBox_TextChanged(object sender, TextChangedEventArgs e)
 {
     // PriceBox.Text を decimal に変換できたら、円の金額を表示する
@@ -174,16 +174,16 @@ private void ShowError(Exception ex)
 <h2 id="8-6-step6-オフライン代替モード">8-6 Step6 オフライン代替モード</h2>
 <h3 id="作るもの-6">作るもの</h3>
 <p>Web API が止まっているときや、ネットにつながらない環境でもアプリを動かせるように、仕様書の「オフライン代替モード」を作ります。</p>
-<ol><li>「リソース/08_総合演習」フォルダにある <code>SampleData</code> フォルダ（<code>products.json</code>、<code>categories.json</code>、<code>rate.json</code>）を、自分のプロジェクトにコピーし、実行ファイルのフォルダにコピーされるようにする（中身は、<a href="08s.html">仕様書</a>の「オフライン代替モード」を見てください）</li><li><code>Services/OfflineApis.cs</code> に、<code>IProductApi</code> を実装する <code>OfflineProductApi</code> と、<code>IExchangeRateApi</code> を実装する <code>OfflineExchangeRateApi</code> を書く。通信の代わりに、<code>SampleData</code> のJSONファイルを読み込んで、同じ形のデータを返す</li><li>ログイン画面に「オフライン代替モード」のチェックボックスを置き、チェックしたときは <code>AppSession</code> の窓口をオフライン用に切り替える</li><li>メイン画面のユーザーの表示に「（オフライン代替モード）」と付ける</li></ol>
+<ol><li>「リソース/08_総合演習」フォルダにある <code>SampleData</code> フォルダ（<code>products.json</code>、<code>categories.json</code>、<code>rate.json</code>）を、自分のプロジェクトにコピーし、実行ファイルのフォルダにコピーされるようにする（中身は、<a href="08s.html">仕様書</a>の「オフライン代替モード」を見てください）</li><li><code>Services/OfflineApis.cs</code> に、<code>IProductApi</code> を実装する <code>OfflineProductApi</code> と、<code>IExchangeRateApi</code> を実装する <code>OfflineExchangeRateApi</code> を書く。通信の代わりに、<code>SampleData</code> のJSONファイルを読み込んで、同じ形のデータを返す</li><li>ログイン画面に「オフライン代替モード」のチェックボックスを置き、チェックしたときは <code>AppSession</code> の窓口をオフライン用に切り替える。商品の窓口（<code>IProductApi</code>）と為替レートの窓口（<code>IExchangeRateApi</code>）の<strong>両方</strong>を切り替える</li><li><code>ExchangeRateService</code> のコンストラクタに <code>bool useDatabase</code> を加え、オフライン代替モードでは <code>false</code> を渡す。<code>false</code> のときは、データベースを読み書きせずに、窓口から受け取ったレートをそのまま返す</li><li>メイン画面のユーザーの表示に「（オフライン代替モード）」と付ける</li></ol>
 <h3 id="確認すること-6">確認すること</h3>
-<ul><li>インターネットを切っても、オフライン代替モードでログインし、検索・ページ送り・編集・変更履歴が使える</li><li><strong>画面（<code>Views</code> フォルダ）のコードは、ほとんど変えずに済む</strong></li></ul>
+<ul><li>インターネットを切っても、オフライン代替モードでログインし、検索・ページ送り・編集・変更履歴が使える</li><li>オフライン代替モードでは、上部に「1ドル ＝ ○○円（2026-12-01 のレート）」と <code>rate.json</code> の値が表示され、一覧に円の価格が表示される</li><li>オフライン代替モードで起動した後、同じ日に通常のモードで起動し直すと、APIから取得した今日のレートが表示される（サンプルの値が残らない）</li><li><strong>画面（<code>Views</code> フォルダ）のコードは、ほとんど変えずに済む</strong></li></ul>
 <h3 id="ヒント-6">ヒント</h3>
 <div class="alert alert-tip"><div class="alert-title">ヒント</div><p><strong>3-6と3-8のおさらい</strong>：画面は <code>IProductApi</code> と <code>IExchangeRateApi</code> の窓口だけを使っているので、<code>AppSession</code> が持つ実装を入れ替えるだけで、画面のコードを変えずにオフライン用に切り替えられます。これが、3-8で学んだ「依存性逆転の原則」の効き目です。</p></div>
 <div class="alert alert-tip"><div class="alert-title">ヒント</div><p><strong>4-3と5-4のおさらい</strong>：JSONファイルは <code>File.ReadAllText</code> で読み込み、<code>JsonSerializer.Deserialize&lt;型&gt;(json, 設定)</code> で変換します。<code>products.json</code> は、<code>ProductPage</code> と同じ形です。</p></div>
 <div class="alert alert-tip"><div class="alert-title">ヒント</div><p><strong>4-2のおさらい</strong>：検索は LINQ の <code>Where</code> で絞り込みます。大文字・小文字を区別せずに探すには、両方を <code>ToLower()</code> で小文字にしてから <code>Contains</code> で比べます。1ページ分を取り出すには、<code>Skip(件数)</code>（先頭から指定した件数を飛ばす）と <code>Take(件数)</code>（先頭から指定した件数を取り出す）を使います。</p></div>
 <div class="alert alert-tip"><div class="alert-title">ヒント</div><p><strong>5-2のおさらい</strong>：インターフェースのメソッドは <code>Task</code> を返すので、オフライン用でも <code>async</code> のメソッドにします。中で <code>await Task.Delay(300);</code> のように少し待つと、本物の通信のように「読み込み中」の表示も確かめられます。</p></div>
 <p>ファイルを実行ファイルのフォルダにコピーするには、ソリューションエクスプローラーで <code>SampleData</code> の各ファイルを選び、プロパティの「出力ディレクトリにコピー」を「<strong>新しい場合はコピーする</strong>」にします。プロジェクトファイル（<code>.csproj</code>）には、次のように書き込まれます。</p>
-<div class="code"><div class="code-bar"><span>XAML</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-xml">&lt;ItemGroup&gt;
+<div class="code"><div class="code-bar"><span>XML</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-xml">&lt;ItemGroup&gt;
   &lt;None Update=&quot;SampleData\*.json&quot;&gt;
     &lt;CopyToOutputDirectory&gt;PreserveNewest&lt;/CopyToOutputDirectory&gt;
   &lt;/None&gt;

@@ -28,11 +28,11 @@
 <h3 id="メイン画面">メイン画面</h3>
 <ul><li>上部に、ログイン中のユーザー名と、ドル円の為替レート（何日のレートか）を表示する。</li><li>キーワードとカテゴリで商品を絞り込める。キーワードを入力したときは、キーワード検索を優先する。</li><li>商品一覧に、ID・商品名・カテゴリ・価格（ドル）・価格（円）・在庫を表示する。</li><li>1ページ20件で、「前へ」「次へ」でページを切り替える。「1～20件目 ／ 全194件」のように表示する。</li><li>一覧の行をダブルクリックするか、「詳細・編集」を押すと、商品の編集画面が開く。</li><li>「変更履歴」を押すと、変更履歴の画面が開く。</li><li>通信中は「読み込み中…」を表示し、ボタンを押せないようにする。</li><li>画面の下に、データの出典（DummyJSON、Frankfurter）を表示する。</li></ul>
 <h3 id="商品の詳細-編集画面">商品の詳細・編集画面</h3>
-<ul><li>商品名、ID、カテゴリ、ブランド、説明を表示する。</li><li>価格（ドル）と在庫を編集できる。価格を入力すると、円に換算した金額をその場で表示する。</li><li>価格が0以上の数値でない、在庫が0以上の整数でない、何も変更していない、のいずれかのときは保存しない。</li><li>保存すると、APIで更新し、変更した項目を変更履歴に記録して画面を閉じる。一覧の該当行も更新後の内容に変わる。</li></ul>
+<ul><li>商品名、ID、カテゴリ、ブランド、説明を表示する。</li><li>価格（ドル）と在庫を編集できる。価格を入力すると、円に換算した金額をその場で表示する。</li><li>価格が0以上の数値でない、在庫が0以上の整数でない、何も変更していない、のいずれかのときは保存しない。</li><li>保存すると、APIで更新し、変更した項目を変更履歴に記録して画面を閉じる。一覧の該当行も更新後の内容に変わる。</li><li>保存に失敗したときは、画面を閉じずに、編集画面の中に理由を表示する。通信エラー、タイムアウト、「商品は更新されたが、変更履歴を保存できなかった」を区別して表示する。</li></ul>
 <h3 id="変更履歴画面">変更履歴画面</h3>
 <ul><li>日時、商品ID、商品名、項目、変更前、変更後、変更した人を、新しい順に表示する。</li></ul>
 <h2 id="為替レートの扱い">為替レートの扱い</h2>
-<ul><li>1日に1回だけAPIから取得し、データベースに保存する。同じ日にもう一度起動したときは、保存した値を使う。</li><li>APIから取得できなかったときは、前回保存した値を使い、「前回の値を表示しています」と表示する。</li><li>一度も取得できていないときは、円の価格を空欄にし、商品一覧は表示する。</li></ul>
+<ul><li>1日に1回だけAPIから取得し、データベースに保存する。同じ日にもう一度起動したときは、保存した値を使う。</li><li>APIから取得できなかったときは、前回保存した値を使い、「前回の値を表示しています」と表示する。</li><li>一度も取得できていないときは、円の価格を空欄にし、商品一覧は表示する。</li><li>オフライン代替モードのときは、データベースを使わず、<code>rate.json</code> の値をそのまま使う（サンプルの値を保存しない）。</li></ul>
 <h2 id="データベース-sqlite">データベース（SQLite）</h2>
 <p>ファイル名：<code>productmanager.db</code>（実行ファイルと同じフォルダ）</p>
 <div class="table-wrap"><table><thead><tr><th>テーブル</th><th>中身</th><th>主な列</th></tr></thead><tbody><tr><td>ExchangeRates</td><td>取得した為替レート</td><td>Base、Quote、Rate、RateDate、FetchedAt</td></tr><tr><td>ChangeHistories</td><td>商品の変更履歴</td><td>ProductId、ProductTitle、FieldName、OldValue、NewValue、ChangedAt、ChangedBy</td></tr></tbody></table></div>
@@ -43,7 +43,7 @@
 <p>ログイン画面で「オフライン代替モード」にチェックを入れると、通信の代わりに、実行ファイルのフォルダの <code>SampleData</code> フォルダにあるJSONファイルを使う。ファイルは、教材の「リソース/08_総合演習/SampleData」フォルダに入っているものを使う。</p>
 <div class="table-wrap"><table><thead><tr><th>ファイル</th><th>中身</th><th>本物のAPIとの対応</th></tr></thead><tbody><tr><td><code>products.json</code></td><td>商品の一覧（練習用に作った架空の商品）</td><td>DummyJSON の GET <code>products</code> と同じ形</td></tr><tr><td><code>categories.json</code></td><td>カテゴリの一覧</td><td>DummyJSON の GET <code>products/categories</code> と同じ形</td></tr><tr><td><code>rate.json</code></td><td>ドル円の為替レート（2026-12-01 時点の値）</td><td>Frankfurter の GET <code>v2/rate/usd/jpy</code> と同じ形</td></tr></tbody></table></div>
 <p>JSONの形（項目名と入れ子の構造）が本物のAPIと同じなので、同じレコード型でそのまま読み込める。</p>
-<ul><li>ログインは、どのユーザー名・パスワードでも成功する。</li><li>検索・カテゴリでの絞り込み・ページ送りは、<code>products.json</code> の中から行う。</li><li>商品の更新は、アプリを動かしている間だけ有効（終了すると元に戻る）。変更履歴はデータベースに保存する。</li></ul>
+<ul><li>ログインは、どのユーザー名・パスワードでも成功する。</li><li>検索・カテゴリでの絞り込み・ページ送りは、<code>products.json</code> の中から行う。</li><li>商品の更新は、アプリを動かしている間だけ有効（終了すると元に戻る）。変更履歴はデータベースに保存する。</li><li>為替レートは <code>rate.json</code> の値（2026-12-01 のレート）を表示する。データベースには保存しないので、あとで通常のモードで起動したときは、いつもどおりAPIから取得する。</li></ul>
 <h2 id="フォルダとクラスの構成">フォルダとクラスの構成</h2>
 <div class="table-wrap"><table><thead><tr><th>フォルダ</th><th>クラス</th><th>役割</th></tr></thead><tbody><tr><td>Models</td><td><code>Product</code>、<code>ProductPage</code>、<code>ExchangeRate</code> など</td><td>APIやDBとやり取りするデータ（レコード型）</td></tr><tr><td>Services</td><td><code>IProductApi</code>、<code>DummyJsonApi</code>、<code>OfflineProductApi</code></td><td>商品APIの窓口と、その2つの実装</td></tr><tr><td>Services</td><td><code>IExchangeRateApi</code>、<code>FrankfurterApi</code>、<code>OfflineExchangeRateApi</code></td><td>為替レートAPIの窓口と、その2つの実装</td></tr><tr><td>Services</td><td><code>ExchangeRateService</code></td><td>為替レートのキャッシュと取得の判断</td></tr><tr><td>Data</td><td><code>AppDatabase</code></td><td>SQLiteへの保存と読み出し</td></tr><tr><td>Views</td><td><code>LoginWindow</code>、<code>MainWindow</code>、<code>ProductEditWindow</code>、<code>HistoryWindow</code></td><td>画面</td></tr><tr><td>（直下）</td><td><code>AppSession</code>、<code>MainState</code></td><td>アプリ全体で共有するもの、メイン画面の表示内容</td></tr></tbody></table></div>
 <div class="pager"><a class="prev" href="08.html">← 第8部 総合演習</a><a class="next" href="A.html">付録A .NET Framework と .NET 10 の違い →</a></div>

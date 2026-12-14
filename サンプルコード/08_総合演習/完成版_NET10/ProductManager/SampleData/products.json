@@ -1,0 +1,227 @@
+{
+  "products": [
+    {
+      "id": 1,
+      "title": "ゲルインクボールペン 0.5mm 黒",
+      "description": "なめらかに書けるゲルインクのボールペン。速乾性があり、手帳への記入にも向いています。",
+      "category": "stationery",
+      "price": 1.2,
+      "stock": 240,
+      "brand": "Kakimaru",
+      "thumbnail": null
+    },
+    {
+      "id": 2,
+      "title": "A4 コピー用紙 500枚",
+      "description": "一般的なプリンターで使えるA4サイズの普通紙です。",
+      "category": "stationery",
+      "price": 4.5,
+      "stock": 80,
+      "brand": "PaperOne",
+      "thumbnail": null
+    },
+    {
+      "id": 3,
+      "title": "付箋 75mm×75mm 5色セット",
+      "description": "はがしやすく、貼り直しもできる正方形の付箋です。",
+      "category": "stationery",
+      "price": 3.8,
+      "stock": 150,
+      "brand": "Kakimaru",
+      "thumbnail": null
+    },
+    {
+      "id": 4,
+      "title": "リングノート B5 罫線",
+      "description": "表紙が厚く、立ったままでも書きやすいリングノートです。",
+      "category": "stationery",
+      "price": 2.4,
+      "stock": 95,
+      "brand": "NoteWorks",
+      "thumbnail": null
+    },
+    {
+      "id": 5,
+      "title": "ホッチキス 20枚とじ",
+      "description": "軽い力で最大20枚までとじられるホッチキスです。",
+      "category": "stationery",
+      "price": 6.9,
+      "stock": 42,
+      "brand": "OfficeLab",
+      "thumbnail": null
+    },
+    {
+      "id": 6,
+      "title": "蛍光ペン 6色セット",
+      "description": "にじみにくい水性顔料インクの蛍光ペンです。",
+      "category": "stationery",
+      "price": 5.6,
+      "stock": 0,
+      "brand": "Kakimaru",
+      "thumbnail": null
+    },
+    {
+      "id": 7,
+      "title": "オフィスチェア メッシュ",
+      "description": "背もたれがメッシュで蒸れにくい、高さ調整付きのオフィスチェアです。",
+      "category": "office-furniture",
+      "price": 189.0,
+      "stock": 12,
+      "brand": "SeatWell",
+      "thumbnail": null
+    },
+    {
+      "id": 8,
+      "title": "昇降デスク 幅120cm",
+      "description": "電動で高さを変えられるデスク。立ったままの作業にも使えます。",
+      "category": "office-furniture",
+      "price": 459.0,
+      "stock": 5,
+      "brand": "DeskPro",
+      "thumbnail": null
+    },
+    {
+      "id": 9,
+      "title": "3段キャビネット 鍵付き",
+      "description": "A4ファイルが入る、鍵付きの3段キャビネットです。",
+      "category": "office-furniture",
+      "price": 129.5,
+      "stock": 18,
+      "brand": "OfficeLab",
+      "thumbnail": null
+    },
+    {
+      "id": 10,
+      "title": "モニターアーム シングル",
+      "description": "モニターの高さや角度を自由に調整できるアームです。",
+      "category": "office-furniture",
+      "price": 64.99,
+      "stock": 30,
+      "brand": "DeskPro",
+      "thumbnail": null
+    },
+    {
+      "id": 11,
+      "title": "フットレスト",
+      "description": "足元の高さを調整して、座り姿勢を楽にするフットレストです。",
+      "category": "office-furniture",
+      "price": 29.9,
+      "stock": 22,
+      "brand": "SeatWell",
+      "thumbnail": null
+    },
+    {
+      "id": 12,
+      "title": "ワイヤレスマウス 静音",
+      "description": "クリック音が静かな、Bluetooth対応のワイヤレスマウスです。",
+      "category": "pc-accessories",
+      "price": 24.99,
+      "stock": 64,
+      "brand": "ClickOn",
+      "thumbnail": null
+    },
+    {
+      "id": 13,
+      "title": "メカニカルキーボード 日本語配列",
+      "description": "打鍵感のよいメカニカルキーボードです。",
+      "category": "pc-accessories",
+      "price": 89.0,
+      "stock": 20,
+      "brand": "KeyCraft",
+      "thumbnail": null
+    },
+    {
+      "id": 14,
+      "title": "USB-C ハブ 7ポート",
+      "description": "USB-A、HDMI、LANなど7つの端子を追加できるハブです。",
+      "category": "pc-accessories",
+      "price": 39.9,
+      "stock": 48,
+      "brand": "LinkPort",
+      "thumbnail": null
+    },
+    {
+      "id": 15,
+      "title": "27インチ モニター",
+      "description": "WQHD解像度の27インチモニターです。",
+      "category": "pc-accessories",
+      "price": 279.0,
+      "stock": 9,
+      "brand": "ViewMax",
+      "thumbnail": null
+    },
+    {
+      "id": 16,
+      "title": "Webカメラ フルHD",
+      "description": "マイク内蔵のフルHD対応Webカメラです。",
+      "category": "pc-accessories",
+      "price": 49.5,
+      "stock": 33,
+      "brand": "ViewMax",
+      "thumbnail": null
+    },
+    {
+      "id": 17,
+      "title": "ノートPCスタンド",
+      "description": "ノートPCを目の高さに近づけられる、折りたたみ式のスタンドです。",
+      "category": "pc-accessories",
+      "price": 32.0,
+      "stock": 57,
+      "brand": "DeskPro",
+      "thumbnail": null
+    },
+    {
+      "id": 18,
+      "title": "外付けSSD 1TB",
+      "description": "USB接続の小型SSDです。データのバックアップに使えます。",
+      "category": "pc-accessories",
+      "price": 109.0,
+      "stock": 3,
+      "brand": "LinkPort",
+      "thumbnail": null
+    },
+    {
+      "id": 19,
+      "title": "ミネラルウォーター 500ml×24本",
+      "description": "飲みやすい軟水のミネラルウォーターです。",
+      "category": "drinks",
+      "price": 11.8,
+      "stock": 60,
+      "brand": "ClearSpring",
+      "thumbnail": null
+    },
+    {
+      "id": 20,
+      "title": "緑茶 525ml×24本",
+      "description": "香りのよい国産茶葉を使った緑茶です。",
+      "category": "drinks",
+      "price": 17.4,
+      "stock": 45,
+      "brand": "ChaNoKa",
+      "thumbnail": null
+    },
+    {
+      "id": 21,
+      "title": "ドリップコーヒー 50袋",
+      "description": "カップに乗せてお湯を注ぐだけのドリップコーヒーです。",
+      "category": "drinks",
+      "price": 21.0,
+      "stock": 70,
+      "brand": "BeanHouse",
+      "thumbnail": null
+    },
+    {
+      "id": 22,
+      "title": "炭酸水 500ml×24本",
+      "description": "強めの炭酸が特長の無糖炭酸水です。",
+      "category": "drinks",
+      "price": 13.2,
+      "stock": 0,
+      "brand": "ClearSpring",
+      "thumbnail": null
+    }
+  ],
+  "total": 22,
+  "skip": 0,
+  "limit": 22
+}

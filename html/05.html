@@ -73,7 +73,7 @@ static async Task&lt;string&gt; GetMessageAsync()
 <div class="table-wrap"><table><thead><tr><th>部分</th><th>意味</th></tr></thead><tbody><tr><td><code>async</code></td><td>このメソッドの中で <code>await</code> を使う、という印</td></tr><tr><td><code>Task</code></td><td>「いつか終わる処理」を表す型。戻り値がないメソッドの戻り値の型にする</td></tr><tr><td><code>Task&lt;string&gt;</code></td><td>「いつか終わって、<code>string</code> を返す処理」。戻り値があるメソッドは <code>Task&lt;戻り値の型&gt;</code> にする</td></tr><tr><td><code>await</code></td><td>処理が終わるのを待って、結果を受け取る</td></tr></tbody></table></div>
 <p><code>Main</code> メソッドも <code>static async Task Main(string[] args)</code> と書くと、中で <code>await</code> を使えるようになります。</p>
 <div class="alert alert-important"><div class="alert-title">重要</div><p>非同期のメソッドには、次の決まりがあります。</p>
-<ul><li><code>await</code> は、<code>async</code> を付けたメソッドの中でしか使えません。</li><li>戻り値の型は <code>Task</code> か <code>Task&lt;T&gt;</code> にします（<code>void</code> にしてよいのは、第7部で学ぶ画面のイベント処理だけです）。</li><li>メソッド名の最後に <code>Async</code> を付けるのが決まりです（例：<code>GetMessageAsync</code>）。</li></ul></div>
+<ul><li><code>await</code> は、<code>async</code> を付けたメソッドの中でしか使えません。</li><li>戻り値の型は <code>Task</code> か <code>Task&lt;T&gt;</code> にします（<code>void</code> にしてよいのは、第7部で学ぶ画面のイベント処理だけです）。</li><li>メソッド名の最後に <code>Async</code> を付けるのが慣習です（例：<code>GetMessageAsync</code>）。付けなくてもエラーにはなりませんが、.NETのメソッドもこの名前の付け方にそろっているので、自分で作るメソッドも合わせましょう（<code>Main</code> は例外で、<code>Async</code> を付けません）。</li></ul></div>
 <div class="alert alert-caution"><div class="alert-title">つまずきポイント</div><p><code>await</code> を付け忘れると、処理が終わるのを待たずに次の行へ進んでしまい、結果が受け取れません。<code>Async</code> で終わるメソッドを呼ぶときは、<code>await</code> を付けるのが基本と覚えておきましょう。Visual Studioも、付け忘れを警告で教えてくれます。</p></div>
 <h2 id="5-3-httpclient-で-get-する">5-3 HttpClient で GET する</h2>
 <h3 id="httpclient-を用意する">HttpClient を用意する</h3>
@@ -143,7 +143,7 @@ static async Task GetZipCodeWithClassAsync()
         Console.WriteLine($&quot;{address.Address1}{address.Address2}{address.Address3}&quot;);
     }
 }</code></pre></div>
-<p><code>JsonSerializer.Deserialize&lt;型&gt;(JSON文字列, 設定)</code> で、JSONが指定した型のインスタンスに変換されます。変換できなかったときは <code>null</code> が返ることがあるので、null のチェックをしています。</p>
+<p><code>JsonSerializer.Deserialize&lt;型&gt;(JSON文字列, 設定)</code> で、JSONが指定した型のインスタンスに変換されます。JSONの中身が <code>null</code> という値だけだったときは、<code>null</code> が返ります。そのため、null のチェックをしています。なお、JSONの形式そのものが壊れているときや、型に合わない値が入っていたときは、<code>null</code> ではなく <code>JsonException</code> という例外が起きます（5-8）。</p>
 <div class="table-wrap"><table><thead><tr><th>設定</th><th>意味</th></tr></thead><tbody><tr><td><code>JsonSerializerDefaults.Web</code></td><td>Web API でよく使う設定。JSONの <code>address1</code> と C#の <code>Address1</code> のように、大文字・小文字が違っても対応づけてくれる</td></tr></tbody></table></div>
 <h3 id="レコード型で書き直す">レコード型で書き直す</h3>
 <p>APIから受け取るデータは、受け取った後で書き換えることがほとんどありません。このようなデータには、第3部の3-7で紹介した<strong>レコード型</strong>がぴったりです。同じ型を、レコード型で書き直してみましょう。</p>
@@ -346,6 +346,7 @@ static async Task&lt;string?&gt; LoginAsync(string username, string password)
     return login?.AccessToken;
 }</code></pre></div>
 <p><code>response.IsSuccessStatusCode</code> は、ステータスコードが200番台（成功）なら <code>true</code> になります。</p>
+<p><code>LoginResponse</code> の <code>RefreshToken</code>（リフレッシュトークン）は、アクセストークンの有効期限が切れたときに、もう一度ログインせずに新しいアクセストークンをもらうためのものです。この教材では使わず、期限が切れたらログインし直す作りにしています。</p>
 <h3 id="トークンを付けてリクエストする">トークンを付けてリクエストする</h3>
 <p>トークンをヘッダーに付けるには、<code>HttpRequestMessage</code> でリクエストを組み立ててから <code>SendAsync</code> で送ります。ファイルの先頭に <code>using System.Net.Http.Headers;</code> を書きます。</p>
 <div class="code"><div class="code-bar"><span>C#</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-csharp">using System.Net.Http.Headers;</code></pre></div>

@@ -1,0 +1,47 @@
+﻿<Window x:Class="Chapter07Answers.ProductEditWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="商品の詳細・編集" Width="440" SizeToContent="Height"
+        WindowStartupLocation="CenterOwner" ResizeMode="NoResize">
+    <Grid Margin="16">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="100" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <TextBlock Grid.Row="0" Grid.Column="0" Text="ID" Margin="0,4" />
+        <TextBlock Grid.Row="0" Grid.Column="1" x:Name="IdText" Margin="0,4" />
+
+        <TextBlock Grid.Row="1" Grid.Column="0" Text="商品名" VerticalAlignment="Center" />
+        <TextBox Grid.Row="1" Grid.Column="1" x:Name="TitleBox" Height="28" Margin="0,4" />
+
+        <TextBlock Grid.Row="2" Grid.Column="0" Text="カテゴリ" VerticalAlignment="Center" />
+        <TextBox Grid.Row="2" Grid.Column="1" x:Name="CategoryBox" Height="28" Margin="0,4" />
+
+        <TextBlock Grid.Row="3" Grid.Column="0" Text="価格（ドル）" VerticalAlignment="Center" />
+        <TextBox Grid.Row="3" Grid.Column="1" x:Name="PriceBox" Height="28" Margin="0,4" />
+
+        <TextBlock Grid.Row="4" Grid.Column="0" Text="在庫" VerticalAlignment="Center" />
+        <TextBox Grid.Row="4" Grid.Column="1" x:Name="StockBox" Height="28" Margin="0,4" />
+
+        <!-- 入力の誤りを表示する -->
+        <TextBlock Grid.Row="5" Grid.Column="0" Grid.ColumnSpan="2" x:Name="ErrorText"
+                   Foreground="Firebrick" TextWrapping="Wrap" Margin="0,8,0,0" />
+
+        <StackPanel Grid.Row="6" Grid.Column="0" Grid.ColumnSpan="2"
+                    Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,12,0,0">
+            <Button Content="保存" IsDefault="True" Click="SaveButton_Click" />
+            <!-- IsCancel="True" のボタンは、押すと DialogResult = false で画面を閉じる（Esc キーでも押される） -->
+            <Button Content="キャンセル" IsCancel="True" />
+        </StackPanel>
+    </Grid>
+</Window>

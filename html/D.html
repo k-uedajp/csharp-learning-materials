@@ -12,7 +12,7 @@
 <nav class="side">
 <div class="side-title">目次</div>
 <ul class="chapters"><li><a href="00.html">第0部 はじめに</a></li><li><a href="01.html">第1部 環境構築とVisual Studioの基本</a></li><li><a href="02.html">第2部 C#の基本文法</a></li><li><a href="03.html">第3部 オブジェクト指向</a></li><li><a href="04.html">第4部 実践的なC#</a></li><li><a href="05.html">第5部 非同期処理とAPI通信</a></li><li><a href="06.html">第6部 データベースの基礎</a></li><li><a href="07.html">第7部 WPF入門</a></li><li><a href="08.html">第8部 総合演習</a></li><li><a href="08s.html">総合演習 仕様書：商品管理クライアント</a></li><li><a href="A.html">付録A .NET Framework と .NET 10 の違い</a></li><li><a href="B.html">付録B MVVM の考え方</a></li><li><a href="C.html">付録C Dapper と Entity Framework Core の紹介</a></li><li class="current"><a href="D.html">付録D SQL Server への接続</a></li><li><a href="E.html">付録E APIキー・トークンの管理</a></li><li><a href="F.html">付録F よくあるエラー集</a></li><li><a href="G.html">付録G 用語集</a></li></ul>
-<div class="side-title">この章の内容</div><ul class="toc"><li class="lv2"><a href="#d-1-sqlite-と-sql-server-の違い">D-1 SQLite と SQL Server の違い</a></li><li class="lv2"><a href="#d-2-練習用の-sql-server-を用意する-localdb">D-2 練習用の SQL Server を用意する：LocalDB</a></li><li class="lv2"><a href="#d-3-c-から-sql-server-を使う">D-3 C# から SQL Server を使う</a></li><li class="lv2"><a href="#d-4-sql-の方言">D-4 SQL の方言</a></li></ul>
+<div class="side-title">この章の内容</div><ul class="toc"><li class="lv2"><a href="#d-1-sqlite-と-sql-server-の違い">D-1 SQLite と SQL Server の違い</a></li><li class="lv2"><a href="#d-2-練習用の-sql-server-を用意する-localdb">D-2 練習用の SQL Server を用意する：LocalDB</a></li><li class="lv2"><a href="#d-3-c-から-sql-server-を使う">D-3 C# から SQL Server を使う</a></li><li class="lv2"><a href="#d-4-sql-の方言">D-4 SQL の方言</a></li><li class="lv2"><a href="#d-5-そのほかのデータベース">D-5 そのほかのデータベース</a></li></ul>
 </nav>
 <main>
 <h1>付録D SQL Server への接続</h1>
@@ -112,6 +112,11 @@ public class SqlServerProductDatabase
 <p>SQL は、データベースの種類ごとに少しずつ書き方が違います（<strong>方言</strong>と呼びます）。よく出合う違いです。</p>
 <div class="table-wrap"><table><thead><tr><th>やりたいこと</th><th>SQLite</th><th>SQL Server</th></tr></thead><tbody><tr><td>先頭から5件だけ</td><td><code>SELECT … LIMIT 5</code></td><td><code>SELECT TOP 5 …</code></td></tr><tr><td>10件飛ばして5件</td><td><code>LIMIT 5 OFFSET 10</code></td><td><code>ORDER BY … OFFSET 10 ROWS FETCH NEXT 5 ROWS ONLY</code></td></tr><tr><td>文字列をつなぐ</td><td><code>&#x27;A&#x27; || &#x27;B&#x27;</code></td><td><code>&#x27;A&#x27; + &#x27;B&#x27;</code></td></tr><tr><td>今の日時</td><td><code>datetime(&#x27;now&#x27;)</code></td><td><code>SYSDATETIME()</code></td></tr><tr><td>NULL を別の値にする</td><td><code>COALESCE(x, 0)</code> または <code>IFNULL(x, 0)</code></td><td><code>COALESCE(x, 0)</code> または <code>ISNULL(x, 0)</code></td></tr></tbody></table></div>
 <p><code>SELECT</code>・<code>INSERT</code>・<code>UPDATE</code>・<code>DELETE</code> や <code>WHERE</code>・<code>ORDER BY</code> のような基本は、ほぼ同じです。第6部で学んだことは、そのまま役に立ちます。</p>
+<h2 id="d-5-そのほかのデータベース">D-5 そのほかのデータベース</h2>
+<p>SQLite と SQL Server のほかにも、業務でよく使われるリレーショナルデータベースがあります。「こんなものもある」と名前を知っておく程度で十分です。</p>
+<div class="table-wrap"><table><thead><tr><th>データベース</th><th>特徴</th><th>C#から使うライブラリの例（NuGet）</th></tr></thead><tbody><tr><td>SQLite</td><td>アプリの中で動く、1ファイルの小さなデータベース（第6部）</td><td>Microsoft.Data.Sqlite</td></tr><tr><td>SQL Server</td><td>Microsoftのデータベース。Windowsの業務システムでよく使われる（この付録）</td><td>Microsoft.Data.SqlClient</td></tr><tr><td>MySQL</td><td>無料で使えるものがあり、Webサービスで広く使われている</td><td>MySqlConnector</td></tr><tr><td>PostgreSQL</td><td>無料で使える、機能の豊富なデータベース</td><td>Npgsql</td></tr><tr><td>Oracle Database</td><td>大きな企業の基幹システムでよく使われる</td><td>Oracle.ManagedDataAccess.Core</td></tr></tbody></table></div>
+<p>どのデータベースでも、C#のコードの形（接続を開く → コマンドを作る → パラメータを入れて実行する → <code>using</code> で後片付けする）は同じです。違うのは、ライブラリのクラス名、パラメータの書き方、D-4のようなSQLの方言です。</p>
+<p>なお、ここまでに挙げたのは、すべてリレーショナルデータベースです。データを表の形にしないで保存する、NoSQL と呼ばれる種類のデータベースもあり、C#から使うためのライブラリも用意されています。</p>
 <div class="pager"><a class="prev" href="C.html">← 付録C Dapper と Entity Framework Core の紹介</a><a class="next" href="E.html">付録E APIキー・トークンの管理 →</a></div>
 </main>
 </div>

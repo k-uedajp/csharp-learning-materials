@@ -24,7 +24,7 @@
 <p><strong>Visual Studio</strong>は、C#でプログラムを作るための開発ツールです。コードを書く、実行する、間違いを探す（デバッグする）といった作業を、すべて一つのアプリで行えます。この教材では、無料で使える<strong>Community版</strong>を使います。</p>
 <div class="alert alert-note"><div class="alert-title">補足</div><p>Visual Studio Codeという、名前のよく似た別のアプリがあります。この教材で使うのは、紫色のアイコンの「Visual Studio」です。</p></div>
 <h3 id="インストールの前に">インストールの前に</h3>
-<ul><li>Windowsのパソコンを使います（Visual StudioはWindows用のアプリです）。</li><li>インストールには、数GB〜十数GBの空き容量と、30分〜1時間ほどの時間がかかります。時間に余裕のあるときに始めましょう。</li><li>対応しているWindowsのバージョンは、公式サイトの「システム要件」のページで確認できます。</li></ul>
+<ul><li>Windowsのパソコンを使います（Visual StudioはWindows用のアプリです）。</li><li>インストールには、数GB〜十数GBの空き容量と、30分〜1時間ほどの時間がかかります。時間に余裕のあるときに始めましょう。</li><li>対応しているWindowsのバージョンは、公式サイトの「システム要件」のページで確認できます。</li><li>Visual Studio 2022 など、古いバージョンがすでに入っていても、<strong>アンインストールする必要はありません</strong>。2026 は古いバージョンと並べてインストールでき、どちらも使えます。この教材は 2026 の画面に合わせているので、2026 を入れて使ってください。</li></ul>
 <h3 id="手順">手順</h3>
 <ol><li>ブラウザで <a href="https://visualstudio.microsoft.com/ja/downloads/" target="_blank" rel="noopener">Visual Studioのダウンロードページ</a> を開きます。</li><li>「Community」の「無料ダウンロード」をクリックし、ダウンロードされたインストーラーを実行します。</li><li>「Visual Studio Installer」が起動したら、「ワークロード」タブで <strong>「.NET デスクトップ開発」</strong> にチェックを入れます。</li><li>画面右側の「インストールの詳細」の一覧で、<strong>「.NET Framework 4.8.1 開発ツール」</strong> にもチェックを入れます。</li><li>右下の「インストール」をクリックし、完了するまで待ちます。</li><li>完了したら、Visual Studioを起動します。</li></ol>
 <div class="alert alert-caution"><div class="alert-title">つまずきポイント</div><p>手順4の「.NET Framework 4.8.1 開発ツール」は、最初はチェックが入っていない<strong>オプション扱い</strong>です。これを入れ忘れると、1-3で.NET Frameworkのプロジェクトを作るときに「4.8.1」が選べません。入れ忘れた場合は、Visual Studioのメニューの「ツール」→「ツールと機能を取得」からインストーラーを開き、あとから追加できます。</p></div>
@@ -34,11 +34,12 @@
 <h2 id="1-2-最初のプログラムを作る-net-10">1-2 最初のプログラムを作る（.NET 10）</h2>
 <p>画面に文字を表示するだけの、短いプログラムを作ります。プログラミングの最初の一歩として定番の「Hello World」です。</p>
 <h3 id="プロジェクトを作る">プロジェクトを作る</h3>
-<ol><li>Visual Studioのスタート画面で「新しいプロジェクトの作成」を選びます。</li><li>テンプレートの一覧から、<strong>「コンソール アプリ」</strong>（C#のアイコンが付いたもの）を選び、「次へ」を押します。</li><li>プロジェクト名に <code>HelloWorld</code> と入力し、「次へ」を押します。</li><li>フレームワークで <strong>「.NET 10.0（長期的なサポート）」</strong> を選びます。</li><li><strong>「最上位レベルのステートメントを使用しない」にチェックを入れて</strong>、「作成」を押します。</li></ol>
+<ol><li>Visual Studioのスタート画面で「新しいプロジェクトの作成」を選びます。</li><li>テンプレートの一覧から、<strong>「コンソール アプリ」</strong>（C#のアイコンが付いたもの）を選び、「次へ」を押します。一覧の上にある言語の絞り込み（「すべての言語」）で <strong>C#</strong> を選んでおくと、Visual BasicやF#のよく似たテンプレートが表示されなくなり、選び間違えにくくなります。</li><li>プロジェクト名に <code>HelloWorld</code> と入力し、「次へ」を押します。</li><li>フレームワークで <strong>「.NET 10.0（長期的なサポート）」</strong> を選びます。</li><li><strong>「最上位レベルのステートメントを使用しない」にチェックを入れて</strong>、「作成」を押します。</li></ol>
 <div class="alert alert-caution"><div class="alert-title">つまずきポイント</div><p>テンプレートの一覧には「コンソール アプリ」と「コンソール アプリ (.NET Framework)」の2つがあります。ここで選ぶのは、<strong>「(.NET Framework)」が付いていない方</strong>です。名前がよく似ているので注意しましょう。</p></div>
 <div class="alert alert-note"><div class="alert-title">補足</div><p>手順5の「最上位レベルのステートメント」は、短いプログラムをより短く書ける機能です。この教材では、.NET Frameworkと同じ形で学べるように、この機能を使わない書き方で進めます。</p></div>
 <h3 id="コードを書く">コードを書く</h3>
 <p>作成すると、<code>Program.cs</code> というファイルが開きます。中身を次のように書き換えましょう。</p>
+<div class="alert alert-tip"><div class="alert-title">ヒント</div><p><code>Program.cs</code> のタブを、うっかり「×」で閉じてしまっても大丈夫です。画面右側の<strong>ソリューションエクスプローラー</strong>で <code>Program.cs</code> をダブルクリックすると、もう一度開けます。ソリューションエクスプローラーが見当たらないときは、メニューの「表示」→「ソリューション エクスプローラー」で表示できます（1-4で詳しく説明します）。</p></div>
 <div class="code"><div class="code-bar"><span>C#</span><button type="button" class="copy">コピー</button></div><pre><code class="lang-csharp">namespace HelloWorld
 {
     internal class Program
@@ -161,7 +162,8 @@ namespace HelloWorldFramework
 }</code></pre></div>
 <div class="alert alert-tip"><div class="alert-title">ヒント</div><p>解答例は「サンプルコード/01_環境構築」フォルダにあります。</p></div>
 <h2 id="セルフチェック">セルフチェック</h2>
-<ul class="tasks"><li><label class="task"><input type="checkbox"> Visual Studio Community 2026をインストールし、起動できた</label></li><li><label class="task"><input type="checkbox"> .NET 10のコンソールアプリを作成して実行できた</label></li><li><label class="task"><input type="checkbox"> .NET Framework 4.8.1のコンソールアプリを作成して実行できた</label></li><li><label class="task"><input type="checkbox"> ソリューションとプロジェクトの関係を説明できる</label></li><li><label class="task"><input type="checkbox"> ブレークポイントで処理を止め、変数の値を確認できた</label></li><li><label class="task"><input type="checkbox"> エラー一覧からエラーの場所にジャンプし、修正できた</label></li></ul>
+<p>自信がない項目は、末尾のリンクから、説明している節に戻って読み返しましょう。</p>
+<ul class="tasks"><li><label class="task"><input type="checkbox"> Visual Studio Community 2026をインストールし、起動できた（<a href="#1-1-visual-studio-community-2026をインストールする">1-1</a>）</label></li><li><label class="task"><input type="checkbox"> .NET 10のコンソールアプリを作成して実行できた（<a href="#1-2-最初のプログラムを作る-net-10">1-2</a>）</label></li><li><label class="task"><input type="checkbox"> .NET Framework 4.8.1のコンソールアプリを作成して実行できた（<a href="#1-3-net-frameworkでも作ってみる">1-3</a>）</label></li><li><label class="task"><input type="checkbox"> ソリューションとプロジェクトの関係を説明できる（<a href="#1-4-ソリューションとプロジェクト">1-4</a>）</label></li><li><label class="task"><input type="checkbox"> ブレークポイントで処理を止め、変数の値を確認できた（<a href="#1-5-デバッグの基本">1-5</a>）</label></li><li><label class="task"><input type="checkbox"> エラー一覧からエラーの場所にジャンプし、修正できた（<a href="#1-5-デバッグの基本">1-5</a>）</label></li></ul>
 <div class="pager"><a class="prev" href="00.html">← 第0部 はじめに</a><a class="next" href="02.html">第2部 C#の基本文法 →</a></div>
 </main>
 </div>
